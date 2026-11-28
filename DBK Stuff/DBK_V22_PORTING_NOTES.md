@@ -133,3 +133,16 @@ The v22 export also contains newer effect IDs absent from the old display regist
 - Native v22 API comparison for scene/visuals, command phase, attack phase, damage calculation, battlers, Pokémon forms, move-effect classes, and PBEffects: complete at a first-pass level.
 - File-level keep/adapt/defer/omit triage: complete.
 - Implementation of loadable DBK Core v22 scripts: not started. The folder remains intentionally non-loadable until the first coherent port slice is ready.
+
+
+## First v22 foundation slice added
+
+The following files now exist on `dbk-ebui-v22`:
+
+- `[DBK_000] Deluxe Battle Kit/Settings.rb`: DBK graphics/presentation settings ported to the v22 plugin folder.
+- `[DBK_000] Deluxe Battle Kit/[001] Deluxe Utilities/[000] PBEffects Hash.rb`: the effect-display registry, with Helping Hand and Quash classified as numeric counters and v22 Syrup Bomb IDs included.
+- `[DBK_000] Deluxe Battle Kit/meta.txt`: development preview metadata, version 0.1.0, targeting Essentials 22, with the old v21.1 Hotfixes dependency intentionally removed.
+
+This is a plugin foundation, not a functional DBK Core release. No battle rules, boss mechanics, damage/AI patches, custom databoxes, shadow patterns, or midbattle scripts have been ported yet. The preview metadata must not be treated as proof of complete compatibility.
+
+The PBEffects registry stores optional/add-on effect names as symbols. Runtime consumers must continue checking `PBEffects.const_defined?(effect)` before resolving IDs, because several legacy/add-on effects are not part of base v22. The v22-native `SyrupBomb` / `SyrupBombUser` IDs are included alongside the legacy `Syrupy` name for compatible add-ons.
