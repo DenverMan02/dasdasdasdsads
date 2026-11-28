@@ -1,0 +1,12 @@
+Name = Autosave Feature
+Version = 1.6.0
+Website = https://eeveeexpo.com/resources/848
+Credits = Caruban
+Essentials = 22
+
+# Change logs
+#############################################
+# 1.6.0
+#############################################
+# - Updated the options menu to match the v22 UI format
+# - Added an optional feature to save autosaves to a different slot

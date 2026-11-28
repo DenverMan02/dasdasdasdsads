@@ -1,0 +1,4 @@
+Name      	= 	[JDA]Keyring
+Version  	= 	1.1.1
+Essentials  	= 	22
+Credits   	= 	Jon D Arthur

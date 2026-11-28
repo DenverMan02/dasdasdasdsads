@@ -1,0 +1,4 @@
+﻿Name       = Triple Triad - Menu Plus
+Version    = 1.2
+Essentials = 22
+Credits    = Jon D Arthur

@@ -1,0 +1,5 @@
+Name      	= 	[JDA]Universal TMs-HMs
+Version  	= 	1.0
+Essentials  = 	22
+Link 		= 	https://eeveeexpo.com/resources/1936/
+Credits   	= 	Jon D Arthur

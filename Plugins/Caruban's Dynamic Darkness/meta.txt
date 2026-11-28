@@ -1,0 +1,11 @@
+Name = Caruban's Dynamic Darkness
+Version = 1.3.0
+Website = https://www.eeveeexpo.com/resources/1471/
+Credits = Caruban
+Essentials = 22
+
+# Change logs
+#############################################
+# 1.3.0
+#############################################
+# - Updated the script to accommodate the PIXELLATE_CIRCLE Boolean constant
