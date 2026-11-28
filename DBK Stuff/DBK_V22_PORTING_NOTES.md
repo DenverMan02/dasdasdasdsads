@@ -161,3 +161,22 @@ Added `[001] Deluxe Utilities/[003] Deluxe Battle Rules.rb` as a narrow v22 adap
 Still not ported from the old battle-rule file: raid-style capture, temporary player/Bag/party changes, custom presentation/audio rules, wild-Pokémon editing, custom intro/win/lose text, and special-action restrictions. These depend on other v22 APIs and should be handled in separate slices.
 
 The adapter is source-mapped to Essentials v22's `Game_Temp::BATTLE_RULES` table and `Battle::CatchAndStoreMixin` methods. It still needs in-game tests for normal capture, guaranteed capture, never-capture, tutorial capture, and the no-Bag rule.
+
+
+## Wild Boss Attributes v22 adapter added
+
+Added `[001] Deluxe Utilities/[004] Wild Boss Attributes.rb` using the v22 APIs verified in the export:
+
+- `Pokemon#calcHP` is aliased and its native v22 result is multiplied by `hp_level` (minimum multiplier 1); Shedinja's 1 HP remains 1.
+- `Pokemon#real_hp` and `#real_totalhp` expose normalized HP values for boss-facing UI.
+- `Pokemon#immunities` defaults to an empty array when no flags are set.
+- `Battle::Battler#pbReduceHP`, `#pbRecoverHP`, and `#pbRecoverHPFromDrain` scale damage/healing against boosted HP. The final Perish Song tick is not scaled. Optional Dynamax scaling is guarded.
+- Boss identity and immunities are exposed through `isRaidBoss?` and `hasBossImmunity?`, including optional raid-shield checks.
+- Immunity hooks were adapted to v22's existing method signatures for PP loss, major/secondary status, stat drops, type changes, indirect damage, flinching, item/ability removal, Destiny Bond/Grudge interactions, move disabling, and escape prevention.
+- `Battle#raidBattle?` is provided as a convenience query.
+
+This intentionally does not port DBK's full raid-style capture flow or custom boss databoxes. Boss flags are inert unless assigned to a Pokémon. The adapter remains untested in the actual RPG Maker runtime; verify normal Pokémon with no flags, boosted-HP Pokémon at several multipliers, all immunity categories, fainting/Perish Song, and any installed Dynamax/raid addons.
+
+### API verification
+
+The methods aliased by this adapter were checked against the exported v22 scripts: `Pokemon#calcHP`; `Battle::Battler#pbReduceHP`, `#pbRecoverHP`, `#pbRecoverHPFromDrain`, `#pbReducePP`, status/confusion/attract/flinch/stat/type/indirect-damage helpers, `#pbEffectsOnMakingHit`, `#unlosableItem?`, and `#unstoppableAbility?`; `Battle#pbCanRun?`; and `Battle::Move#pbMoveFailedAromaVeil?`. The optional `dynamax?`, `dynamax_boost`, `tera?`, `hasRaidShield?`, and `raidCaptureMode` integrations are guarded.
