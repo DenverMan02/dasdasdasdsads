@@ -3,14 +3,12 @@
 #-------------------------------------------------------------------------------
 class PokemonGlobalMetadata
   attr_accessor :challenge_monotype_type
-  attr_accessor :challenge_qued
+  attr_accessor :challenge_qued   # Retained for compatibility with older saves.
   attr_accessor :challenge_started
   attr_accessor :challenge_rules
   attr_writer   :challenge_state
 
-  # This is keyed by the numbered Hall of Fame entry, not by the current
-  # position in the capped Hall of Fame array. It therefore remains stable when
-  # old Hall of Fame teams are removed to enforce the entry limit.
+  # Keyed by the numbered Hall of Fame entry, not by the capped array index.
   def challenge_state
     @challenge_state = {} if !@challenge_state.is_a?(Hash)
     return @challenge_state
@@ -45,53 +43,57 @@ module ChallengeModes
   end
 
   #-----------------------------------------------------------------------------
-  # Starting and ending a challenge
+  # Start and end the challenge immediately after the player confirms the menu.
+  # There is no longer any dependency on owning a Poké Ball.
   #-----------------------------------------------------------------------------
-  def has_poke_ball?
-    return false if !$bag
-    GameData::Item.each do |item|
-      return true if item.is_poke_ball? && $bag.has?(item)
-    end
-    return false
-  end
-
   def start
     return false if !$PokemonGlobal
-    return false if running? || $PokemonGlobal.challenge_qued
+    return false if running?
 
     selected_rules = select_mode
-    return false if selected_rules.empty?
+    return false if selected_rules.nil?   # The player cancelled the selector.
 
-    $PokemonGlobal.challenge_rules = selected_rules
-    $PokemonGlobal.challenge_qued  = true
+    $PokemonGlobal.challenge_rules   = selected_rules
     $PokemonGlobal.challenge_started = false
-    # Clear the previous run's selection even when the next run is not Monotype.
+    $PokemonGlobal.challenge_qued    = false
     $PokemonGlobal.challenge_monotype_type = nil
 
-    if has_poke_ball?
-      return begin_challenge
-    end
-
-    pbMessage(_INTL("Your challenge will begin once you obtain your first Poké Ball."))
-    return true
+    return begin_challenge
   end
 
   def begin_challenge
-    return false if !$PokemonGlobal || !$PokemonGlobal.challenge_qued
+    return false if !$PokemonGlobal
+    $PokemonGlobal.challenge_started = false
 
+    # Choose the type before changing the Level Caps EX mode. Cancelling the
+    # type selection aborts the challenge without leaving a cap enabled.
     if rules.include?(:MONOTYPE_MODE) && !select_monotype_type
-      reset
+      $game_variables[LevelCapsEX::LEVEL_CAP_MODE_VARIABLE] = 0 if level_caps_available?
       return false
     end
+
+    if level_caps_available?
+      if rules.include?(:LEVEL_CAP)
+        initialize_level_cap
+      else
+        # Level Caps EX mode 0 is explicitly Off. Leave the cap value itself
+        # untouched; the mode variable is what activates/deactivates the cap.
+        $game_variables[LevelCapsEX::LEVEL_CAP_MODE_VARIABLE] = 0
+        echoln("[Challenge Modes] Level Caps EX set to Off (not selected).")
+      end
+    end
+
+    return false if rules.empty?
 
     $PokemonGlobal.challenge_started = true
     $PokemonGlobal.challenge_qued = false
 
-    initialize_level_cap if rules.include?(:LEVEL_CAP) && level_caps_available?
-
     if on?(:MONOTYPE_MODE)
       type_name = GameData::Type.get($PokemonGlobal.challenge_monotype_type).name
       pbMessage(_INTL("Monotype Challenge activated! You may only use {1}-type Pokémon.", type_name))
+    end
+    if on?(:LEVEL_CAP)
+      pbMessage(_INTL("Level Cap activated! The Hard Cap is enabled."))
     end
     pbMessage(_INTL("Your Challenge has begun! Good Luck!"))
     return true
@@ -104,12 +106,11 @@ module ChallengeModes
     $PokemonGlobal.challenge_started = false
     $PokemonGlobal.challenge_qued = false
 
-    # Mode 0 is Level Caps EX's Off setting. Keep the completed run's rules and
-    # Monotype type in the save so its Hall of Fame record can still be queried.
-    # Don't touch Level Caps EX if the challenge never actually began.
+    # Turn the mode off when a Level Cap challenge ends. Do not erase the
+    # actual cap value: Level Caps EX's badge-based progression owns that value.
     if was_active && had_level_cap && level_caps_available? && $game_variables
-      $game_variables[LevelCapsEX::LEVEL_CAP_VARIABLE] = 0
       $game_variables[LevelCapsEX::LEVEL_CAP_MODE_VARIABLE] = 0
+      echoln("[Challenge Modes] Level Caps EX set to Off (challenge ended).")
     end
   end
 
@@ -175,9 +176,8 @@ module ChallengeModes
     return species_data.types.include?($PokemonGlobal.challenge_monotype_type)
   end
 
-  # Preserve the original plugin's evolution-family eligibility rule: a
-  # Pokémon is obtainable if any connected member of its evolution family has
-  # the selected type.
+  # A Pokémon can be obtained if it or one of its evolutions has the selected
+  # type. Battle eligibility is still checked against its current types.
   def valid_monotype_catch?(pokemon)
     return true if !on?(:MONOTYPE_MODE)
     return false if !$PokemonGlobal.challenge_monotype_type || !pokemon
@@ -213,29 +213,20 @@ module ChallengeModes
   #-----------------------------------------------------------------------------
   def initialize_level_cap
     return if !level_caps_available?
-    mode = select_level_cap_mode
-    $game_variables[LevelCapsEX::LEVEL_CAP_MODE_VARIABLE] = mode
-    if $game_variables[LevelCapsEX::LEVEL_CAP_VARIABLE] <= 0
-      $game_variables[LevelCapsEX::LEVEL_CAP_VARIABLE] = DEFAULT_LEVEL_CAP
-    end
-    mode_name = case mode
-                when 1 then _INTL("Hard Cap")
-                when 2 then _INTL("EXP Cap")
-                when 3 then _INTL("Obedience Cap")
-                else _INTL("Unknown")
-                end
-    echoln("[Challenge Modes] Level Cap activated: #{mode_name}, cap #{$game_variables[LevelCapsEX::LEVEL_CAP_VARIABLE]}")
-  end
+    # Challenge Modes only offers one cap behavior: Hard Cap (mode 1).
+    $game_variables[LevelCapsEX::LEVEL_CAP_MODE_VARIABLE] = 1
 
-  def select_level_cap_mode
-    commands = [
-      _INTL("Hard Cap"),
-      _INTL("EXP Cap"),
-      _INTL("Obedience Cap")
-    ]
-    selected = pbMessage(_INTL("Choose how the Level Cap behaves:"), commands, 0)
-    return 1 if selected < 0 || selected >= commands.length
-    return selected + 1
+    # Seed the initial cap only when no positive cap has been configured yet.
+    if $game_variables[LevelCapsEX::LEVEL_CAP_VARIABLE] <= 0
+      starting_cap = DEFAULT_LEVEL_CAP
+      if LevelCapsEX.const_defined?(:BADGE_AUTO_CAP) && LevelCapsEX::BADGE_AUTO_CAP &&
+         LevelCapsEX.const_defined?(:BADGE_LEVEL_CAPS)
+        starting_cap = LevelCapsEX::BADGE_LEVEL_CAPS[0] || DEFAULT_LEVEL_CAP
+      end
+      $game_variables[LevelCapsEX::LEVEL_CAP_VARIABLE] = starting_cap
+    end
+
+    echoln("[Challenge Modes] Level Caps EX set to Hard Cap (mode 1), cap #{$game_variables[LevelCapsEX::LEVEL_CAP_VARIABLE]}")
   end
 
   def update_level_cap(new_cap)
