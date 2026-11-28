@@ -34,7 +34,7 @@ The original v21.1 Core and the original catalogue remain on `main`.
 
 - Fixed opponent-side battler icons being hidden by the selection panel: their outline-positioning path now uses the same v22 foreground z-layer as player-side icons.
 - Corrected Helping Hand for Essentials v22, where it is an integer counter initialized to 0 rather than a boolean. Zero no longer displays as active, and active Helping Hand stacks show their count instead of a generic "--".
-- Clarified the battler header as "Last move" and added a fallback to the battler's regular-move history. This field is per selected Pokémon; it does not mean the most recent move used globally by any battler.
+- Restored the original "Used:" label for consistency with EBUI's original UI, while retaining the v22 last-move lookup and regular-move fallback. This field is per selected Pokémon; it does not mean the most recent move used globally by any battler.
 
 ## Deliberately not ported from DBK Core
 
