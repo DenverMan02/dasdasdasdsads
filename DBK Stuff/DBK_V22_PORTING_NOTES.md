@@ -30,6 +30,12 @@ The original v21.1 Core and the original catalogue remain on `main`.
 - Made the Battle Info effect list self-contained: it now uses the DBK registry when present, otherwise it falls back to an EBUI-owned list of displayable PBEffects. Missing/unsupported effect IDs and nil effect values are skipped safely.
 - Moved EBUI's panel, icons, arrows, Poké Ball icons, outlines, and command prompts to z=20,300 so they render above v22's native battle menu/data-box/battler layers (which use z-values around 10,000 and above).
 
+## Further battle UI corrections
+
+- Fixed opponent-side battler icons being hidden by the selection panel: their outline-positioning path now uses the same v22 foreground z-layer as player-side icons.
+- Corrected Helping Hand for Essentials v22, where it is an integer counter initialized to 0 rather than a boolean. Zero no longer displays as active, and active Helping Hand stacks show their count instead of a generic "--".
+- Clarified the battler header as "Last move" and added a fallback to the battler's regular-move history. This field is per selected Pokémon; it does not mean the most recent move used globally by any battler.
+
 ## Deliberately not ported from DBK Core
 
 These systems are not needed for the base EBUI and have not been ported into this branch: DBK's broad damage-calculation refactor, move-effect and AI rewrites, command-menu refactor, debug/trainer-editor/compiler patches, Deluxe Battle Rules, Wild Boss attributes, custom Mega/Primal systems, Shadow pattern engine, Databox Styles, and Midbattle Scripting.
