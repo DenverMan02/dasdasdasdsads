@@ -1,132 +1,27 @@
+#-------------------------------------------------------------------------------
+# Monotype + Level Cap configuration
+#-------------------------------------------------------------------------------
 module ChallengeModes
-  # Array of species that are to be ignored when checking for "One
-  # Capture per Map" rule
-  ONE_CAPTURE_WHITELIST = [
-    :DIALGA, :PALKIA, :GIRATINA, :ARCEUS
-  ]
-
-  # Groups of Map IDs that should be considered as one map in the case
-  # where one large map is split up into multiple small maps
-  SPLIT_MAPS_FOR_ENCOUNTERS = [
-    [36, 37, 38], # MT MOON
-    [50, 51, 52], # MT CERULEAN CAVE
-    [54, 236],    # ROUTE 25
-    [90, 91],     # ROCK TUNNEL
-    [100, 101, 102, 103, 104, 105, 106],     # POKEMON TOWER
-    [141, 143],   # ROUTE 18
-    [155, 157, 159, 161],     # SAFARI ZONES
-    [193, 194, 195, 196, 197],     # SEAFOAM CAVE
-    [205, 206, 207, 208], # POKEMON MANSION
-    [211, 212, 213] # VICTORY ROAD
-  ]
-
-  # Available types for Monotype mode
+  # Types available for the Monotype challenge. COSMIC is included for this
+  # project because it is a custom type in its PBS data.
   MONOTYPE_TYPES = [
     :NORMAL, :FIRE, :WATER, :ELECTRIC, :GRASS, :ICE, :FIGHTING, :POISON,
-    :GROUND, :FLYING, :PSYCHIC, :BUG, :ROCK, :GHOST, :DRAGON, :DARK, :STEEL, :FAIRY, :COSMIC
+    :GROUND, :FLYING, :PSYCHIC, :BUG, :ROCK, :GHOST, :DRAGON, :DARK,
+    :STEEL, :FAIRY, :COSMIC
   ]
 
-  # Randomizer settings
-  RANDOMIZER_SETTINGS = {
-    :wild_pokemon => true,      # Randomize wild Pokemon encounters
-    :trainer_pokemon => true,   # Randomize trainer Pokemon
-    :starter_pokemon => true,   # Randomize starter Pokemon
-    :gift_pokemon => true,      # Randomize gift Pokemon
-    :legendary_separate => true, # Keep legendaries separate from regular Pokemon
-    :similar_strength => true   # Try to match Pokemon of similar strength levels
-  }
+  DEFAULT_LEVEL_CAP = 15
 
-  # Name and Description for all the rules that can be toggled in the challenge
   RULES = {
-    :PERMAFAINT => {
-      :name  => _INTL("Permafaint"),
-      :desc  => _INTL("Once a Pokémon faints, it cannot be revived until the challenge ends."),
-      :order => 1
-    },
-    :ONE_CAPTURE => {
-      :name  => _INTL("One Capture per Map"),
-      :desc  => _INTL("Only the first Pokémon encountered on a map can be caught and added to your party."),
-      :order => 2
-    },
-    :SHINY_CLAUSE => {
-      :name  => _INTL("Shiny Clause"),
-      :desc  => _INTL("Shiny Pokemon are exempt from the \"One Capture per Map\" rule."),
-      :order => 3
-    },
-    :DUPS_CLAUSE => {
-      :name  => _INTL("Dupes Clause"),
-      :desc  => _INTL("Evolution lines of owned species don't count as \"first encounters\" for the \"One Capture per Map\" rule."),
-      :order => 4
-    },
-    :GIFT_CLAUSE => {
-      :name  => _INTL("Gift Clause"),
-      :desc  => _INTL("Gifted Pokémon or eggs don't count as \"first encounters\" for the \"One Capture per Map\" rule."),
-      :order => 5
-    },
     :MONOTYPE_MODE => {
       :name  => _INTL("Monotype Challenge"),
-      :desc  => _INTL("You can only use Pokémon of a single type. Mixed-type Pokémon must have your chosen type as primary or secondary type."),
-      :order => 6
-    },
-    :FORCE_SET_BATTLES => {
-      :name  => _INTL("Forced Set Battle Style"),
-      :desc  => _INTL("The option to switch your Pokémon after fainting an opponent's Pokémon will not be shown."),
-      :order => 9
-    },
-    :NO_TRAINER_BATTLE_ITEMS => {
-      :name  => _INTL("No Items in Trainer Battles"),
-      :desc  => _INTL("Item usage will be disabled in Trainer Battles."),
-      :order => 10
-    },
-    :GAME_OVER_WHITEOUT => {
-      :name  => _INTL("No White-out"),
-      :desc  => _INTL("If all your party Pokémon faint in battle, you lose the challenge immediately."),
-      :order => 11
+      :desc  => _INTL("You can only use Pokémon that have your chosen type. Pokémon may be obtained if they can evolve into that type."),
+      :order => 1
     },
     :LEVEL_CAP => {
       :name  => _INTL("Level Cap"),
-      :desc  => _INTL("Your Pokémon cannot exceed the level of the next Gym Leader's strongest Pokémon."),
-      :order => 12
-    },
-    :TRAINER_SCALING => {
-      :name  => _INTL("Trainer Scaling"),
-      :desc  => _INTL("All trainers receive boosted levels (+2), better items, improved IVs, and a chance for extra Pokémon."),
-      :order => 13
-    },
-    :NO_POKEMON_CENTER => {
-      :name  => _INTL("No Pokémon Centers"),
-      :desc  => _INTL("Pokémon Centers cannot be used for healing. Only items can restore your team."),
-      :order => 14
-    },
-    :NO_LEGENDARIES => {
-      :name  => _INTL("No Legendaries"),
-      :desc  => _INTL("Legendary and Mythical Pokémon cannot be caught or used in battle."),
-      :order => 15
-    },
-    :LIMITED_HEALING => {
-      :name  => _INTL("Limited Pokémon Center Usage"),
-      :desc  => _INTL("You can only heal at Pokémon Centers a limited number of times per area."),
-      :order => 16
-    },
-    :SPECIES_CLAUSE => {
-      :name  => _INTL("Species Clause"),
-      :desc  => _INTL("Cannot have duplicate Pokémon species in your party. Forces team diversity."),
-      :order => 17
-    },
-    :ITEM_RESTRICTIONS => {
-      :name  => _INTL("Item Restrictions"),
-      :desc  => _INTL("X-Items are banned in battle. Limited Revives and Full Restores per battle."),
-      :order => 18
+      :desc  => _INTL("Use Level Caps EX to limit Pokémon levels. You choose the cap mode when the challenge begins."),
+      :order => 2
     }
-  }
-  
-  # Configuration for Limited Healing
-  LIMITED_HEALING_COUNT = 3  # Heals allowed per area/town
-  
-  # Configuration for Item Restrictions
-  ITEM_RESTRICTIONS_CONFIG = {
-    :banned_x_items => true,          # Ban X-Items (X Attack, X Defense, etc.)
-    :max_revives_per_battle => 2,     # Max Revives/Max Revives per battle
-    :max_full_restores_per_battle => 1 # Max Full Restores per battle
   }
 end
