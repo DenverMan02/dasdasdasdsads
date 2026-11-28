@@ -34,7 +34,7 @@ module Battle::CatchAndStoreMixin
   # certainCapture and all ball-specific modifiers.
   alias dbk_v22_pbCaptureCalc pbCaptureCalc
   def pbCaptureCalc(*args)
-    return 0 if @rules[:dbk_never_capture]
+    return 0 if @rules && @rules[:dbk_never_capture]
     return dbk_v22_pbCaptureCalc(*args)
   end
 
@@ -42,7 +42,7 @@ module Battle::CatchAndStoreMixin
   # in the Pokédex or stored in the player's party/PC.
   alias dbk_v22_pbRecordAndStoreCaughtPokemon pbRecordAndStoreCaughtPokemon
   def pbRecordAndStoreCaughtPokemon
-    return if @rules[:dbk_tutorial_capture]
+    return if @rules && @rules[:dbk_tutorial_capture]
     dbk_v22_pbRecordAndStoreCaughtPokemon
   end
 end
