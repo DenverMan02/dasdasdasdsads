@@ -2,14 +2,15 @@
 
 **Port preview 0.1.0 — incomplete; not feature-complete**
 
-The original v21.1 DBK Core source is preserved on `main`. This working branch now contains the first Essentials v22 foundation and battle-rule slice:
+The original v21.1 DBK Core source is preserved on `main`. This working branch now contains the first Essentials v22 foundation and runtime-adapter slices:
 
 - `Settings.rb` — DBK graphics and presentation settings.
 - `[001] Deluxe Utilities/[000] PBEffects Hash.rb` — a v22-aware display registry for battlefield, side, position, and battler effects.
 - `[001] Deluxe Utilities/[003] Deluxe Battle Rules.rb` — initial v22 adapters for `alwaysCapture`, `neverCapture`, `tutorialCapture`, and the legacy `noBag` alias.
+- `[001] Deluxe Utilities/[004] Wild Boss Attributes.rb` — boss HP multipliers, normalized HP accessors, immunity flags, and v22 battler hooks.
 - `meta.txt` — preview metadata declaring Essentials v22 compatibility, without the obsolete v21.1 Hotfixes dependency.
 
-The rule adapter extends Essentials v22's native `Game_Temp::BATTLE_RULES` table and native capture methods. It does not replace the native rule parser or battle preparation. The preview metadata is not a claim that the full DBK feature set has been ported.
+The new files extend Essentials v22's native systems rather than replacing its battle-rule parser, damage formula, or core Pokémon/battler classes wholesale. The preview metadata is not a claim that the full DBK feature set has been ported.
 
 ## Not implemented yet
 
@@ -19,8 +20,7 @@ The following systems remain unported or incomplete:
 - Damage-calculation adapters and move-effect/AI differences.
 - Special-action extensions beyond the native v22 command system.
 - The remaining Deluxe Battle Rules, including raid-style capture, temporary player/Bag/party data, custom battle music and intro text, wild Pokémon editing, and action restrictions.
-- Wild Boss boosted HP and immunity behavior.
-- DBK-specific Mega/Primal presentation and statistics.
+- DBK-exclusive Mega/Primal presentation and statistics.
 - Shadow Pokémon sprite patterns and custom databox styles.
 - Midbattle Scripting and its extensive battle/scene hooks.
 - Debug/developer tools.
@@ -41,4 +41,4 @@ The initial audit has confirmed:
 
 See [`DBK_V22_PORTING_NOTES.md`](../../DBK_V22_PORTING_NOTES.md) for the complete inventory, compatibility findings, and staged plan.
 
-**Testing status:** the foundation and first rule adapter have been compared against the exported v22 source, but have not yet been validated in the RPG Maker runtime. Treat 0.1.0 as a development preview, not a finished DBK release.
+**Testing status:** these adapters have been compared against the exported v22 source, but have not yet been validated in the RPG Maker runtime. In particular, boss HP scaling and each immunity flag need targeted battle tests. Treat 0.1.0 as a development preview, not a finished DBK release.
