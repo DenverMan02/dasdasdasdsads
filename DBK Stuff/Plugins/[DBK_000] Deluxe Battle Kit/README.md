@@ -1,6 +1,6 @@
 # Deluxe Battle Kit Core — v22 port status
 
-<badge>Port in progress — not ready to install</badge>
+**Port in progress — not ready to install**
 
 The original v21.1 DBK Core source is preserved on `main`. This working branch is now beginning a deliberate Essentials v22 port.
 
