@@ -844,9 +844,11 @@ class Battle::Scene
           when :Splinters
             name = _INTL("Splinters")
             tick = sprintf("%d/%d", value, 3)
-            if battler.effects[PBEffects::SplintersType]
-              desc = _INTL("The Pokémon takes {1} type damage at the end of each turn.", 
-              GameData::Type.get(battler.effects[PBEffects::SplintersType]).name)
+            splintersTypeIndex = PBEffects.const_defined?(:SplintersType) ? PBEffects.const_get(:SplintersType) : nil
+            splintersType = splintersTypeIndex ? battler.effects[splintersTypeIndex] : nil
+            if splintersType
+              desc = _INTL("The Pokémon takes {1} type damage at the end of each turn.",
+              GameData::Type.get(splintersType).name)
             else
               desc = _INTL("The Pokémon takes damage at the end of each turn.")
             end
@@ -1007,8 +1009,10 @@ class Battle::Scene
           when :Syrupy
             name = _INTL("Speed Down")
             tick = sprintf("%d/%d", value, 3)
-            data = @battle.battlers[battler.effects[PBEffects::SyrupyUser]]
-            desc = _INTL("Each turn, {1} lowers the Pokémon's Speed.", data.pbThis(true), value)
+            syrupyUserIndex = PBEffects.const_defined?(:SyrupyUser) ? battler.effects[PBEffects.const_get(:SyrupyUser)] : nil
+            data = (syrupyUserIndex) ? @battle.battlers[syrupyUserIndex] : nil
+            desc = (data) ? _INTL("Each turn, {1} lowers the Pokémon's Speed.", data.pbThis(true)) :
+                            _INTL("The Pokémon's Speed is lowered each turn.")
           #---------------------------------------------------------------------
           when :WeightChange
             name = _INTL("Weight Changed")
