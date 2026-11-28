@@ -20,7 +20,7 @@ module ChallengeModes
       commands.push(_INTL("Cancel"))
 
       choice = pbMessage(_INTL("Choose your challenge modifiers:"), commands, cancel_index)
-      return [] if choice == cancel_index || choice < 0
+      return nil if choice == cancel_index || choice < 0
       break if choice == confirm_index
 
       rule = available_rules[choice]
@@ -32,6 +32,8 @@ module ChallengeModes
       end
     end
 
+    # An empty array means the player deliberately confirmed no modifiers.
+    # nil is reserved for cancelling the selection without changing settings.
     return selected_rules
   end
 end
