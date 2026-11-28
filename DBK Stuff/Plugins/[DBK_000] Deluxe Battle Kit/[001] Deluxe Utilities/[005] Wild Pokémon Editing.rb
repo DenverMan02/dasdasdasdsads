@@ -16,8 +16,9 @@ class Pokemon
   def moves=(value)
     return if value.nil?
     value = [value] if !value.is_a?(Array)
-    return if value.empty?
-    @moves.clear
+    # v22's native clone starts by assigning an empty array. Reassign rather
+    # than mutating the old array so a shallow clone cannot alter its source.
+    @moves = []
     value.each do |move|
       break if @moves.length >= MAX_MOVES
       new_move = (move.is_a?(Pokemon::Move)) ? move.clone : Pokemon::Move.new(move)
@@ -28,8 +29,8 @@ class Pokemon
 
   def ribbons=(value)
     value = [value] if !value.is_a?(Array)
-    return if value.empty?
-    @ribbons.clear
+    # Detach from the source array when called by v22's native clone method.
+    @ribbons = []
     value.each do |ribbon|
       @ribbons.push(ribbon) if !@ribbons.include?(ribbon)
     end
@@ -44,6 +45,8 @@ class Pokemon
   end
 
   def iv=(value)
+    # v22's native clone first assigns an empty Hash, so detach shared state.
+    @iv = @iv.clone
     case value
     when Integer
       @iv.each_key do |stat|
@@ -63,6 +66,8 @@ class Pokemon
   end
 
   def ev=(value)
+    # v22's native clone first assigns an empty Hash, so detach shared state.
+    @ev = @ev.clone
     total_ev = 0
     @ev.each_key { |stat| @ev[stat] = 0 }
     case value
