@@ -166,7 +166,7 @@ class Battle
     return false if pbInSafari? || pbInBugContest?
     return false if !@internalBattle
     return false if trainerBattle?
-    return false if $bag.get_ball_pocket < 0
+    return false if !$bag.get_ball_pocket
     return true if raidCapture
     return false if @disablePokeBalls
     idxBattler = idxBattler.index if idxBattler.respond_to?("index")
@@ -193,12 +193,16 @@ end
 # Bag utilities.
 #===============================================================================
 class PokemonBag
+  # Essentials v22 stores bag pockets in a Hash keyed by pocket ID (e.g. :PokeBalls),
+  # rather than an array. Return the pocket ID because all other Bag APIs use it.
   def get_ball_pocket
-    @pockets.each_with_index do |p, i|
-      next if p.empty?
-      next if !GameData::Item.get(p[0][0]).is_poke_ball?
-      return i
+    GameData::BagPocket.all_pockets.each do |pocket|
+      items = @pockets[pocket]
+      next if !items || items.empty?
+      item_data = GameData::Item.try_get(items[0][0])
+      next if !item_data || !item_data.is_poke_ball?
+      return pocket
     end
-    return -1
+    return nil
   end
 end
