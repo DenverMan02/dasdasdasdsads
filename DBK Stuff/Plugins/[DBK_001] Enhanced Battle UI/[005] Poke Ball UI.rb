@@ -166,6 +166,7 @@ class Battle
     return false if pbInSafari? || pbInBugContest?
     return false if !@internalBattle
     return false if trainerBattle?
+    return false if @rules && @rules[:disable_bag]
     return false if !$bag.get_ball_pocket
     return true if raidCapture
     return false if @disablePokeBalls
