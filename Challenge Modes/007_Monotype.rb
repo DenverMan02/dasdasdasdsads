@@ -29,12 +29,33 @@ class Battle
       target_pokemon = target&.pokemon
       if target_pokemon && !ChallengeModes.valid_monotype_catch?(target_pokemon)
         type_name = GameData::Type.get($PokemonGlobal.challenge_monotype_type).name
-        pbDisplay(_INTL("The Monotype Challenge prevents you from catching {1}.", target_pokemon.species_data.name))
-        pbDisplay(_INTL("You can only obtain Pokémon that are {1}-type or can evolve into that type.", type_name))
-        return false
+        # Store the warning for pbItemMenu to display after Essentials closes
+        # the Bag. Returning true here makes its UI loop exit, but deliberately
+        # does NOT register the action or consume the item.
+        @challenge_modes_capture_rejection = [
+          _INTL("The Monotype Challenge prevents you from catching {1}.", target_pokemon.species_data.name),
+          _INTL("You can only obtain Pokémon that are {1}-type or can evolve into that type.", type_name)
+        ]
+        return true
       end
     end
     return challenge_modes_original_pbRegisterItem(idxBattler, item, idxTarget, idxMove)
+  end
+
+  # When pbRegisterItem flags an invalid capture, let Essentials close its Bag
+  # screen first. Then show the warning on the battle scene and return false,
+  # so the command phase asks the player to choose an action again.
+  alias_method :challenge_modes_original_pbItemMenu, :pbItemMenu unless method_defined?(:challenge_modes_original_pbItemMenu)
+
+  def pbItemMenu(idxBattler, firstAction)
+    @challenge_modes_capture_rejection = nil
+    ret = challenge_modes_original_pbItemMenu(idxBattler, firstAction)
+    if @challenge_modes_capture_rejection
+      @challenge_modes_capture_rejection.each { |message| pbDisplay(message) }
+      @challenge_modes_capture_rejection = nil
+      return false
+    end
+    return ret
   end
 
   alias_method :challenge_modes_original_pbThrowPokeBall, :pbThrowPokeBall unless method_defined?(:challenge_modes_original_pbThrowPokeBall)
