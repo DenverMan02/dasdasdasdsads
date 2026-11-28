@@ -1,22 +1,7 @@
 #-------------------------------------------------------------------------------
-# Begin a queued challenge once the player obtains a Poké Ball.
-#-------------------------------------------------------------------------------
-class PokemonBag
-  alias_method :challenge_modes_original_add, :add unless method_defined?(:challenge_modes_original_add)
-
-  def add(item, qty = 1)
-    ret = challenge_modes_original_add(item, qty)
-    return ret if !ret || !$PokemonGlobal || !$PokemonGlobal.challenge_qued
-    item_data = GameData::Item.try_get(item)
-    ChallengeModes.begin_challenge if item_data && item_data.is_poke_ball?
-    return ret
-  end
-end
-
-#-------------------------------------------------------------------------------
 # Record the Monotype run against the numbered Hall of Fame entry.
-# The project's Hall of Fame saves the party and increments
-# hallOfFameLastNumber in HallOfFame_Scene#saveHallEntry.
+# The Hall of Fame's saveHallEntry method first saves the team and increments
+# hallOfFameLastNumber. Record the challenge against that exact number.
 #-------------------------------------------------------------------------------
 if defined?(HallOfFame_Scene) && HallOfFame_Scene.method_defined?(:saveHallEntry)
   class HallOfFame_Scene
