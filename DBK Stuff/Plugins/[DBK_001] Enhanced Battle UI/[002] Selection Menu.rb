@@ -75,7 +75,7 @@ class Battle::Scene
           nameX = iconX + 82
           if idxSide == side && idxPoke == i
             base, shadow = BASE_LIGHT, SHADOW_LIGHT
-            if b.dynamax?
+            if b.respond_to?(:dynamax?) && b.dynamax?
               shadow = (b.isSpecies?(:CALYREX)) ? Color.new(48, 206, 216) : Color.new(248, 32, 32)
             end
             imagePos.push([@path + "select_cursor", bgX, iconY - 28, 0, 52, 166, 52])
@@ -110,7 +110,7 @@ class Battle::Scene
           nameX = iconX + 82
           if idxSide == side && idxPoke == i
             base, shadow = BASE_LIGHT, SHADOW_LIGHT
-            if b.dynamax?
+            if b.respond_to?(:dynamax?) && b.dynamax?
               shadow = (b.isSpecies?(:CALYREX)) ? Color.new(48, 206, 216) : Color.new(248, 32, 32)
             end
             imagePos.push([@path + "select_cursor", bgX, iconY - 28, 0, 52, 166, 52])
@@ -126,7 +126,7 @@ class Battle::Scene
             imagePos.push([@path + "info_owner", bgX + 36, iconY + 12, 0, 0, 128, 20])
             textPos.push([@battle.pbGetOwnerFromBattlerIndex(b.index).name, nameX - 10, iconY + 14, :center, BASE_LIGHT, SHADOW_LIGHT])
           end
-          imagePos.push([@path + "info_gender", bgX + 148, iconY - 36, b.displayPokemon.gender * 22, 0, 22, 22]) if !b.isRaidBoss?
+          imagePos.push([@path + "info_gender", bgX + 148, iconY - 36, b.displayPokemon.gender * 22, 0, 22, 22]) if !pbEBUIRaidBoss?(b)
         end
         if @battle.opponent
           @battle.opponent.each_with_index { |t, i| trainers.push([t, i]) if t.able_pokemon_count > 0 } 
