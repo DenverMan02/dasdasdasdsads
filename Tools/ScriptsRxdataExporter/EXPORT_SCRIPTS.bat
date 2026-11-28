@@ -1,6 +1,7 @@
 @echo off
 setlocal DisableDelayedExpansion
 title Pokemon Essentials Scripts.rxdata Exporter
+echo Exporter launcher: v2 - corrected path input
 
 rem Use labels instead of a parenthesized IF block here. Variables set by
 rem SET /P must be expanded only after the user has entered the path.
