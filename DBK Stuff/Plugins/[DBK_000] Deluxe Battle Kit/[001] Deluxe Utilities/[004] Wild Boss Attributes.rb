@@ -182,7 +182,8 @@ class Battle::Battler
     return false if fainted? || dbk_raid_capture_mode?
     flags = @pokemon&.immunities || []
     if flags.include?(:ALLSTATUS) || flags.include?(:CONFUSED)
-      @battle.pbDisplay(_INTL("{1} is completely immune to confusion!", pbThis)) if args[1]
+      show_messages = (args.length > 1) ? args[1] : true
+      @battle.pbDisplay(_INTL("{1} is completely immune to confusion!", pbThis)) if show_messages
       return false
     end
     return dbk_v22_pbCanConfuse?(*args)
@@ -275,6 +276,14 @@ end
 # Battle properties.
 #===============================================================================
 class Battle
+  # Prevent escape when the active opponent carries the ESCAPE immunity flag.
+  alias dbk_v22_pbCanRun? pbCanRun?
+  def pbCanRun?(idxBattler)
+    battler = @battlers[idxBattler]
+    return false if battler && battler.hasBossImmunity?(:ESCAPE)
+    return dbk_v22_pbCanRun?(idxBattler)
+  end
+
   def raidBattle?
     return allOtherSideBattlers.any? { |b| b.isRaidBoss? }
   end
