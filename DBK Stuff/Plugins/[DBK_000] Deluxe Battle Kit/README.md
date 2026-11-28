@@ -1,11 +1,21 @@
 # Deluxe Battle Kit Core — v22 port status
 
-This directory intentionally contains **no loadable DBK Core scripts or plugin metadata** on the `dbk-ebui-v22` branch.
+<badge>Port in progress — not ready to install</badge>
 
-The supplied Core was written for Essentials v21.1 and applies broad battle-engine, command-menu, damage-calculation, move-effect, AI, and scene overrides. Those are not safe to load unchanged on Essentials v22, and the Enhanced Battle UI does not need most of them.
+The original v21.1 DBK Core source is preserved on `main`. This working branch is now beginning a deliberate Essentials v22 port.
 
-For this port, the Core scripts and their v21.1 metadata were removed from this branch rather than being carried forward speculatively. The original files remain intact on `main`. See `DBK Stuff/DBK_FEATURE_CATALOG.md` for the complete inventory of the original plugin.
+**Do not install the original v21.1 Core scripts or metadata into the v22 project.** They apply broad engine, command-menu, damage-calculation, move-effect, AI, and scene overrides that do not match v22's APIs.
 
-The goal of this branch is narrower: preserve the complete Enhanced Battle UI while relying on native v22 APIs wherever possible. Optional boss, raid, Dynamax, Tera, Wonder Launcher, and cosmetic integrations are guarded and are not requirements for the base UI.
+The initial port audit has confirmed several important native v22 equivalents:
 
-Do not copy the old Core scripts back into this branch as a group. Any future Core feature should be ported individually, only after its v22 dependency and compatibility requirements are understood.
+- Native v22 battle visuals use `Battle::Visuals`, not `Battle::Scene`.
+- The command phase already has special-action hooks and Mega Evolution handling.
+- The damage formula already has a modular multiplier pipeline.
+- Pokémon Mega Evolution and Primal Reversion form helpers already exist.
+- Battler sprites and databoxes have moved into `Battle::Visuals`.
+
+The port will preserve DBK-specific features while extending native v22 systems where possible. Large legacy overrides will be compared against the exported v22 scripts and rewritten or omitted when v22 already provides the behavior.
+
+See [`DBK_V22_PORTING_NOTES.md`](../../DBK_V22_PORTING_NOTES.md) for the inventory, compatibility findings, and staged plan.
+
+**Current status:** no loadable DBK Core scripts or v22 plugin metadata have been added yet. The working Enhanced Battle UI remains independently functional and tested; keep it that way while the Core is ported in stages.
