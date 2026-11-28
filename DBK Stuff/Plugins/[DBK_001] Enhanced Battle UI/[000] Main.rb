@@ -33,6 +33,8 @@ end
 # Initializes Battle UI elements.
 #===============================================================================
 class Battle::Visuals
+  # Draw EBUI's overlays above Essentials v22's native battle menus and battlers.
+  EBUI_FOREGROUND_Z = 20_300 unless const_defined?(:EBUI_FOREGROUND_Z)
   #-----------------------------------------------------------------------------
   # White text.
   #-----------------------------------------------------------------------------
@@ -79,27 +81,27 @@ class Battle::Visuals
       @enhancedBallSelected = false
       @sprites["enhancedUIPrompts"] = EnhancedUIPrompt.new(nil, @battle, COMMAND_BOX, @viewport)
       @sprites["enhancedUI"] = BitmapSprite.new(Graphics.width, Graphics.height, @viewport)
-      @sprites["enhancedUI"].z = 300
+      @sprites["enhancedUI"].z = EBUI_FOREGROUND_Z
       @sprites["enhancedUI"].visible = false
       pbSetSmallFont(@sprites["enhancedUI"].bitmap)
       @enhancedUIOverlay = @sprites["enhancedUI"].bitmap
       @sprites["leftarrow"] = AnimatedSprite.new("Graphics/UI/left_arrow", 8, 40, 28, 2, @viewport)
       @sprites["leftarrow"].x = -2
       @sprites["leftarrow"].y = 71
-      @sprites["leftarrow"].z = 300
+      @sprites["leftarrow"].z = EBUI_FOREGROUND_Z
       @sprites["leftarrow"].play
       @sprites["leftarrow"].visible = false
       @sprites["rightarrow"] = AnimatedSprite.new("Graphics/UI/right_arrow", 8, 40, 28, 2, @viewport)
       @sprites["rightarrow"].x = Graphics.width - 38
       @sprites["rightarrow"].y = 71
-      @sprites["rightarrow"].z = 300
+      @sprites["rightarrow"].z = EBUI_FOREGROUND_Z
       @sprites["rightarrow"].play
       @sprites["rightarrow"].visible = false
       @battle.allBattlers.each do |b|
         @sprites["info_icon#{b.index}"] = PokemonIconSprite.new(b.pokemon, @viewport)
         @sprites["info_icon#{b.index}"].setOffset(PictureOrigin::CENTER)
         @sprites["info_icon#{b.index}"].visible = false
-        @sprites["info_icon#{b.index}"].z = 300
+        @sprites["info_icon#{b.index}"].z = EBUI_FOREGROUND_Z
         pbAddSpriteOutline(["info_icon#{b.index}", @viewport, b.pokemon, PictureOrigin::CENTER])
       end
       ballY = @sprites["messageBox"].y - 56
@@ -113,7 +115,7 @@ class Battle::Visuals
         end
         @sprites["ball_icon#{i}"] = ItemIconSprite.new(ballX, ballY, nil, @viewport)
         @sprites["ball_icon#{i}"].visible = false
-        @sprites["ball_icon#{i}"].z = 300
+        @sprites["ball_icon#{i}"].z = EBUI_FOREGROUND_Z
         pbAddSpriteOutline(["ball_icon#{i}", @viewport, nil, PictureOrigin::CENTER])
       end
     end
@@ -311,7 +313,7 @@ class Battle::Visuals::EnhancedUIPrompt < Sprite
     pbSetSmallFont(self.bitmap)
     self.x       = -164
     self.y       = 236 + offset
-    self.z       = 120
+    self.z       = Battle::Visuals::EBUI_FOREGROUND_Z
     self.visible = false
   end
 
