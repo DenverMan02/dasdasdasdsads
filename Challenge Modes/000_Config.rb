@@ -20,7 +20,7 @@ module ChallengeModes
     },
     :LEVEL_CAP => {
       :name  => _INTL("Level Cap"),
-      :desc  => _INTL("Use Level Caps EX to limit Pokémon levels. You choose the cap mode when the challenge begins."),
+      :desc  => _INTL("Use Level Caps EX Hard Cap mode to limit Pokémon levels."),
       :order => 2
     }
   }
