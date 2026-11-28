@@ -276,12 +276,30 @@ end
 # Battle properties.
 #===============================================================================
 class Battle
-  # Prevent escape when the active opponent carries the ESCAPE immunity flag.
+  # Escape checks must inspect the opposing Pokémon, not the battler attempting
+  # to flee. A RAIDBOSS is automatically treated as ESCAPE-immune.
+  def dbk_escape_blocked_by_boss?(idxBattler)
+    battler = @battlers[idxBattler]
+    return false if !battler || battler.opposes?
+    return allOtherSideBattlers(idxBattler).any? { |opponent| opponent.hasBossImmunity?(:ESCAPE) }
+  end
+  private :dbk_escape_blocked_by_boss?
+
   alias dbk_v22_pbCanRun? pbCanRun?
   def pbCanRun?(idxBattler)
-    battler = @battlers[idxBattler]
-    return false if battler && battler.hasBossImmunity?(:ESCAPE)
+    return false if dbk_escape_blocked_by_boss?(idxBattler)
     return dbk_v22_pbCanRun?(idxBattler)
+  end
+
+  # Essentials v22's actual Run command is handled by pbRun, which does not
+  # call pbCanRun?. Block the action here as well so the restriction is real.
+  alias dbk_v22_pbRun pbRun
+  def pbRun(idxBattler, duringBattle = false)
+    if dbk_escape_blocked_by_boss?(idxBattler)
+      pbDisplayPaused(_INTL("You can't escape!"))
+      return 0
+    end
+    return dbk_v22_pbRun(idxBattler, duringBattle)
   end
 
   def raidBattle?
