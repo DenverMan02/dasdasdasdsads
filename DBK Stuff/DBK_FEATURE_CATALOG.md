@@ -2,7 +2,7 @@
 
 > **Purpose:** A complete inventory of the features present in this repository's DBK Core and Enhanced Battle UI folders, so that features can be reviewed before anything is removed or ported.
 >
-> **Scope:** This document describes the files currently stored under \`DBK Stuff/\` on \`main\`. It is an inventory, not a compatibility patch, test report, or recommendation to keep every feature.
+> **Scope:** This document describes the files currently stored under `DBK Stuff/` on `main`. It is an inventory, not a compatibility patch, test report, or recommendation to keep every feature.
 >
 > **Important:** The copies in this repository identify themselves as Pokémon Essentials **v21.1** plugins. This project is targeting Essentials **v22**, so the code still needs a forward-port and in-game testing.
 
