@@ -55,6 +55,18 @@ class Battle::Scene
   SHADOW_LOWERED = Color.new(136, 48, 48)
 
   #-----------------------------------------------------------------------------
+  # Optional DBK/third-party mechanics displayed by the UI. These helpers keep
+  # the core UI usable without installing unrelated battle-mechanic plugins.
+  #-----------------------------------------------------------------------------
+  def pbEBUIRealTotalHP(battler)
+    return battler.respond_to?(:real_totalhp) ? battler.real_totalhp : battler.totalhp
+  end
+
+  def pbEBUIRaidBoss?(battler)
+    return battler.respond_to?(:isRaidBoss?) && battler.isRaidBoss?
+  end
+
+  #-----------------------------------------------------------------------------
   # Aliased to initilize UI elements.
   #-----------------------------------------------------------------------------
   alias enhanced_pbInitSprites pbInitSprites
@@ -63,6 +75,8 @@ class Battle::Scene
     if !pbInSafari?
       @path = Settings::BATTLE_UI_GRAPHICS_PATH
       @enhancedUIToggle = nil
+      @enhancedCurrentBattler = nil
+      @enhancedBallSelected = false
       @sprites["enhancedUIPrompts"] = EnhancedUIPrompt.new(nil, @battle, COMMAND_BOX, @viewport)
       @sprites["enhancedUI"] = BitmapSprite.new(Graphics.width, Graphics.height, @viewport)
       @sprites["enhancedUI"].z = 300
@@ -197,50 +211,44 @@ class Battle::Scene
   end
   
   #-----------------------------------------------------------------------------
-  # Aliased for toggling the display of UI elements in the fight menu.
+  # Essentials v22 input hooks for the Battle Info and Move Info overlays.
   #-----------------------------------------------------------------------------
-  alias enhanced_pbFightMenu_Confirm pbFightMenu_Confirm
-  def pbFightMenu_Confirm(*args)
-    pbHideInfoUI
-    enhanced_pbFightMenu_Confirm(*args)
-  end
-  
-  alias enhanced_pbFightMenu_Cancel pbFightMenu_Cancel
-  def pbFightMenu_Cancel(*args)
-    pbHideInfoUI
-    enhanced_pbFightMenu_Cancel(*args)
-  end
-  
-  alias enhanced_pbFightMenu_Shift pbFightMenu_Shift
-  def pbFightMenu_Shift(*args)
-    pbHideInfoUI
-    enhanced_pbFightMenu_Shift(*args)
-  end
-  
-  alias enhanced_pbFightMenu_Action pbFightMenu_Action
-  def pbFightMenu_Action(*args)
-    enhanced_pbFightMenu_Action(*args)
-    pbUpdateMoveInfoWindow(*args)
-  end
-  
-  alias enhanced_pbFightMenu_Update pbFightMenu_Update
-  def pbFightMenu_Update(*args)
-    pbUpdateMoveInfoWindow(*args)
-  end
-  
-  alias enhanced_pbFightMenu_Extra pbFightMenu_Extra
-  def pbFightMenu_Extra(*args)
-    return if pbInSafari?
+  alias enhanced_pbInputUpdate pbInputUpdate
+  def pbInputUpdate
+    enhanced_pbInputUpdate
+    return if pbInSafari? || !@sprites || !@enhancedCurrentBattler
+    cw = @sprites["fightWindow"]
+    return if !cw || !cw.visible
+    return if @enhancedUIToggle == :battler
+    battler = @battle.battlers[@enhancedCurrentBattler]
+    return if !battler
     if Input.trigger?(Input::JUMPUP)
       pbToggleBattleInfo
     elsif Input.trigger?(Input::JUMPDOWN)
-      pbToggleMoveInfo(*args)
+      pbToggleMoveInfo(battler, nil, cw)
     end
   end
-  
-  alias enhanced_pbFightMenu_End pbFightMenu_End
-  def pbFightMenu_End(*args)
+
+  # Refresh the Move Info panel after the native v22 fight window has updated.
+  alias enhanced_pbFrameUpdate pbFrameUpdate
+  def pbFrameUpdate(cw = nil)
+    enhanced_pbFrameUpdate(cw)
+    return if @enhancedUIToggle != :move || !@enhancedCurrentBattler
+    fightWindow = @sprites["fightWindow"]
+    return if !fightWindow || !fightWindow.visible
+    battler = @battle.battlers[@enhancedCurrentBattler]
+    pbUpdateMoveInfoWindow(battler, nil, fightWindow) if battler
+  end
+
+  # Track which battler owns the native v22 Fight Menu while it is active.
+  alias enhanced_pbFightMenu pbFightMenu
+  def pbFightMenu(idxBattler, special_actions, &block)
+    oldBattler = @enhancedCurrentBattler
+    @enhancedCurrentBattler = idxBattler
+    enhanced_pbFightMenu(idxBattler, special_actions, &block)
+  ensure
     pbHideInfoUI
+    @enhancedCurrentBattler = oldBattler
   end
 end
 
