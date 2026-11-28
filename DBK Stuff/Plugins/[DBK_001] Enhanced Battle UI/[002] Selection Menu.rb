@@ -26,12 +26,13 @@ class Battle::Scene
         @sprites["info_icon#{b.index}"].pokemon = poke
         @sprites["info_icon#{b.index}"].visible = @enhancedUIToggle == :battler
         @sprites["info_icon#{b.index}"].setOffset(PictureOrigin::CENTER)
-        if b.shadowPokemon?
+        color = Color.white
+        if b.shadowPokemon? && @sprites["info_icon#{b.index}"].respond_to?(:set_shadow_icon_pattern)
           @sprites["info_icon#{b.index}"].set_shadow_icon_pattern
-        elsif b.dynamax?
+        elsif b.respond_to?(:dynamax?) && b.dynamax? && @sprites["info_icon#{b.index}"].respond_to?(:set_dynamax_icon_pattern)
           @sprites["info_icon#{b.index}"].set_dynamax_icon_pattern
           color = (b.isSpecies?(:CALYREX)) ? Color.new(36, 243, 243) : Color.new(250, 57, 96)
-        elsif b.tera?
+        elsif b.respond_to?(:tera?) && b.tera? && @sprites["info_icon#{b.index}"].respond_to?(:set_tera_icon_pattern)
           @sprites["info_icon#{b.index}"].set_tera_icon_pattern
         else
           @sprites["info_icon#{b.index}"].zoom_x = 1
@@ -160,9 +161,12 @@ class Battle::Scene
             imagePos.push([@path + "info_party", ballX + (slot * 16), ballY, idx * 15, 0, 15, 15])
           end
           # Draws each trainer's Wonder Launcher points.
-          if @battle.launcherBattle?
-            path = Settings::WONDER_LAUNCHER_PATH
-            maxPoints = Settings::WONDER_LAUNCHER_MAX_POINTS
+          if @battle.respond_to?(:launcherBattle?) && @battle.launcherBattle? &&
+             @battle.respond_to?(:launcherPoints) &&
+             Settings.const_defined?(:WONDER_LAUNCHER_PATH) &&
+             Settings.const_defined?(:WONDER_LAUNCHER_MAX_POINTS)
+            path = Settings.const_get(:WONDER_LAUNCHER_PATH)
+            maxPoints = Settings.const_get(:WONDER_LAUNCHER_MAX_POINTS)
             points = @battle.launcherPoints[side][idxTrainer]
             x = ballX - 16 + ((128 - (10 * maxPoints + 2)) / 2).floor
             y = (side == 0) ? ballY + 18 : ballY - 17
@@ -192,7 +196,7 @@ class Battle::Scene
     @battle.allSameSideBattlers.each { |b| battlers[0].push(b) }
     @battle.allOtherSideBattlers.reverse.each { |b| battlers[1].push(b) }
     battler = battlers[idxSide][idxPoke]
-    idxBattler = @sprites["enhancedUIPrompts"].battler
+    idxBattler = @enhancedCurrentBattler || @sprites["enhancedUIPrompts"].battler
     pbShowOutline("info_icon#{battler.index}")
     cw = @sprites["fightWindow"]
     switchUI = 0
@@ -255,62 +259,59 @@ class Battle::Scene
     case switchUI
     when 0 then pbPlayCloseMenuSE; pbRefreshUIPrompt
     when 1 then pbToggleMoveInfo(cw.battler, :none, cw)
-    when 2 then pbToggleBallInfo(idxBattler)
+    when 2 then @enhancedBallSelected = !!pbToggleBallInfo(idxBattler)
     end
   end
   
   #-----------------------------------------------------------------------------
-  # Edited to allow the selection menu to be opened outside of the fight menu.
+  # Essentials v22 command-menu loop, extended only with EBUI shortcuts.
+  # Keep v22's command window API and behavior intact.
   #-----------------------------------------------------------------------------
-  def pbCommandMenuEx(idxBattler, texts, mode = 0)
+  def pbCommandMenuEx(idxBattler, commands, firstAction = true)
+    @enhancedCurrentBattler = idxBattler
+    @enhancedBallSelected = false
     pbRefreshUIPrompt(idxBattler, COMMAND_BOX)
     pbShowWindow(COMMAND_BOX)
     cw = @sprites["commandWindow"]
-    cw.setTexts(texts)
-    cw.setIndexAndMode(@lastCmd[idxBattler], mode)
+    last_cmd = @lastCmd[idxBattler]
+    last_cmd = commands.first if !commands.include?(last_cmd)
+    cw.set_index_and_commands(last_cmd, commands)
+    cw.active = true
     pbSelectBattler(idxBattler)
-    ret = -1
-    promptTimer = System.uptime
+    ret = :cancel
     loop do
-      oldIndex = cw.index
       pbUpdate(cw)
-      if Settings::UI_PROMPT_DISPLAY == 2 && pbShowingPrompt?
-        pbToggleUIPrompt if System.uptime - promptTimer > 2
-      end
-      if Input.trigger?(Input::LEFT)
-        cw.index -= 1 if (cw.index & 1) == 1
-      elsif Input.trigger?(Input::RIGHT)
-        cw.index += 1 if (cw.index & 1) == 0
-      elsif Input.trigger?(Input::UP)
-        cw.index -= 2 if (cw.index & 2) == 2
-      elsif Input.trigger?(Input::DOWN)
-        cw.index += 2 if (cw.index & 2) == 0
-      end
-      pbPlayCursorSE if cw.index != oldIndex
       if Input.trigger?(Input::USE)
         pbPlayDecisionSE
-        ret = cw.index
+        ret = cw.command
         @lastCmd[idxBattler] = ret
         break
-      elsif Input.trigger?(Input::BACK) && mode > 0
+      elsif Input.trigger?(Input::BACK) && !firstAction
         pbPlayCancelSE
         break
       elsif Input.trigger?(Input::F9) && $DEBUG
         pbPlayDecisionSE
-        pbHideInfoUI
-        ret = -2
+        ret = :debug
         break
       elsif Input.trigger?(Input::JUMPUP) && !pbInSafari?
+        @enhancedBallSelected = false
         pbToggleBattleInfo
-        promptTimer = System.uptime
-      elsif Input.trigger?(Input::JUMPDOWN) && !pbInSafari?
-        if pbToggleBallInfo(idxBattler)
-          ret = 1
+        if @enhancedBallSelected
+          ret = :bag
           break
         end
-        promptTimer = System.uptime
+      elsif Input.trigger?(Input::JUMPDOWN) && !pbInSafari?
+        if pbToggleBallInfo(idxBattler)
+          ret = :bag
+          break
+        end
       end
     end
+    cw.active = false
     return ret
+  ensure
+    cw.active = false if cw
+    pbHideInfoUI if @sprites && @sprites["enhancedUI"]
+    @enhancedCurrentBattler = nil
   end
 end
