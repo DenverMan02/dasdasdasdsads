@@ -1,0 +1,1 @@
+not all of these files have stuff in them, since there are several script files (like the ========= ones) that exist solely for readability in the rpg maker xp editor
