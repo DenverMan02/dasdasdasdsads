@@ -85,7 +85,7 @@ class Battle::Visuals
           end
           @sprites["info_icon#{b.index}"].x = iconX
           @sprites["info_icon#{b.index}"].y = iconY
-          pbSetWithOutline("info_icon#{b.index}", [iconX, iconY, 300])
+          pbSetWithOutline("info_icon#{b.index}", [iconX, iconY, EBUI_FOREGROUND_Z])
           imagePos.push([@path + "info_owner", bgX + 36, iconY + 12, 0, 0, 128, 20],
                         [@path + "info_gender", bgX + 148, iconY - 34, b.gender * 22, 0, 22, 22])
           textPos.push([_INTL("{1}", b.pokemon.name), nameX, iconY - 16, :center, base, shadow],
