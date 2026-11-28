@@ -63,13 +63,22 @@ module ChallengeModes
 
   def begin_challenge
     return false if !$PokemonGlobal
+    # This method used to be called separately by the old Poké Ball startup
+    # hook. Keep it safe for legacy event commands, but never initialize an
+    # already-running challenge a second time.
+    return false if running?
+
     $PokemonGlobal.challenge_started = false
 
-    # Choose the type before changing the Level Caps EX mode. Cancelling the
-    # type selection aborts the challenge without leaving a cap enabled.
-    if rules.include?(:MONOTYPE_MODE) && !select_monotype_type
-      $game_variables[LevelCapsEX::LEVEL_CAP_MODE_VARIABLE] = 0 if level_caps_available?
-      return false
+    # Choose a type only if this run doesn't already have one. This makes the
+    # old CHALLENGEMODE START / begin_challenge script call harmless after the
+    # immediate-start flow has already asked the player.
+    if rules.include?(:MONOTYPE_MODE) && !$PokemonGlobal.challenge_monotype_type
+      if !select_monotype_type
+        $PokemonGlobal.challenge_rules = []
+        $game_variables[LevelCapsEX::LEVEL_CAP_MODE_VARIABLE] = 0 if level_caps_available?
+        return false
+      end
     end
 
     if level_caps_available?
