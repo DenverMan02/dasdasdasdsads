@@ -2,6 +2,153 @@
 # Battle Info UI
 #===============================================================================
 class Battle::Visuals
+  # PBEffects that the Battle Info panel can display. DBK Core used to provide
+  # this registry; keep the UI self-contained when that Core plugin is absent.
+  EBUI_DEFAULT_DISPLAY_EFFECTS = {
+    :field => {
+      :boolean => [
+        :HappyHour,
+        :IonDeluge
+      ],
+      :counter => [
+        :PayDay,
+        :FairyLock,
+        :Gravity,
+        :MagicRoom,
+        :WonderRoom,
+        :TrickRoom,
+        :MudSportField,
+        :WaterSportField
+      ]
+    },
+    :team => {
+      :boolean => [
+        :CraftyShield,
+        :QuickGuard,
+        :WideGuard,
+        :MatBlock,
+        :StealthRock,
+        :Steelsurge,
+        :StickyWeb
+      ],
+      :counter => [
+        :Spikes,
+        :ToxicSpikes,
+        :Volcalith,
+        :VineLash,
+        :Wildfire,
+        :Cannonade,
+        :SeaOfFire,
+        :Rainbow,
+        :Swamp,
+        :Tailwind,
+        :AuroraVeil,
+        :Reflect,
+        :LightScreen,
+        :Safeguard,
+        :Mist,
+        :LuckyChant,
+        :CheerDefense1,
+        :CheerDefense2,
+        :CheerDefense3,
+        :CheerOffense1,
+        :CheerOffense2,
+        :CheerOffense3
+      ]
+    },
+    :position => {
+      :boolean => [
+        :HealingWish,
+        :LunarDance,
+        :ZHealing
+      ],
+      :counter => [
+        :FutureSightCounter,
+        :Wish
+      ]
+    },
+    :battler => {
+      :index => [
+        :LeechSeed,
+        :Attract,
+        :MeanLook,
+        :JawLock,
+        :Octolock,
+        :SkyDrop
+      ],
+      :boolean => [
+        :Endure,
+        :AquaRing,
+        :Ingrain,
+        :Curse,
+        :Nightmare,
+        :SaltCure,
+        :Flinch,
+        :Torment,
+        :Imprison,
+        :Snatch,
+        :Quash,
+        :Grudge,
+        :DestinyBond,
+        :GastroAcid,
+        :ExtraType,
+        :Electrify,
+        :Powder,
+        :TarShot,
+        :MudSport,
+        :WaterSport,
+        :SmackDown,
+        :Roost,
+        :BurnUp,
+        :DoubleShock,
+        :Foresight,
+        :MiracleEye,
+        :Minimize,
+        :Rage,
+        :HelpingHand,
+        :PowerTrick,
+        :MagicCoat,
+        :Protect,
+        :SpikyShield,
+        :BanefulBunker,
+        :BurningBulwark,
+        :KingsShield,
+        :Obstruct,
+        :SilkTrap,
+        :NoRetreat,
+        :TwoTurnAttack
+      ],
+      :counter => [
+        :Substitute,
+        :Toxic,
+        :Splinters,
+        :HealBlock,
+        :Confusion,
+        :Outrage,
+        :Uproar,
+        :ThroatChop,
+        :Encore,
+        :Disable,
+        :Taunt,
+        :Embargo,
+        :Charge,
+        :MagnetRise,
+        :Telekinesis,
+        :GlaiveRush,
+        :Syrupy,
+        :LockOn,
+        :LaserFocus,
+        :FocusEnergy,
+        :Stockpile,
+        :WeightChange,
+        :Trapping,
+        :HyperBeam,
+        :Yawn,
+        :PerishSong,
+        :SlowStart
+      ]
+    }
+  }.freeze unless const_defined?(:EBUI_DEFAULT_DISPLAY_EFFECTS)
   #-----------------------------------------------------------------------------
   # Handles the controls for the Battle Info UI.
   #-----------------------------------------------------------------------------
@@ -527,22 +674,32 @@ class Battle::Visuals
     end
     #---------------------------------------------------------------------------
     # All eligible PBEffects.
-    $DELUXE_PBEFFECTS.each do |key, key_hash|
+    effect_list = if defined?($DELUXE_PBEFFECTS) && $DELUXE_PBEFFECTS.is_a?(Hash)
+                    $DELUXE_PBEFFECTS
+                  else
+                    EBUI_DEFAULT_DISPLAY_EFFECTS
+                  end
+    effect_list.each do |key, key_hash|
+      next if !key_hash.is_a?(Hash)
       key_hash.each do |type, effects|
+        next if !effects.is_a?(Array)
         effects.each do |effect|
           next if !PBEffects.const_defined?(effect)
           tick = "--"
           eff = PBEffects.const_get(effect)
           case key
-          when :field    then value = @battle.field.effects[eff]
-          when :team     then value = battler.pbOwnSide.effects[eff]
-          when :position then value = @battle.positions[battler.index].effects[eff]
-          when :battler  then value = battler.effects[eff]
+          when :field    then value = @battle.field&.effects&.[](eff)
+          when :team     then value = battler.pbOwnSide&.effects&.[](eff)
+          when :position then value = @battle.positions[battler.index]&.effects&.[](eff)
+          when :battler  then value = battler.effects&.[](eff)
+          else next
           end
+          next if value.nil?
           case type
           when :boolean then next if !value
           when :counter then next if value == 0
-          when :index   then next if value < 0
+          when :index   then next if !value.is_a?(Numeric) || value < 0
+          else next
           end
           case effect
           ######################################################################
