@@ -32,7 +32,7 @@ end
 #===============================================================================
 # Initializes Battle UI elements.
 #===============================================================================
-class Battle::Scene
+class Battle::Visuals
   #-----------------------------------------------------------------------------
   # White text.
   #-----------------------------------------------------------------------------
@@ -255,7 +255,7 @@ end
 #===============================================================================
 # Animations for sliding the UI prompts on screen.
 #===============================================================================
-class Battle::Scene::Animation::EnhancedUIPromptAppear < Battle::Scene::Animation
+class Battle::Visuals::Animation::EnhancedUIPromptAppear < Battle::Visuals::Animation
   def createProcesses
     return if !@sprites["enhancedUIPrompts"] || @sprites["enhancedUIPrompts"].visible
     prompt = addSprite(@sprites["enhancedUIPrompts"])
@@ -264,7 +264,7 @@ class Battle::Scene::Animation::EnhancedUIPromptAppear < Battle::Scene::Animatio
   end
 end
 
-class Battle::Scene::Animation::EnhancedUIPromptDisappear < Battle::Scene::Animation
+class Battle::Visuals::Animation::EnhancedUIPromptDisappear < Battle::Visuals::Animation
   def createProcesses
     return if !@sprites["enhancedUIPrompts"] || !@sprites["enhancedUIPrompts"].visible
     prompt = addSprite(@sprites["enhancedUIPrompts"])
@@ -276,7 +276,7 @@ end
 #===============================================================================
 # UI prompt object.
 #===============================================================================
-class Battle::Scene::EnhancedUIPrompt < Sprite
+class Battle::Visuals::EnhancedUIPrompt < Sprite
   attr_reader :round, :window, :battler
   
   TEXT_BASE_COLOR   = Color.new(248, 248, 248)
@@ -293,7 +293,7 @@ class Battle::Scene::EnhancedUIPrompt < Sprite
     @bgSprite = Sprite.new(viewport)
     @bgSprite.bitmap = @bgBitmap.bitmap
     case @window
-    when Battle::Scene::FIGHT_BOX
+    when Battle::Visuals::FIGHT_BOX
       @bgSprite.src_rect.y = @bgBitmap.height / 2
       @bgSprite.src_rect.height = @bgBitmap.height / 2
       offset = -46 if @battler && @battle.pbCanShift?(@battler)
@@ -373,7 +373,7 @@ class Battle::Scene::EnhancedUIPrompt < Sprite
       [_INTL(": S"), 68, 31, :left, TEXT_BASE_COLOR, TEXT_SHADOW_COLOR, :outline]
     ]
     case @window
-    when Battle::Scene::FIGHT_BOX
+    when Battle::Visuals::FIGHT_BOX
       @bgSprite.src_rect.y = @bgBitmap.height / 2
       @bgSprite.src_rect.height = @bgBitmap.height / 2
       offset = -46 if @battle.pbCanShift?(@battler)
