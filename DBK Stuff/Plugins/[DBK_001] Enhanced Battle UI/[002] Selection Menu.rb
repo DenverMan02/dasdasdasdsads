@@ -120,7 +120,7 @@ class Battle::Visuals
           end
           @sprites["info_icon#{b.index}"].x = iconX
           @sprites["info_icon#{b.index}"].y = iconY
-          pbSetWithOutline("info_icon#{b.index}", [iconX, iconY, 400])
+          pbSetWithOutline("info_icon#{b.index}", [iconX, iconY, EBUI_FOREGROUND_Z])
           textPos.push([_INTL("{1}", b.displayPokemon.name), nameX, iconY - 16, :center, base, shadow])
           if @battle.trainerBattle?
             imagePos.push([@path + "info_owner", bgX + 36, iconY + 12, 0, 0, 128, 20])
