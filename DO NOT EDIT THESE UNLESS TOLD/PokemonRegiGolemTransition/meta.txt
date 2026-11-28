@@ -1,5 +1,0 @@
-Name         = Pokemon Regi Golem Transition
-Version      = 1.0
-Essentials   = 22
-Credits      = Hi1mNo0ne
-Scripts      = PokemonRegiGolemTransition.rb
