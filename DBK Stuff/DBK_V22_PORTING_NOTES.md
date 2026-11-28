@@ -132,7 +132,7 @@ The v22 export also contains newer effect IDs absent from the old display regist
 - Initial Core file inventory: complete.
 - Native v22 API comparison for scene/visuals, command phase, attack phase, damage calculation, battlers, Pokémon forms, move-effect classes, and PBEffects: complete at a first-pass level.
 - File-level keep/adapt/defer/omit triage: complete.
-- Implementation of loadable DBK Core v22 scripts: not started. The folder remains intentionally non-loadable until the first coherent port slice is ready.
+- Implementation of loadable DBK Core v22 scripts: in progress. The branch contains preview slices for settings/effect registry, capture and Bag rules, Wild Boss Attributes, and wild-Pokémon editing. These are not a complete Core port.
 
 
 ## First v22 foundation slice added
@@ -156,11 +156,11 @@ Added `[001] Deluxe Utilities/[003] Deluxe Battle Rules.rb` as a narrow v22 adap
 - `noBag` is registered as an alias of native v22 `disableBag`.
 - `neverCapture` adds a DBK rule flag and returns zero from the native capture calculation while active.
 - `tutorialCapture` adds a DBK rule flag and skips the native caught-Pokémon recording/storage routine while active.
-- The existing v22 `Game_Temp#add_battle_rule`, `setBattleRule`, battle-rule hash, and battle-preparation flow are left intact.
+- The existing v22 `Game_Temp#add_battle_rule` and battle-preparation flow remain intact. `setBattleRule` is wrapped only when one of the three DBK wild-edit rules appears, extending the native list of value-taking rules.
 
-Still not ported from the old battle-rule file: raid-style capture, temporary player/Bag/party changes, custom presentation/audio rules, wild-Pokémon editing, custom intro/win/lose text, and special-action restrictions. These depend on other v22 APIs and should be handled in separate slices.
+Still not ported from the old battle-rule file: raid-style capture, temporary player/Bag/party changes, custom presentation/audio rules, custom intro/win/lose text, and special-action restrictions. Wild-Pokémon editing has since been added as a separate v22 adapter.
 
-The adapter is source-mapped to Essentials v22's `Game_Temp::BATTLE_RULES` table and `Battle::CatchAndStoreMixin` methods. It still needs in-game tests for normal capture, guaranteed capture, never-capture, tutorial capture, and the no-Bag rule.
+The adapter is source-mapped to Essentials v22's `Game_Temp::BATTLE_RULES` table and `Battle::CatchAndStoreMixin` methods. User testing confirmed that `neverCapture` blocks a Master Ball and `noBag` disables Bag. `alwaysCapture` and `tutorialCapture` still need conclusive runtime tests.
 
 
 ## Wild Boss Attributes v22 adapter added
@@ -175,8 +175,33 @@ Added `[001] Deluxe Utilities/[004] Wild Boss Attributes.rb` using the v22 APIs 
 - Immunity hooks were adapted to v22's existing method signatures for PP loss, major/secondary status, stat drops, type changes, indirect damage, flinching, item/ability removal, Destiny Bond/Grudge interactions, move disabling, and escape prevention.
 - `Battle#raidBattle?` is provided as a convenience query.
 
-This intentionally does not port DBK's full raid-style capture flow or custom boss databoxes. Boss flags are inert unless assigned to a Pokémon. The adapter remains untested in the actual RPG Maker runtime; verify normal Pokémon with no flags, boosted-HP Pokémon at several multipliers, all immunity categories, fainting/Perish Song, and any installed Dynamax/raid addons.
+This intentionally does not port DBK's full raid-style capture flow or custom boss databoxes. Boss flags are inert unless assigned to a Pokémon. User testing confirmed normal wild battles still work, a 10× HP multiplier takes effect, `:SLEEP` blocks Spore, and both `:ESCAPE` and `:RAIDBOSS` prevent running. The remaining immunity categories, HP rounding/fainting/Perish Song, and installed Dynamax/raid addons still need testing.
 
 ### API verification
 
 The methods aliased by this adapter were checked against the exported v22 scripts: `Pokemon#calcHP`; `Battle::Battler#pbReduceHP`, `#pbRecoverHP`, `#pbRecoverHPFromDrain`, `#pbReducePP`, status/confusion/attract/flinch/stat/type/indirect-damage helpers, `#pbEffectsOnMakingHit`, `#unlosableItem?`, and `#unstoppableAbility?`; `Battle#pbCanRun?`; and `Battle::Move#pbMoveFailedAromaVeil?`. The optional `dynamax?`, `dynamax_boost`, `tera?`, `hasRaidShield?`, and `raidCaptureMode` integrations are guarded.
+
+
+## Wild Pokémon Editing v22 adapter added
+
+Added `[001] Deluxe Utilities/[005] Wild Pokémon Editing.rb` and extended the battle-rule table with:
+
+- `editWildPokemon` — apply a property Hash to the next generated wild Pokémon.
+- `editWildPokemon2` — apply a property Hash to the second generated wild Pokémon.
+- `editWildPokemon3` — apply a property Hash to the third generated wild Pokémon.
+
+The rules run through Essentials v22's existing `:on_wild_pokemon_created` event from `pbGenerateWildPokemon`; the generator itself is not replaced. Numbered rules create empty placeholders for earlier positions when necessary, matching the original DBK sequence semantics. After assigning the requested properties, the Pokémon's stats are recalculated so changes such as `hp_level`, IVs, and EVs take effect.
+
+DBK-compatible property setters were added for `moves`, `ribbons`, `pokerus`, `iv`, and `ev`. The v22-native `Pokemon#clone` was intentionally left untouched.
+
+Suggested event-script test:
+
+```ruby
+setBattleRule("editwildpokemon", {
+  :hp_level => 10,
+  :immunities => [:SLEEP, :ESCAPE, :RAIDBOSS]
+})
+WildBattle.start(:RATTATA, 10)
+```
+
+Expected result: the wild Rattata has 10× calculated HP, blocks sleep, and prevents escape. This new adapter has been source-mapped but still needs in-game validation. A separate double-wild test should verify that `editWildPokemon` applies to the first foe and `editWildPokemon2` applies to the second.
