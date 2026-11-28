@@ -12,7 +12,8 @@ The original v21.1 Core and the original catalogue remain on `main`.
 
 ## Compatibility work completed
 
-- Replaced EBUI's v21.1 fight-menu callbacks with hooks on the v22 `Battle::Scene#pbInputUpdate`, `#pbFrameUpdate`, and `#pbFightMenu`.
+- Moved the EBUI extensions from the obsolete `Battle::Scene` namespace to Essentials v22's `Battle::Visuals` class. The sprite initializer (`pbInitSprites`) and its input/frame/fight hooks now alias methods on the correct v22 class.
+- Moved the custom prompt animations under `Battle::Visuals::Animation` and the prompt sprite under `Battle::Visuals`.
 - Replaced the old `pbCommandMenuEx` implementation with a v22-style command loop based on `set_index_and_commands`. EBUI's Battle Info shortcut and quick Poké Ball action are handled in that loop so a selected ball exits through v22's normal `:bag` / item-action path.
 - Removed the old command-window API calls (`setTexts`, `setIndexAndMode`) that do not match v22.
 - Ported Move Info's base-power preview from the old `pbBaseDamage` / `pbModifyDamage` calls to v22's `pbBasePower` and `pbBasePowerMultiplier` hooks. The preview remains informational, not an exact damage simulator.
