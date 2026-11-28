@@ -99,3 +99,37 @@ Each stage needs static API review and in-game testing before the next stage is 
 - Initial comparison against v22 battle, command-phase, attack-phase, battler, move-calculation, visuals, and Mega/Primal APIs: in progress.
 - No loadable DBK Core scripts or v22 metadata have been added yet. The original files remain untouched on `main`.
 - The working EBUI implementation remains intact and must continue to work with DBK Core absent.
+
+
+## File-level triage from the initial source comparison
+
+| Original DBK Core file/group | v22 finding | Port decision |
+|---|---|---|
+| `Settings.rb` | Graphics path and presentation settings are mostly plugin-local. | Port with v22 names/defaults; keep settings separate from engine overrides. |
+| `PBEffects Hash.rb` | v22 retains the `PBEffects` module but changed its effect set. `HelpingHand` is a numeric counter; `Syrupy` is now `SyrupBomb`; several old optional/add-on IDs are absent. | Rebuild the display registry using v22-supported IDs and classify values correctly. Only expose optional effects when their provider exists. |
+| `Compiler.rb` | Patches the PBS compiler and plugin registration path, and also adds a DBK plugin check. | Compare its hooks with the v22 compiler and PluginManager; port the smallest possible compiler extension. |
+| `Trainer Editor Refactor.rb` / `Debug.rb` | Developer-tool/editor code, not required by battle runtime. | Defer until runtime Core works; adapt against v22 editor APIs instead of bundling old editor patches. |
+| `Damage Calc Refactor.rb` | v22 already has a modular damage multiplier pipeline with distinct extension methods. | Do not port the old full damage formula. Add only missing DBK stages through v22's pipeline, after comparing behavior. |
+| `Command Menu Refactor.rb` | v22 already has native special-action hooks in the command phase and Fight menu. | Do not replace the v22 command menu. Build a small extension layer around the native hooks if DBK/add-ons need more special actions. |
+| `Plugin Placholders.rb` | Some form/mechanic helpers are now native v22 behavior; optional addon methods still need safe defaults. | Rebuild as a v22 compatibility/extension module. Avoid stubbing methods already implemented by Essentials. |
+| `Updated Effects.rb` / `Updated AI Effects.rb` | Many move-effect class names in the old patch already appear in v22's native move-effect scripts. | Diff class bodies and AI handler registrations individually; port only missing behavior or proven DBK-specific changes. |
+| `Animation Utilities.rb` | Uses `Battle::Scene` and `Battle::Scene::Animation`. | Migrate to `Battle::Visuals` / `Battle::Visuals::Animation` and validate each sprite/animation API. |
+| `Misc Utilities.rb` | Extends battler, AI, evolution, low-HP music, and form behavior. | Audit each method against v22; retain only helpers or behavior not already native. |
+| `Deluxe Battle Rules.rb` | Adds battle rules and patches capture/storage, battle initialization, audio, and intro animation behavior. | Port as a distinct stage after the rule parser and v22 capture lifecycle are mapped. |
+| `Wild Boss Attributes.rb` | Adds boosted HP and boss immunities by wrapping many battler methods. | Port as a focused module; verify every wrapped method's v22 signature and avoid changing default battler behavior. |
+| `Mega Evolution.rb` / `Primal Reversion.rb` | The base form changes and battle-phase support already exist in v22. | Keep only DBK-exclusive stats, midbattle triggers, UI extras, or custom cinematic presentation that still adds value. |
+| `Shadow Pokemon.rb` / `Databox Styles.rb` | Both depend on old sprite/databox class paths. | Migrate against v22's `Battle::Visuals::BattlerSprite` and `PokemonDataBox`; keep cosmetic layers isolated. |
+| Midbattle Scripting (5 files) | Large number of hooks into turn processing, moves, statuses, battle messages, animations, and scene state. | Port last, once the lower-level v22 rule, battler, and visuals APIs are stable. |
+
+### Confirmed PBEffects registry differences
+
+The original DBK registry includes names not present in the exported v22 `PBEffects` module: `Steelsurge`, `Volcalith`, `VineLash`, `Wildfire`, `Cannonade`, `CheerDefense1/2/3`, `CheerOffense1/2/3`, `ZHealing`, `Splinters`, and the older `Syrupy` name. These must not be referenced as direct v22 constants unless an optional provider explicitly supplies them. v22 has `SyrupBomb` / `SyrupBombUser` instead, and `GlaiveRush` is available natively.
+
+The v22 export also contains newer effect IDs absent from the old display registry. The v22 registry should deliberately classify the effects DBK actually displays rather than blindly copying the old list or automatically displaying every internal engine state.
+
+## Updated progress
+
+- Initial Core file inventory: complete.
+- Native v22 API comparison for scene/visuals, command phase, attack phase, damage calculation, battlers, Pokémon forms, move-effect classes, and PBEffects: complete at a first-pass level.
+- File-level keep/adapt/defer/omit triage: complete.
+- Implementation of loadable DBK Core v22 scripts: not started. The folder remains intentionally non-loadable until the first coherent port slice is ready.
