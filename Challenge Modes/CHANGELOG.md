@@ -1,5 +1,10 @@
 # Monotype + Level Cap — Changelog
 
+## Version 3.3 — Capture rejection UI
+
+- Invalid Monotype Poké Ball targets now close the Bag before showing the rejection messages.
+- The capture is still rejected before the ball is consumed, and command selection resumes so the player can choose another action.
+
 ## Version 3.2 — Duplicate start and capture fixes
 
 - Made `begin_challenge` safe to call more than once; it no longer reopens the Monotype type selector after the challenge has started or a type has already been chosen.
