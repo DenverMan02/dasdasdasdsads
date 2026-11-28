@@ -268,6 +268,7 @@ class Battle::Scene
   # Keep v22's command window API and behavior intact.
   #-----------------------------------------------------------------------------
   def pbCommandMenuEx(idxBattler, commands, firstAction = true)
+    oldBattler = @enhancedCurrentBattler
     @enhancedCurrentBattler = idxBattler
     @enhancedBallSelected = false
     pbRefreshUIPrompt(idxBattler, COMMAND_BOX)
@@ -312,6 +313,6 @@ class Battle::Scene
   ensure
     cw.active = false if cw
     pbHideInfoUI if @sprites && @sprites["enhancedUI"]
-    @enhancedCurrentBattler = nil
+    @enhancedCurrentBattler = oldBattler
   end
 end
