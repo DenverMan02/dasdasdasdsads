@@ -18,6 +18,25 @@ class Battle
     return false
   end
 
+  # Reject an invalid capture target before Essentials registers the item.
+  # In v22, pbRegisterItem consumes Poké Balls immediately, and the command
+  # phase treats a successfully registered ball as the player's whole turn.
+  alias_method :challenge_modes_original_pbRegisterItem, :pbRegisterItem unless method_defined?(:challenge_modes_original_pbRegisterItem)
+
+  def pbRegisterItem(idxBattler, item, idxTarget = nil, idxMove = nil)
+    if ChallengeModes.on?(:MONOTYPE_MODE) && item && GameData::Item.get(item).is_poke_ball?
+      target = (idxTarget.is_a?(Integer)) ? @battlers[idxTarget] : nil
+      target_pokemon = target&.pokemon
+      if target_pokemon && !ChallengeModes.valid_monotype_catch?(target_pokemon)
+        type_name = GameData::Type.get($PokemonGlobal.challenge_monotype_type).name
+        pbDisplay(_INTL("The Monotype Challenge prevents you from catching {1}.", target_pokemon.species_data.name))
+        pbDisplay(_INTL("You can only obtain Pokémon that are {1}-type or can evolve into that type.", type_name))
+        return false
+      end
+    end
+    return challenge_modes_original_pbRegisterItem(idxBattler, item, idxTarget, idxMove)
+  end
+
   alias_method :challenge_modes_original_pbThrowPokeBall, :pbThrowPokeBall unless method_defined?(:challenge_modes_original_pbThrowPokeBall)
 
   def pbThrowPokeBall(idxBattler, ball, *args)
