@@ -57,3 +57,45 @@ Move Info's base v22 preview is wired to the selected native move. Addon-specifi
 - Static source audit found no remaining calls to the old v21.1 command-window methods, old `pbFightMenu_*` hooks, or old `pbBaseDamage` / `pbModifyDamage` preview calls.
 - A local Ruby syntax check could not be run from this environment because the container could not resolve GitHub to clone the branch.
 - This is not yet an in-engine test. The branch still needs to be installed into a clean Essentials v22 project and tested through battle startup, command selection, Fight menu shortcuts, quick Poké Ball selection, disabled-bag rules, battler info, and Move Info.
+
+
+# DBK Core v22 port — initial audit
+
+## Original source inventory
+
+The preserved v21.1 DBK Core on `main` contains 23 Ruby files:
+
+- Settings: 1 file.
+- Essentials patches: 8 files (compiler, trainer editor, damage calculation, command menu, placeholders, move effects, AI move effects, debug tools).
+- Deluxe Utilities: 9 files (PBEffects display registry, animation helpers, miscellaneous helpers, battle rules, wild-boss attributes, Mega Evolution, Primal Reversion, Shadow Pokémon patterns, databox styles).
+- Midbattle Scripting: 5 files (animations, engine overwrites, triggers, script definitions, handler scripts).
+
+The original plugin metadata declares DBK 1.3.1 for Essentials 21.1 and requires `v21.1 Hotfixes 1.0.9`. That dependency must be audited and replaced with native v22 behavior or a small v22-specific compatibility layer; it must not be carried over as a metadata-only version change.
+
+## Native Essentials v22 behavior confirmed during audit
+
+- **Battle UI namespace:** v22 uses `Battle::Visuals`, `Battle::Visuals::Animation`, `Battle::Visuals::PokemonDataBox`, `Battle::Visuals::BattlerSprite`, and `Battle::Visuals::FightMenu`. DBK's `Battle::Scene` declarations and nested scene classes require migration. The EBUI port already established the correct namespace and foreground layering.
+- **Command phase:** v22 already has `pbFightMenu_PossibleSpecialActions`, `pbFightMenu_ApplySpecialAction`, and `pbAttackPhaseMegaEvolution`. The old DBK command-menu rewrite must not be copied wholesale. Add DBK's extension hooks around the native command phase instead.
+- **Damage calculation:** v22 already exposes a modular `pbCalcDamageMultipliers` pipeline, including hooks for global abilities, abilities, held items, gym badges, lingering effects, status conditions, move effects, STAB, and type effectiveness. The old DBK method names and full formula override are not a direct fit. Preserve only missing DBK extension stages and route them through the v22 pipeline.
+- **Mega Evolution and Primal Reversion:** v22 already implements Pokémon form helpers (`hasMegaForm?`, `mega?`, `makeMega`, `makeUnmega`, `hasPrimalForm?`, `primal?`, `makePrimal`, `makeUnprimal`) and battler queries. Do not duplicate the underlying form mechanics. Audit DBK's exclusive statistics, action hooks, triggers, and custom animations separately.
+- **Battle data boxes and sprites:** v22 uses `Battle::Visuals::PokemonDataBox` and `Battle::Visuals::BattlerSprite`; DBK's old `Battle::Scene::*` subclasses and patches need targeted v22 rewrites.
+- **Move effects and AI:** Essentials v22 has its own move-effect classes and AI handlers. DBK's large replacement scripts must be compared class-by-class and method-by-method. Port only missing behavior or intentional DBK changes; do not redefine v22 implementations blindly.
+
+## Porting strategy
+
+The objective is to preserve DBK's useful features while treating Essentials v22 as the engine, not to make v22 impersonate v21.1.
+
+1. **Foundation and registration:** v22 settings, compatible plugin metadata, effect/display registry, optional-addon placeholders, compiler/PBS compatibility, and trainer-editor integration.
+2. **Battle rules and boss support:** battle-rule parsing/application, temporary player/Bag/party data, capture extensions, boosted HP, and custom boss immunities.
+3. **Battle engine extensions:** native damage-pipeline adapters, move-effect differences, AI differences, and special-action registration without replacing the v22 command system.
+4. **Presentation and mechanics extras:** DBK databox styles, shadow patterns, and only DBK-exclusive Mega/Primal presentation and triggers.
+5. **Midbattle scripting:** port after the underlying battle, animation, message, and trigger APIs are stable; this system has broad hooks into battle turn processing and scene presentation.
+
+Each stage needs static API review and in-game testing before the next stage is treated as stable. Optional DBK add-ons (SOS, raid, Z-Power, Dynamax, Tera, Wonder Launcher, etc.) are outside the supplied Core source and will remain optional integrations rather than being invented as part of this port.
+
+## Current DBK Core port status
+
+- Initial source inventory: complete.
+- Initial comparison against v22 battle, command-phase, attack-phase, battler, move-calculation, visuals, and Mega/Primal APIs: in progress.
+- No loadable DBK Core scripts or v22 metadata have been added yet. The original files remain untouched on `main`.
+- The working EBUI implementation remains intact and must continue to work with DBK Core absent.
