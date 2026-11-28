@@ -1,0 +1,11 @@
+Name       = Deluxe Battle Kit
+Version    = 0.1.0
+Essentials = 22
+Website    = https://lucidious89-tutorials.gitbook.io/deluxe-battle-kit-tutorial
+Credits    = Lucidious89
+
+# Essentials v22 port preview. This is an incomplete port and does not yet
+# include the DBK battle rules, boss systems, move/AI extensions, custom
+# presentation, or midbattle scripting. The v21.1 Hotfixes dependency has
+# intentionally been removed; each required compatibility behavior must be
+# ported against native v22 APIs instead of loading v21.1 engine patches.
