@@ -25,6 +25,11 @@ The original v21.1 Core and the original catalogue remain on `main`.
 - Guarded optional sprite-pattern helpers so missing add-ons do not break ordinary icons or outlines.
 - Confirmed the six EBUI scripts retain their complete UI implementation and the original 69 image assets and 4 audio assets remain in the branch.
 
+## Follow-up fixes from in-engine testing
+
+- Made the Battle Info effect list self-contained: it now uses the DBK registry when present, otherwise it falls back to an EBUI-owned list of displayable PBEffects. Missing/unsupported effect IDs and nil effect values are skipped safely.
+- Moved EBUI's panel, icons, arrows, Poké Ball icons, outlines, and command prompts to z=20,300 so they render above v22's native battle menu/data-box/battler layers (which use z-values around 10,000 and above).
+
 ## Deliberately not ported from DBK Core
 
 These systems are not needed for the base EBUI and have not been ported into this branch: DBK's broad damage-calculation refactor, move-effect and AI rewrites, command-menu refactor, debug/trainer-editor/compiler patches, Deluxe Battle Rules, Wild Boss attributes, custom Mega/Primal systems, Shadow pattern engine, Databox Styles, and Midbattle Scripting.
