@@ -105,7 +105,6 @@ class Battle::Visuals
         :MiracleEye,
         :Minimize,
         :Rage,
-        :HelpingHand,
         :PowerTrick,
         :MagicCoat,
         :Protect,
@@ -139,6 +138,7 @@ class Battle::Visuals
         :LockOn,
         :LaserFocus,
         :FocusEnergy,
+        :HelpingHand,
         :Stockpile,
         :WeightChange,
         :Trapping,
@@ -253,10 +253,12 @@ class Battle::Visuals
     # General UI elements.
     poke = (battler.opposes?) ? battler.displayPokemon : battler.pokemon
     level = (pbEBUIRaidBoss?(battler)) ? "???" : battler.level.to_s
-    if battler.lastMoveUsed == :STRUGGLE
+    lastMove = battler.lastMoveUsed
+    lastMove = battler.lastRegularMoveUsed if !lastMove && battler.respond_to?(:lastRegularMoveUsed)
+    if lastMove == :STRUGGLE
       movename = "Struggle"
-    elsif GameData::Move.exists?(battler.lastMoveUsed)
-      movename = GameData::Move.get(battler.lastMoveUsed).name
+    elsif GameData::Move.exists?(lastMove)
+      movename = GameData::Move.get(lastMove).name
     else
       movename = "---"
     end
@@ -270,7 +272,7 @@ class Battle::Visuals
     textPos  = [
       [_INTL("{1}", poke.name), iconX + 82, iconY - 20, :center, BASE_DARK, SHADOW_DARK],
       [_INTL("{1}", level), xpos + 38, ypos + 104, :left, BASE_LIGHT, SHADOW_LIGHT],
-      [_INTL("Used: {1}", movename), xpos + 349, ypos + 104, :center, BASE_LIGHT, SHADOW_LIGHT],
+      [_INTL("Last move: {1}", movename), xpos + 349, ypos + 104, :center, BASE_LIGHT, SHADOW_LIGHT],
       [_INTL("Turn {1}", @battle.turnCount + 1), Graphics.width - xpos - 32, ypos + 8, :center, BASE_DARK, SHADOW_DARK]
     ]
     #---------------------------------------------------------------------------
@@ -696,7 +698,7 @@ class Battle::Visuals
           end
           next if value.nil?
           case type
-          when :boolean then next if !value
+          when :boolean then next if !value || (effect == :HelpingHand && value == 0)
           when :counter then next if value == 0
           when :index   then next if !value.is_a?(Numeric) || value < 0
           else next
@@ -1127,6 +1129,7 @@ class Battle::Visuals
           #---------------------------------------------------------------------
           when :HelpingHand
             name = GameData::Move.get(:HELPINGHAND).name
+            tick = value.to_s
             desc = _INTL("The damage dealt with the Pokémon's next move will be increased.")
           #---------------------------------------------------------------------
           when :PowerTrick
