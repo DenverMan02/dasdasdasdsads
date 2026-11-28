@@ -4,9 +4,10 @@ Essentials = 22
 Website    = https://lucidious89-tutorials.gitbook.io/deluxe-battle-kit-tutorial
 Credits    = Lucidious89
 
-# Essentials v22 development preview. Only the initial settings/effect registry,
-# basic capture-rule adapters, and Wild Boss HP/immunity foundations are ported.
-# The full Deluxe Battle Rules, raid capture flow, compiler/editor tools,
-# damage/move/AI extensions, custom presentation, and midbattle scripting are
-# not yet implemented. The v21.1 Hotfixes dependency has intentionally been
-# removed; remaining behavior must be ported against native v22 APIs.
+# Essentials v22 development preview. The initial settings/effect registry,
+# capture and Bag rule adapters, wild-Pokémon editing rules, and Wild Boss
+# HP/immunity foundations are ported. The full Deluxe Battle Rules, raid
+# capture flow, compiler/editor tools, damage/move/AI extensions, custom
+# presentation, and midbattle scripting are not yet implemented. The v21.1
+# Hotfixes dependency has intentionally been removed; remaining behavior must
+# be ported against native v22 APIs.
