@@ -27,9 +27,9 @@ class Battle::Scene
         @sprites["info_icon#{b.index}"].visible = @enhancedUIToggle == :move
         @sprites["info_icon#{b.index}"].x = Graphics.width - 32 - (idx * 64)
         @sprites["info_icon#{b.index}"].y = 48
-        if b.dynamax?
+        if b.respond_to?(:dynamax?) && b.dynamax? && @sprites["info_icon#{b.index}"].respond_to?(:set_dynamax_icon_pattern)
           @sprites["info_icon#{b.index}"].set_dynamax_icon_pattern
-        elsif b.tera?
+        elsif b.respond_to?(:tera?) && b.tera? && @sprites["info_icon#{b.index}"].respond_to?(:set_tera_icon_pattern)
           @sprites["info_icon#{b.index}"].set_tera_icon_pattern
         else
           @sprites["info_icon#{b.index}"].zoom_x = 1
@@ -52,9 +52,11 @@ class Battle::Scene
     xpos = 0
     ypos = 78
     move = battler.moves[cw.index].clone
-    if specialAction == :zmove && cw.mode == 2
+    if specialAction == :zmove && cw.respond_to?(:mode) && cw.mode == 2 && move.respond_to?(:convert_zmove)
       move = move.convert_zmove(battler, @battle, cw.index, false)
-    elsif battler.dynamax? || specialAction == :dynamax && cw.mode == 2
+    elsif ((battler.respond_to?(:dynamax?) && battler.dynamax?) ||
+           (specialAction == :dynamax && cw.respond_to?(:mode) && cw.mode == 2)) &&
+          move.respond_to?(:convert_dynamax_move)
       move = move.convert_dynamax_move(battler, @battle, cw.index)
     end
     powBase   = accBase   = priBase   = effBase   = BASE_LIGHT
@@ -62,13 +64,14 @@ class Battle::Scene
     basePower = calcPower = power = move.power
     category = move.category
     type = move.pbCalcType(battler)
-    terastal = battler.tera? || (specialAction == :tera && cw.teraType > 0)
+    terastal = (battler.respond_to?(:tera?) && battler.tera? && battler.respond_to?(:tera_type)) ||
+                (specialAction == :tera && cw.respond_to?(:teraType) && cw.teraType.to_i > 0)
     #---------------------------------------------------------------------------
     # Gets move type and category (for display purposes).
     case move.function_code
     when "CategoryDependsOnHigherDamageTera",                # Tera Blast
          "TerapagosCategoryDependsOnHigherDamage"            # Tera Starstorm
-      if terastal
+      if terastal && battler.respond_to?(:getOffensiveStats)
         case move.function_code
         when "CategoryDependsOnHigherDamageTera"
           type = battler.tera_type
@@ -102,7 +105,7 @@ class Battle::Scene
     #---------------------------------------------------------------------------
     # Move damage calculations (for display purposes).
     if move.damagingMove?
-      if terastal
+      if terastal && battler.respond_to?(:typeTeraBoosted?)
         if battler.typeTeraBoosted?(type, true)
           bonus = (battler.tera_type == :STELLAR) ? 1.2 : 1.5
           stab = (battler.types.include?(type)) ? 2 : bonus
@@ -126,12 +129,17 @@ class Battle::Scene
            "HitThreeTimesPowersUpWithEachHit",               # Triple Kick, Triple Axel
            "RandomlyDealsDoubleDamage"                       # Fickle Beam
         runDmgCalc = false
-        calcPower = move.pbBaseDamageTera(calcPower, battler, type, true) if terastal
+        calcPower = move.pbBaseDamageTera(calcPower, battler, type, true) if terastal && move.respond_to?(:pbBaseDamageTera)
       end
       if runDmgCalc
-        calcPower = move.pbBaseDamage(basePower, battler, battler.pbDirectOpposing)
-        calcPower = move.pbModifyDamage(calcPower, battler, battler.pbDirectOpposing)
-        calcPower = move.pbBaseDamageTera(calcPower, battler, type, true) if terastal
+        target = battler.pbDirectOpposing
+        # Essentials v22 separates base-power calculation from damage multipliers.
+        # Preview base power with native move hooks, rather than the old DBK damage API.
+        calcPower = move.pbBasePower(basePower, battler, target)
+        if move.respond_to?(:pbBasePowerMultiplier)
+          calcPower *= move.pbBasePowerMultiplier(1.0, battler, target)
+        end
+        calcPower = move.pbBaseDamageTera(calcPower, battler, type, true) if terastal && move.respond_to?(:pbBaseDamageTera)
       end
       hidePower = (calcPower == 1)
       powerDiff = (move.function_code == "PowerHigherWithUserHP") ? calcPower - basePower : basePower - calcPower
@@ -153,7 +161,7 @@ class Battle::Scene
       chance = move.addlEffect
     end
     baseChance = chance
-    showTera = terastal && battler.typeTeraBoosted?(type, true)
+    showTera = terastal && battler.respond_to?(:typeTeraBoosted?) && battler.typeTeraBoosted?(type, true)
     bonus, power, acc, pri, chance = pbGetFinalModifiers(
       battler, move, type, basePower, power, acc, pri, chance, showTera)
     calcPower = power if power > basePower
@@ -245,10 +253,10 @@ class Battle::Scene
         poke = b.displayPokemon
         unknown_species = $player.pokedex.battled_count(poke.species) == 0 && !$player.pokedex.owned?(poke.species)
         unknown_species = false if Settings::SHOW_TYPE_EFFECTIVENESS_FOR_NEW_SPECIES
-        unknown_species = true if b.celestial?
+        unknown_species = true if b.respond_to?(:celestial?) && b.celestial?
         value = Effectiveness.calculate(type, *b.pbTypes(true))
         if unknown_species                             then effct = 0
-        elsif b.tera? && type == :STELLAR              then effct = 3
+        elsif b.respond_to?(:tera?) && b.tera? && type == :STELLAR then effct = 3
         elsif Effectiveness.ineffective?(value)        then effct = 1
         elsif Effectiveness.not_very_effective?(value) then effct = 2
         elsif Effectiveness.super_effective?(value)    then effct = 3
@@ -294,8 +302,10 @@ class Battle::Scene
           newType = Battle::AbilityEffects.triggerModifyMoveBaseType(battler.ability, battler, move, move.type)
           next if newType != type
           bonus = [_INTL("Type changed by the {1} ability.", battler.abilityName), BASE_RAISED, SHADOW_RAISED]
-          power *= 1.2 if move.powerBoost
-          move.powerBoost = false
+          if move.respond_to?(:powerBoost) && move.powerBoost
+            power *= 1.2
+            move.powerBoost = false if move.respond_to?(:powerBoost=)
+          end
         #-----------------------------------------------------------------------
         when 1 # Abilities that alter additional effect chance.
           next if power == 0 || [0, 100].include?(chance) || battler.ability_id != :SERENEGRACE
