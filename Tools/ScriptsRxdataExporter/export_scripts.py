@@ -88,9 +88,11 @@ def export_scripts(rxdata_path: Path, output_dir: Path, overwrite: bool) -> int:
         print(f"Can't find input file: {rxdata_path}")
         return 2
 
-    if not ask_to_overwrite(output_dir, overwrite):
-        print("Export cancelled; no files were changed.")
-        return 2
+    if output_dir.exists() and any(output_dir.iterdir()) and not overwrite:
+        if not ask_to_overwrite(output_dir, overwrite):
+            print("Export cancelled; no files were changed.")
+            return 2
+        overwrite = True
 
     output_dir.mkdir(parents=True, exist_ok=True)
     if overwrite:
