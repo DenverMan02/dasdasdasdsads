@@ -1,5 +1,12 @@
 # Monotype + Level Cap — Changelog
 
+## Version 3.2 — Duplicate start and capture fixes
+
+- Made `begin_challenge` safe to call more than once; it no longer reopens the Monotype type selector after the challenge has started or a type has already been chosen.
+- Cancelling Monotype selection clears the pending rules so a legacy start command cannot reopen the selector unexpectedly.
+- Invalid Monotype Poké Ball targets are rejected in `pbRegisterItem`, before Essentials consumes the ball or commits the turn.
+- Kept the later `pbThrowPokeBall` validation as a fallback for scripted or unusual capture calls.
+
 ## Version 3.1 — Level Cap behavior
 
 - Selecting Level Cap now always activates Level Caps EX Hard Cap mode (mode variable = 1).
