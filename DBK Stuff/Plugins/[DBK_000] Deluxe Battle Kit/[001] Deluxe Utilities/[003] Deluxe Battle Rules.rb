@@ -58,7 +58,7 @@ DBK_V22_WILD_EDIT_RULES = %w[
 alias dbk_v22_setBattleRule setBattleRule
 def setBattleRule(*args)
   has_dbk_wild_edit_rule = args.any? do |arg|
-    DBK_V22_WILD_EDIT_RULES.include?(arg.downcase)
+    arg.is_a?(String) && DBK_V22_WILD_EDIT_RULES.include?(arg.downcase)
   end
   return dbk_v22_setBattleRule(*args) if !has_dbk_wild_edit_rule
 
