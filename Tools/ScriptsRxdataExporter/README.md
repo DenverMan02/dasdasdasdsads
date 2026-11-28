@@ -33,7 +33,7 @@ py -3 export_scripts.py "C:\Path\To\YourGame\Data\Scripts.rxdata" --output "C:\P
 
 You can also drag Scripts.rxdata onto EXPORT_SCRIPTS.bat. The batch file checks for Python and installs rubymarshal on first use if it isn't already installed.
 
-When it asks for the path, you may paste it either with or without surrounding double quotes. Paths containing spaces or parentheses are supported. The launcher removes pasted quote characters before checking the file and keeps Windows delayed expansion disabled so exclamation marks in folder names aren't lost.
+When it asks for the path, you may paste it either with or without surrounding double quotes. Make sure you replace any older local copy of EXPORT_SCRIPTS.bat with the latest copy from this repository; GitHub updates do not update files already downloaded to your computer. The fixed launcher prints `Exporter launcher: v2 - corrected path input` when it starts. Paths containing spaces or parentheses are supported. The launcher removes pasted quote characters before checking the file and keeps Windows delayed expansion disabled so exclamation marks in folder names aren't lost.
 
 ## Output
 
