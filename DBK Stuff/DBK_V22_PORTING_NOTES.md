@@ -146,3 +146,18 @@ The following files now exist on `dbk-ebui-v22`:
 This is a plugin foundation, not a functional DBK Core release. No battle rules, boss mechanics, damage/AI patches, custom databoxes, shadow patterns, or midbattle scripts have been ported yet. The preview metadata must not be treated as proof of complete compatibility.
 
 The PBEffects registry stores optional/add-on effect names as symbols. Runtime consumers must continue checking `PBEffects.const_defined?(effect)` before resolving IDs, because several legacy/add-on effects are not part of base v22. The v22-native `SyrupBomb` / `SyrupBombUser` IDs are included alongside the legacy `Syrupy` name for compatible add-ons.
+
+
+## First battle-rule adapter added
+
+Added `[001] Deluxe Utilities/[003] Deluxe Battle Rules.rb` as a narrow v22 adapter:
+
+- `alwaysCapture` is registered as an alias of native v22 `certainCapture`.
+- `noBag` is registered as an alias of native v22 `disableBag`.
+- `neverCapture` adds a DBK rule flag and returns zero from the native capture calculation while active.
+- `tutorialCapture` adds a DBK rule flag and skips the native caught-Pokémon recording/storage routine while active.
+- The existing v22 `Game_Temp#add_battle_rule`, `setBattleRule`, battle-rule hash, and battle-preparation flow are left intact.
+
+Still not ported from the old battle-rule file: raid-style capture, temporary player/Bag/party changes, custom presentation/audio rules, wild-Pokémon editing, custom intro/win/lose text, and special-action restrictions. These depend on other v22 APIs and should be handled in separate slices.
+
+The adapter is source-mapped to Essentials v22's `Game_Temp::BATTLE_RULES` table and `Battle::CatchAndStoreMixin` methods. It still needs in-game tests for normal capture, guaranteed capture, never-capture, tutorial capture, and the no-Bag rule.
