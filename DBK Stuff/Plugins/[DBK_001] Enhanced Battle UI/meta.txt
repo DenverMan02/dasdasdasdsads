@@ -1,6 +1,9 @@
-Name         = [DBK] Enhanced Battle UI
-Version      = 2.1.1
-Essentials   = 21.1
-Requires     = Deluxe Battle Kit,1.3.1
-Website      = https://lucidious89-tutorials.gitbook.io/deluxe-battle-kit-tutorial/deluxe-battle-kit-for-v21.1/add-on-tutorials/enhanced-battle-ui
-Credits      = Lucidious89
+Name       = [DBK] Enhanced Battle UI
+Version    = 2.2.0
+Essentials = 22
+Website    = https://lucidious89-tutorials.gitbook.io/deluxe-battle-kit-tutorial/deluxe-battle-kit-for-v21.1/add-on-tutorials/enhanced-battle-ui
+Credits    = Lucidious89
+
+# v22 compatibility port. This UI uses Essentials v22 battle APIs directly.
+# The v21.1 Deluxe Battle Kit engine dependency has been removed; optional
+# integrations are guarded and are not required for the base UI.
