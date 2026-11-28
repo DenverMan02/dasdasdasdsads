@@ -65,7 +65,8 @@ module ChallengeModes
     $PokemonGlobal.challenge_rules = selected_rules
     $PokemonGlobal.challenge_qued  = true
     $PokemonGlobal.challenge_started = false
-    $PokemonGlobal.challenge_monotype_type = nil if selected_rules.include?(:MONOTYPE_MODE)
+    # Clear the previous run's selection even when the next run is not Monotype.
+    $PokemonGlobal.challenge_monotype_type = nil
 
     if has_poke_ball?
       return begin_challenge
@@ -98,13 +99,15 @@ module ChallengeModes
 
   def reset
     return if !$PokemonGlobal
+    was_active = running?
     had_level_cap = rules.include?(:LEVEL_CAP)
     $PokemonGlobal.challenge_started = false
     $PokemonGlobal.challenge_qued = false
 
     # Mode 0 is Level Caps EX's Off setting. Keep the completed run's rules and
     # Monotype type in the save so its Hall of Fame record can still be queried.
-    if had_level_cap && level_caps_available? && $game_variables
+    # Don't touch Level Caps EX if the challenge never actually began.
+    if was_active && had_level_cap && level_caps_available? && $game_variables
       $game_variables[LevelCapsEX::LEVEL_CAP_VARIABLE] = 0
       $game_variables[LevelCapsEX::LEVEL_CAP_MODE_VARIABLE] = 0
     end
