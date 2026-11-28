@@ -168,16 +168,16 @@ def pbUpdateOutline(sprite, object)
         when PokemonSprite
           @sprites[key].setPokemonBitmap(object)
           object.species_data.apply_metrics_to_sprite(@sprites[key], 1)
-          if object.dynamax?
+          if object.respond_to?(:dynamax?) && object.dynamax? && @sprites[key].respond_to?(:set_dynamax_pattern)
             @sprites[key].set_dynamax_pattern(object)
-          elsif object.tera?
+          elsif object.respond_to?(:tera?) && object.tera? && @sprites[key].respond_to?(:set_tera_pattern)
             @sprites[key].set_tera_pattern(object)
           end
         when PokemonIconSprite
           @sprites[key].pokemon = object
-          if object.dynamax?
+          if object.respond_to?(:dynamax?) && object.dynamax? && @sprites[key].respond_to?(:set_dynamax_icon_pattern)
             @sprites[key].set_dynamax_icon_pattern
-          elsif object.tera?
+          elsif object.respond_to?(:tera?) && object.tera? && @sprites[key].respond_to?(:set_tera_icon_pattern)
             @sprites[key].set_tera_icon_pattern
           end
         end
