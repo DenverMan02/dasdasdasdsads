@@ -105,7 +105,7 @@ class Battle::Scene
     #---------------------------------------------------------------------------
     # General UI elements.
     poke = (battler.opposes?) ? battler.displayPokemon : battler.pokemon
-    level = (battler.isRaidBoss?) ? "???" : battler.level.to_s
+    level = (pbEBUIRaidBoss?(battler)) ? "???" : battler.level.to_s
     if battler.lastMoveUsed == :STRUGGLE
       movename = "Struggle"
     elsif GameData::Move.exists?(battler.lastMoveUsed)
@@ -119,7 +119,7 @@ class Battle::Scene
       [@path + "info_bg_data", 0, 0],
       [@path + "info_level", xpos + 16, ypos + 106]
     ]
-    imagePos.push([@path + "info_gender", xpos + 148, ypos + 22, poke.gender * 22, 0, 22, 22]) if !battler.isRaidBoss?
+    imagePos.push([@path + "info_gender", xpos + 148, ypos + 22, poke.gender * 22, 0, 22, 22]) if !pbEBUIRaidBoss?(battler)
     textPos  = [
       [_INTL("{1}", poke.name), iconX + 82, iconY - 20, :center, BASE_DARK, SHADOW_DARK],
       [_INTL("{1}", level), xpos + 38, ypos + 104, :left, BASE_LIGHT, SHADOW_LIGHT],
@@ -190,23 +190,29 @@ class Battle::Scene
     pkmn = battler.pokemon
     #---------------------------------------------------------------------------
     # Checks if the wild Pokemon has at least one Shiny Leaf.
-    if defined?(pkmn.shiny_leaf) && pkmn.shiny_leaf > 0
-      images.push([Settings::POKEMON_UI_GRAPHICS_PATH + "leaf", 12, 10])
+    if defined?(pkmn.shiny_leaf) && pkmn.shiny_leaf > 0 && Settings.const_defined?(:POKEMON_UI_GRAPHICS_PATH)
+      path = Settings.const_get(:POKEMON_UI_GRAPHICS_PATH) + "leaf"
+      images.push([path, 12, 10]) if pbResolveBitmap(path)
     end
     #---------------------------------------------------------------------------
     # Checks if the wild Pokemon's size is small or large.
-    if defined?(pkmn.scale)
-      case pkmn.scale
-      when 0..59
-        images.push([Settings::MEMENTOS_GRAPHICS_PATH + "size_icon", 6, 2, 0, 0, 28, 28])
-      when 196..255
-        images.push([Settings::MEMENTOS_GRAPHICS_PATH + "size_icon", 6, 4, 28, 0, 28, 28])
+    if defined?(pkmn.scale) && Settings.const_defined?(:MEMENTOS_GRAPHICS_PATH)
+      path = Settings.const_get(:MEMENTOS_GRAPHICS_PATH) + "size_icon"
+      if pbResolveBitmap(path)
+        case pkmn.scale
+        when 0..59
+          images.push([path, 6, 2, 0, 0, 28, 28])
+        when 196..255
+          images.push([path, 6, 4, 28, 0, 28, 28])
+        end
       end
     end
     #---------------------------------------------------------------------------
     # Checks if the wild Pokemon has a mark.
-    if defined?(pkmn.memento) && pkmn.hasMementoType?(:mark)
-      images.push([Settings::MEMENTOS_GRAPHICS_PATH + "memento_icon", 6, 4, 0, 0, 28, 28])
+    if pkmn.respond_to?(:memento) && pkmn.memento && pkmn.respond_to?(:hasMementoType?) &&
+       pkmn.hasMementoType?(:mark) && Settings.const_defined?(:MEMENTOS_GRAPHICS_PATH)
+      path = Settings.const_get(:MEMENTOS_GRAPHICS_PATH) + "memento_icon"
+      images.push([path, 6, 4, 0, 0, 28, 28]) if pbResolveBitmap(path)
     end
     #---------------------------------------------------------------------------
     # Draws all cosmetic icons.
@@ -268,8 +274,9 @@ class Battle::Scene
     #---------------------------------------------------------------------------
     # Gets display types (considers Illusion)
     illusion = battler.effects[PBEffects::Illusion] && battler.opposes?
-    if battler.tera?
-      displayTypes = (illusion) ? poke.types.clone : battler.pbPreTeraTypes
+    if battler.respond_to?(:tera?) && battler.tera?
+      preTeraTypes = battler.respond_to?(:pbPreTeraTypes) ? battler.pbPreTeraTypes : battler.pbTypes(true)
+      displayTypes = (illusion) ? poke.types.clone : preTeraTypes
     elsif illusion
       displayTypes = poke.types.clone
       displayTypes.push(battler.effects[PBEffects::ExtraType]) if battler.effects[PBEffects::ExtraType]
@@ -301,8 +308,10 @@ class Battle::Scene
     end
     #---------------------------------------------------------------------------
     # Draws Tera type.
-    if PluginManager.installed?("[DBK] Terastallization")
-      if battler.tera? || battler.pokemon.terastal_able? && ((@battle.internalBattle) ? !battler.opposes? : true)
+    if PluginManager.installed?("[DBK] Terastallization") && battler.respond_to?(:tera?) &&
+       respond_to?(:pbDisplayTeraType, true)
+      canTera = battler.pokemon.respond_to?(:terastal_able?) && battler.pokemon.terastal_able?
+      if battler.tera? || canTera && ((@battle.internalBattle) ? !battler.opposes? : true)
         pkmn = (illusion) ? poke : battler
         pbDrawImagePositions(@enhancedUIOverlay, [[@path + "info_extra", xpos + 182, ypos + 95]])
         pbDisplayTeraType(pkmn, @enhancedUIOverlay, xpos + 186, ypos + 97, true)
@@ -386,15 +395,17 @@ class Battle::Scene
     display_effects = []
     #---------------------------------------------------------------------------
     # Damage gates for scripted battles.
-    if battler.damageThreshold
+    if battler.respond_to?(:damageThreshold) && battler.damageThreshold
       desc = _INTL("The Pokémon's HP won't fall below {1}% when attacked.", battler.damageThreshold.abs)
       display_effects.push([_INTL("Damage Gate"), "--", desc])
     end
     #---------------------------------------------------------------------------
     # Raid battle shields.
-    if battler.hasRaidShield?
+    if battler.respond_to?(:hasRaidShield?) && battler.hasRaidShield? && battler.respond_to?(:shieldHP)
       desc = _INTL("The Pokémon is immune to status moves and takes less damage.")
-      tick = sprintf("%d/%d", battler.shieldHP, @battle.raidRules[:shield_hp])
+      raidRules = (@battle.respond_to?(:raidRules)) ? @battle.raidRules : nil
+      shieldMax = (raidRules.is_a?(Hash)) ? raidRules[:shield_hp] : nil
+      tick = shieldMax ? sprintf("%d/%d", battler.shieldHP, shieldMax) : battler.shieldHP.to_s
       display_effects.push([_INTL("Raid Shield"), tick, desc])
     end
     #---------------------------------------------------------------------------
@@ -405,18 +416,20 @@ class Battle::Scene
     elsif battler.primal?
       desc = _INTL("The Pokémon is in its Primal form.")
       display_effects.push([_INTL("Primal Reversion"), "--", desc])
-    elsif battler.ultra?
+    elsif battler.respond_to?(:ultra?) && battler.ultra?
       desc = _INTL("The Pokémon is in its Ultra form.")
       display_effects.push([_INTL("Ultra Burst"), "--", desc])
-    elsif battler.dynamax?
-      if battler.effects[PBEffects::Dynamax] > 0 && !battler.isRaidBoss?
-        tick = sprintf("%d/%d", battler.effects[PBEffects::Dynamax], Settings::DYNAMAX_TURNS)
+    elsif battler.respond_to?(:dynamax?) && battler.dynamax?
+      dynamaxEffect = PBEffects.const_defined?(:Dynamax) ? battler.effects[PBEffects.const_get(:Dynamax)] : 0
+      maxTurns = Settings.const_defined?(:DYNAMAX_TURNS) ? Settings.const_get(:DYNAMAX_TURNS) : 3
+      if dynamaxEffect > 0 && !pbEBUIRaidBoss?(battler)
+        tick = sprintf("%d/%d", dynamaxEffect, maxTurns)
       else
         tick = "--"
       end
       desc = _INTL("The Pokémon is in the Dynamax state.")
       display_effects.push([_INTL("Dynamax"), tick, desc])
-    elsif battler.tera?
+    elsif battler.respond_to?(:tera?) && battler.tera? && battler.respond_to?(:tera_type)
       data = GameData::Type.get(battler.tera_type).name
       desc = _INTL("The Pokémon is Terastallized into the {1} type.", data)
       display_effects.push([_INTL("Terastallization"), "--", desc])
@@ -445,13 +458,13 @@ class Battle::Scene
         if battler.pbOwnedByPlayer? && battler.pbHasType?(:ROCK)
           desc = _INTL("Boosts the Sp. Defense stat of the Pokémon by 50%.")
         elsif battler.pbOwnedByPlayer? && battler.takesSandstormDamage?
-          desc = _INTL("The Pokémon loses {1} HP each turn.", (battler.real_totalhp / 16).floor)
+          desc = _INTL("The Pokémon loses {1} HP each turn.", (pbEBUIRealTotalHP(battler) / 16).floor)
         else
           desc = _INTL("Pokémon may lose HP each turn. Boosts Sp. Defense of Rock types.")
         end
       when :Hail
         if battler.pbOwnedByPlayer? && battler.takesHailDamage?
-          desc = _INTL("The Pokémon loses {1} HP each turn. Blizzard always hits.", (battler.real_totalhp / 16).floor)
+          desc = _INTL("The Pokémon loses {1} HP each turn. Blizzard always hits.", (pbEBUIRealTotalHP(battler) / 16).floor)
         else
           desc = _INTL("Pokémon may lose HP each turn. Blizzard always hits.")
         end
@@ -465,7 +478,7 @@ class Battle::Scene
         if battler.shadowPokemon?
           desc = _INTL("The power of the Pokémon's Shadow type moves are boosted by 50%.")
         elsif battler.pbOwnedByPlayer?
-          desc = _INTL("The Pokémon loses {1} HP each turn.", (battler.real_totalhp / 16).floor)
+          desc = _INTL("The Pokémon loses {1} HP each turn.", (pbEBUIRealTotalHP(battler) / 16).floor)
         else
           desc = _INTL("Non-Shadow Pokémon may lose HP each turn.")
         end
@@ -491,7 +504,7 @@ class Battle::Scene
         end
       when :Grassy
         if battler.pbOwnedByPlayer?
-          desc = _INTL("The Pokémon heals {1} HP each turn. Grass moves boosted by 30%.", (battler.real_totalhp / 16).floor)
+          desc = _INTL("The Pokémon heals {1} HP each turn. Grass moves boosted by 30%.", (pbEBUIRealTotalHP(battler) / 16).floor)
         else
           desc = _INTL("Grounded Pokémon may recover HP each turn. Boosts Grass moves.")
         end
@@ -781,7 +794,7 @@ class Battle::Scene
           when :AquaRing
             name = GameData::Move.get(:AQUARING).name
             if battler.pbOwnedByPlayer?
-              data = battler.real_totalhp / 16
+              data = pbEBUIRealTotalHP(battler) / 16
               data = (hpGain * 1.3).floor if battler.hasActiveItem?(:BIGROOT)
             else
               data = "some"
@@ -791,7 +804,7 @@ class Battle::Scene
           when :Ingrain
             name = GameData::Move.get(:INGRAIN).name
             if battler.pbOwnedByPlayer?
-              data = battler.real_totalhp / 16
+              data = pbEBUIRealTotalHP(battler) / 16
               data = (hpGain * 1.3).floor if battler.hasActiveItem?(:BIGROOT)
             else
               data = "some"
@@ -805,24 +818,24 @@ class Battle::Scene
           #---------------------------------------------------------------------
           when :LeechSeed
             name = GameData::Move.get(:LEECHSEED).name
-            data = (battler.pbOwnedByPlayer?) ? (battler.real_totalhp / 8).floor : "some"
+            data = (battler.pbOwnedByPlayer?) ? (pbEBUIRealTotalHP(battler) / 8).floor : "some"
             desc = _INTL("Each turn, {1} leeches {2} HP from the Pokémon.", @battle.battlers[value].pbThis(true), data)
           #---------------------------------------------------------------------
           when :Curse
             name = GameData::Move.get(:CURSE).name
-            data = (battler.pbOwnedByPlayer?) ? (battler.real_totalhp / 4).floor : "some"
+            data = (battler.pbOwnedByPlayer?) ? (pbEBUIRealTotalHP(battler) / 4).floor : "some"
             desc = _INTL("The Pokémon loses {1} HP at the end of each turn.", data)
           #---------------------------------------------------------------------
           when :Nightmare
             name = GameData::Move.get(:NIGHTMARE).name
-            data = (battler.pbOwnedByPlayer?) ? (battler.real_totalhp / 4).floor : "some"
+            data = (battler.pbOwnedByPlayer?) ? (pbEBUIRealTotalHP(battler) / 4).floor : "some"
             desc = _INTL("The Pokémon loses {1} HP each turn it spends asleep.", data)
           #---------------------------------------------------------------------
           when :SaltCure
             name = GameData::Move.get(:SALTCURE).name
             if battler.pbOwnedByPlayer?
               fraction = (battler.pbHasType?(:STEEL) || battler.pbHasType?(:WATER)) ? 4 : 8
-              data = (battler.real_totalhp / fraction).floor
+              data = (pbEBUIRealTotalHP(battler) / fraction).floor
             else
               data = "some"
             end
