@@ -38,6 +38,10 @@ The Long style is designed for a single foe-side battler; unsupported side sizes
 
 **Do not copy the original v21.1 Core scripts into the v22 project.** They apply broad engine, command-menu, damage-calculation, move-effect, AI, and scene overrides that do not match v22's APIs.
 
+## Battle-rule test encounters
+
+Three ready-to-paste RPG Maker event scripts cover the added battle rules and selected rule collisions: [DBK v22 battle-rule test events](../../DBK_V22_RULE_TEST_EVENTS.md). These are event-command recipes rather than map data; this repository does not include the game's maps.
+
 ## Runtime testing
 
 User-reported tests on the current branch:
