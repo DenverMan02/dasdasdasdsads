@@ -217,7 +217,7 @@ class Battle::Visuals
     begin
       loop do
         if Input.trigger?(Input::ACTION)
-          pbPlayCancelSE
+          pbSEPlay("GUI sel cancel")
           break
         end
         animation.update
