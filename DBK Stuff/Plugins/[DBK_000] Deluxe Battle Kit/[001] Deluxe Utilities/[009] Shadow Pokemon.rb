@@ -38,6 +38,20 @@ class Sprite
   attr_accessor :pattern_type
   attr_reader :pattern
 
+  # Shadow overlays are composited once into a small set of pre-rendered
+  # frames. Animation then swaps bitmaps instead of rebuilding every pixel.
+  DBK_SHADOW_PATTERN_FRAME_COUNT = 4
+  DBK_SHADOW_PATTERN_FRAME_INTERVAL = 0.18
+
+  def dbk_disable_pattern_overlay
+    @dbk_pattern_overlay_disabled = true
+    clear_shadow_pattern
+  end
+
+  def dbk_pattern_overlay_disabled?
+    return !!@dbk_pattern_overlay_disabled
+  end
+
   # Generic animated overlay pattern API. The supplied pattern Bitmap is tiled
   # over this sprite and clipped to the source sprite's alpha channel.
   def pattern=(bitmap)
@@ -84,6 +98,10 @@ class Sprite
   # An existing non-Shadow pattern is preserved unless a plugin explicitly
   # requests an override through set_plugin_pattern(pokemon, true).
   def set_shadow_pattern(pokemon, override = false)
+    if dbk_pattern_overlay_disabled?
+      clear_shadow_pattern
+      return
+    end
     active = pbCanUseShadowPattern?(pokemon)
     if !active
       clear_shadow_pattern
@@ -102,7 +120,8 @@ class Sprite
     @dbk_shadow_pattern_opacity = 150
     @dbk_shadow_pattern_scroll_x = 0
     @dbk_shadow_pattern_scroll_y = 0
-    @dbk_shadow_pattern_last_step = nil
+    @dbk_shadow_pattern_frame_index = 0
+    @dbk_shadow_pattern_frames = nil
     @dbk_pattern_source_bitmap = Bitmap.new(path)
     @pattern = @dbk_pattern_source_bitmap
     @dbk_pattern_source_owned = true
@@ -120,34 +139,19 @@ class Sprite
     @dbk_shadow_pattern_pokemon = nil
   end
 
-  # Advances the Shadow texture at the configured speed/direction.
+  # Advances the Shadow texture by swapping between pre-rendered frames.
+  # This avoids expensive per-pixel bitmap work during every battle frame.
   def update_shadow_pattern
     return if @pattern_type != :shadow || !@dbk_pattern_source_bitmap
-    step = (System.uptime / 0.05).floor
-    if step != @dbk_shadow_pattern_last_step
-      @dbk_shadow_pattern_last_step = step
-      if step.even?
-        movement = Settings::SHADOW_PATTERN_MOVEMENT || [:none, :none]
-        scroll_x = pattern_scroll_x
-        scroll_y = pattern_scroll_y
-        case movement[0]
-        when :left    then scroll_x -= 1
-        when :right   then scroll_x += 1
-        when :erratic then scroll_x += rand(-5..5)
-        end
-        case movement[1]
-        when :up      then scroll_y -= 1
-        when :down    then scroll_y += 1
-        when :erratic then scroll_y += rand(-5..5)
-        end
-        if scroll_x != pattern_scroll_x || scroll_y != pattern_scroll_y
-          @dbk_shadow_pattern_scroll_x = scroll_x
-          @dbk_shadow_pattern_scroll_y = scroll_y
-          rebuild_pattern_overlay_bitmap
-        end
-      end
+    frames = @dbk_shadow_pattern_frames
+    return if !frames || frames.length <= 1
+    frame = (System.uptime / DBK_SHADOW_PATTERN_FRAME_INTERVAL).floor % frames.length
+    if frame != @dbk_shadow_pattern_frame_index
+      @dbk_shadow_pattern_frame_index = frame
+      @dbk_shadow_pattern_bitmap = frames[frame]
+      @dbk_shadow_pattern_sprite.bitmap = @dbk_shadow_pattern_bitmap if @dbk_shadow_pattern_sprite
     end
-    update_pattern_overlay
+    sync_pattern_overlay_sprite
   end
 
   # Compatibility extension hooks used by other DBK visual plugins.
@@ -187,10 +191,15 @@ class Sprite
       @dbk_shadow_pattern_sprite.dispose if !@dbk_shadow_pattern_sprite.disposed?
       @dbk_shadow_pattern_sprite = nil
     end
-    if @dbk_shadow_pattern_bitmap
-      @dbk_shadow_pattern_bitmap.dispose
-      @dbk_shadow_pattern_bitmap = nil
+    if @dbk_shadow_pattern_frames
+      @dbk_shadow_pattern_frames.each do |bitmap|
+        bitmap.dispose if bitmap && !bitmap.disposed?
+      end
+      @dbk_shadow_pattern_frames = nil
+    elsif @dbk_shadow_pattern_bitmap
+      @dbk_shadow_pattern_bitmap.dispose if !@dbk_shadow_pattern_bitmap.disposed?
     end
+    @dbk_shadow_pattern_bitmap = nil
     if @dbk_pattern_source_owned && @dbk_pattern_source_bitmap &&
        !@dbk_pattern_source_bitmap.disposed?
       @dbk_pattern_source_bitmap.dispose
@@ -203,8 +212,32 @@ class Sprite
 
   private
 
-  # Creates the alpha-masked output texture from the current host sprite and
-  # pattern texture, then attaches it to a sibling Sprite.
+  # Returns the X/Y offsets for the small, looping set of Shadow frames.
+  def dbk_shadow_pattern_frame_offsets
+    movement = Settings::SHADOW_PATTERN_MOVEMENT || [:none, :none]
+    moving = movement.any? { |direction| direction && direction != :none }
+    return [[0, 0]] if !moving
+    offsets = []
+    DBK_SHADOW_PATTERN_FRAME_COUNT.times do |frame|
+      offset_x = case movement[0]
+                 when :left    then -frame
+                 when :right   then frame
+                 when :erratic then (frame == 0) ? 0 : rand(-3..3)
+                 else 0
+                 end
+      offset_y = case movement[1]
+                 when :up      then -frame
+                 when :down    then frame
+                 when :erratic then (frame == 0) ? 0 : rand(-3..3)
+                 else 0
+                 end
+      offsets.push([offset_x, offset_y])
+    end
+    return offsets
+  end
+
+  # Creates the alpha-masked output frames. This pixel work happens only when
+  # the host bitmap/pattern changes, never during ordinary animation updates.
   def rebuild_pattern_overlay_bitmap
     pattern = @dbk_pattern_source_bitmap
     mask = self.bitmap
@@ -212,30 +245,44 @@ class Sprite
     return if pattern.disposed? || mask.disposed?
     return if pattern.width <= 0 || pattern.height <= 0
     return if mask.width <= 0 || mask.height <= 0
-    new_bitmap = Bitmap.new(mask.width, mask.height)
+
     opacity = pattern_opacity
     scroll_x = pattern_scroll_x
     scroll_y = pattern_scroll_y
-    mask.height.times do |y|
-      pattern_y = (y + scroll_y) % pattern.height
-      mask.width.times do |x|
-        mask_alpha = mask.get_pixel(x, y).alpha
-        next if mask_alpha <= 0
-        pattern_color = pattern.get_pixel(
-          (x + scroll_x) % pattern.width, pattern_y
-        )
-        alpha = (pattern_color.alpha * mask_alpha * opacity / (255 * 255)).to_i
-        next if alpha <= 0
-        new_bitmap.set_pixel(
-          x, y,
-          Color.new(pattern_color.red, pattern_color.green, pattern_color.blue, alpha)
-        )
+    frames = []
+    dbk_shadow_pattern_frame_offsets.each do |offset|
+      frame_bitmap = Bitmap.new(mask.width, mask.height)
+      offset_x = offset[0]
+      offset_y = offset[1]
+      mask.height.times do |y|
+        pattern_y = (y + scroll_y + offset_y) % pattern.height
+        mask.width.times do |x|
+          mask_alpha = mask.get_pixel(x, y).alpha
+          next if mask_alpha <= 0
+          pattern_color = pattern.get_pixel(
+            (x + scroll_x + offset_x) % pattern.width, pattern_y
+          )
+          alpha = (pattern_color.alpha * mask_alpha * opacity / (255 * 255)).to_i
+          next if alpha <= 0
+          frame_bitmap.set_pixel(
+            x, y,
+            Color.new(pattern_color.red, pattern_color.green, pattern_color.blue, alpha)
+          )
+        end
       end
+      frames.push(frame_bitmap)
     end
-    if @dbk_shadow_pattern_bitmap
+
+    if @dbk_shadow_pattern_frames
+      @dbk_shadow_pattern_frames.each do |bitmap|
+        bitmap.dispose if bitmap && !bitmap.disposed?
+      end
+    elsif @dbk_shadow_pattern_bitmap && !@dbk_shadow_pattern_bitmap.disposed?
       @dbk_shadow_pattern_bitmap.dispose
     end
-    @dbk_shadow_pattern_bitmap = new_bitmap
+    @dbk_shadow_pattern_frames = frames
+    @dbk_shadow_pattern_frame_index = 0
+    @dbk_shadow_pattern_bitmap = frames[0]
     @dbk_pattern_mask_source = mask
     @dbk_shadow_pattern_sprite ||= Sprite.new(self.viewport)
     @dbk_shadow_pattern_sprite.bitmap = @dbk_shadow_pattern_bitmap
@@ -325,6 +372,14 @@ end
 # Pokémon icons used by the party and storage interfaces.
 #-------------------------------------------------------------------------------
 class PokemonIconSprite < Sprite
+  # The optional third argument lets outline copies opt out before pokemon=
+  # runs, avoiding both a Shadow texture and its extra rendering cost.
+  alias dbk_shadow_icon_initialize initialize
+  def initialize(pokemon, viewport = nil, disable_pattern_overlay = false)
+    @dbk_pattern_overlay_disabled = disable_pattern_overlay
+    dbk_shadow_icon_initialize(pokemon, viewport)
+  end
+
   alias dbk_shadow_set_pokemon pokemon=
   def pokemon=(value)
     dbk_shadow_set_pokemon(value)
@@ -342,6 +397,12 @@ class PokemonIconSprite < Sprite
   alias dbk_shadow_icon_set_y y=
   def y=(value)
     dbk_shadow_icon_set_y(value)
+    sync_pattern_overlay_sprite if @dbk_shadow_pattern_sprite
+  end
+
+  alias dbk_shadow_icon_set_visible visible=
+  def visible=(value)
+    dbk_shadow_icon_set_visible(value)
     sync_pattern_overlay_sprite if @dbk_shadow_pattern_sprite
   end
 
