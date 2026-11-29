@@ -156,6 +156,11 @@ class Battle::Visuals::PokemonDataBox
     @expBar.bitmap = @expBarBitmap.bitmap
     @sprites["expBar"] = @expBar
     pbSetSmallFont(self.bitmap)
+    # The native update loop normally positions these on its next frame.
+    # Intro animations can touch the databox before that first update, so
+    # position the overlay sprites immediately instead of leaving them at (0, 0).
+    self.x = @spriteX
+    self.y = @spriteY
   end
 
   def style
