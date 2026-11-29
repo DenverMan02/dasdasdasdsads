@@ -10,6 +10,23 @@ This is an Enhanced Battle UI compatibility port, not a full port of the v21.1 D
 
 The original v21.1 Core and the original catalogue remain on `main`.
 
+## Agreed remaining port scope
+
+The active DBK v22 port is intentionally limited to these four connected feature groups:
+
+1. **Shared animated-overlay / animation utilities** — port only the sprite-pattern/overlay extension layer and the reusable animation helpers required by the Shadow, Mega, and Primal features. Do not bring over unrelated scene, Safari, flee, low-HP music, or general utility rewrites just because they shared the original source file.
+2. **Shadow Pokémon overlay** — animated shadow-pattern overlays on Pokémon sprites and icons, including battle battlers, party/storage contexts, refresh behavior, configurable movement, and the extension hooks that let compatible plugins add or override sprite patterns. Preserve the option not to overlay Pokémon that already have dedicated Shadow artwork.
+3. **Wild Mega Evolution** — finish the existing `wildMegaEvolution` battle-rule path so eligible wild Pokémon can use the native v22 Mega Evolution flow. Reuse native v22 form and Mega Evolution machinery; do not re-port DBK's broad old command-menu/special-action refactor.
+4. **Mega Evolution and Primal Reversion cinematics** — port DBK's custom animation sequences and only their required shared visual helpers, with native v22 animation classes, common-animation fallback, normal-animation fallback, and skip behavior.
+
+The current branch's already-ported EBUI, battle-rule adapters, boss attributes, wild-Pokémon editing, and Basic/Long databox preview are retained as they are. They are not being expanded or reworked as part of this reduced scope unless one of the four selected feature groups requires a narrowly targeted compatibility change.
+
+### Parked / not part of the current effort
+
+Everything else from the original DBK Core is parked for now: Midbattle Scripting, compiler/PBS integration, trainer-editor/debug tools, damage-calculation refactor, move-effect and AI rewrites, command-menu framework, general miscellaneous utilities, additional battle-rule work, raid-system expansion, and further databox-style work. Separate DBK add-ons remain outside the project.
+
+Do not delete existing ported work just because it is parked. The goal is to stop spending time porting DBK broadly, finish these selected visual/Mega features, and return attention to the project's own systems.
+
 ## Compatibility work completed
 
 - Moved the EBUI extensions from the obsolete `Battle::Scene` namespace to Essentials v22's `Battle::Visuals` class. The sprite initializer (`pbInitSprites`) and its input/frame/fight hooks now alias methods on the correct v22 class.
