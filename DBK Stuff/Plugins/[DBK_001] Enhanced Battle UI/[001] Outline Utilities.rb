@@ -25,8 +25,12 @@ def pbAddSpriteOutline(param = [], color = Color.white, border = 2, opacity = 25
     when PokemonIconSprite
       # Outlines should remain plain white silhouettes. Applying the Shadow
       # texture to them creates duplicate overlays that survive menu toggles.
-      @sprites[outline] = PokemonIconSprite.new(object, viewport, true)
-      @sprites[outline].dbk_disable_pattern_overlay if @sprites[outline].respond_to?(:dbk_disable_pattern_overlay)
+      if PokemonIconSprite.method_defined?(:dbk_disable_pattern_overlay)
+        @sprites[outline] = PokemonIconSprite.new(object, viewport, true)
+        @sprites[outline].dbk_disable_pattern_overlay
+      else
+        @sprites[outline] = PokemonIconSprite.new(object, viewport)
+      end
       @sprites[outline].setOffset(offset)
     when PokemonSpeciesIconSprite
       @sprites[outline] = PokemonSpeciesIconSprite.new(object, viewport)
