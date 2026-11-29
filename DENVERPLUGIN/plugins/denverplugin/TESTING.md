@@ -1,4 +1,4 @@
-# denverplugin — EV / EVP Test Checklist
+# denverplugin — Test Checklist
 
 Test these in a disposable save first. The repository contains source changes only;
 the game must be run locally to verify RPG Maker behavior.
@@ -74,3 +74,13 @@ the game must be run locally to verify RPG Maker behavior.
 - [ ] Changing `DENVERPLUGIN_STATS_SELECTOR_WIDTH` changes its width.
 - [ ] EVP values appear in the left numeric column and applied EV values in the right numeric column.
 - [ ] The summary tab is labeled **EVS**.
+
+## Moves — Gen1ification
+
+- [ ] Using Hyper Beam against a target it knocks out does not apply the recharge effect; the user can select a move on its next turn.
+- [ ] Using Roar of Time against a target it knocks out also skips the recharge turn.
+- [ ] A move using `AttackAndSkipNextTurn` that hits but does not knock out its target still applies the normal recharge effect.
+- [ ] A target that survives due to Sturdy, Focus Sash, or Endure still causes the normal recharge effect.
+- [ ] Missing, being blocked by Protect, or hitting an immune target does not accidentally count as a KO; native behavior is otherwise unchanged.
+- [ ] The KO exception works for any move using `AttackAndSkipNextTurn`, not just specific move IDs.
+- [ ] No other move function codes have their behavior changed.
