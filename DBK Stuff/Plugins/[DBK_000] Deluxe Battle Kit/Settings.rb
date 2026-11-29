@@ -32,6 +32,13 @@ module Settings
   SHOW_PRIMAL_ANIM = true
 
   #-----------------------------------------------------------------------------
+  # Horizontal position of the Mega Evolution button in the move-selection UI.
+  # This is relative to the Fight menu; the default Essentials position is 2.
+  # Increase to move it right, decrease to move it left.
+  #-----------------------------------------------------------------------------
+  MEGA_EVOLUTION_BUTTON_X = 2
+
+  #-----------------------------------------------------------------------------
   # Sets how the overlay pattern on Shadow Pokémon animates.
   # The first entry is X-axis movement; the second is Y-axis movement.
   #-----------------------------------------------------------------------------
