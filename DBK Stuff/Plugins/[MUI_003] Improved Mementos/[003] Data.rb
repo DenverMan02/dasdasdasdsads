@@ -87,6 +87,16 @@ end
 #===============================================================================
 class Pokemon
   attr_accessor :memento
+  attr_reader :scale
+
+  # Pokémon size value, ranging from 0 (smallest) to 255 (largest).
+  def scale
+    return (@scale.nil?) ? 128 : @scale
+  end
+
+  def scale=(value)
+    @scale = [[value.to_i, 0].max, 255].min
+  end
 
   # Returns the Pokémon's name with its currently conferred title.
   def name_title(withColor = true)
@@ -237,5 +247,52 @@ class Pokemon
   def initialize(*args)
     improved_mementos_initialize(*args)
     @memento = nil
+    @scale = rand(256)
+    if Settings::GUARANTEED_WILD_SIZE_MARKS
+      giveMemento(:MINIMARK) if @scale == 0
+      giveMemento(:JUMBOMARK) if @scale == 255
+    end
   end
+end
+
+#===============================================================================
+# Player birthday support.
+#===============================================================================
+class Player
+  def birthdate
+    return @birthdate || $PokemonGlobal.startTime
+  end
+
+  def setBirthdate(day, month, year = 2000)
+    @birthdate = Time.new(year, month, day)
+  end
+
+  def is_anniversary?
+    birthday = birthdate
+    now = pbGetTimeNow
+    return now.year > birthday.year && now.month == birthday.month && now.day == birthday.day
+  end
+end
+
+# Sets the player's birthday. The fixed leap year also permits February 29.
+def pbSetPlayerBirthday
+  months = [
+    _INTL("January"), _INTL("February"), _INTL("March"), _INTL("April"),
+    _INTL("May"), _INTL("June"), _INTL("July"), _INTL("August"),
+    _INTL("September"), _INTL("October"), _INTL("November"), _INTL("December")
+  ]
+  month_index = pbMessage(_INTL("Which month is the player's birthday?"), months, -1)
+  return false if month_index.nil? || month_index < 0
+  month = month_index + 1
+  days_in_month = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+  params = ChooseNumberParams.new
+  params.setRange(1, days_in_month[month - 1])
+  default_day = (month == $player.birthdate.month) ? $player.birthdate.day : 1
+  params.setDefaultValue([default_day, days_in_month[month - 1]].min)
+  day = pbMessageChooseNumber(_INTL("Which day of the month?"), params)
+  return false if day.nil? || day <= 0
+  return false if !pbConfirmMessage(_INTL("Set the player's birthday to {1} {2}?",
+                                          months[month - 1], day))
+  $player.setBirthdate(day, month)
+  return true
 end

@@ -84,7 +84,6 @@ class UI::PokemonSummaryVisuals
     draw_text(memento_name,               x + 145, y + 148, align: :center, theme: :black)
     draw_text(_INTL("Title Conferred:"),  x + 145, y + 190, align: :center, theme: :white)
     draw_text(conferred_title,            x + 145, y + 222, align: :center, theme: :black)
-    draw_text(_INTL("View mementos:"),    x + 212, y + 268, align: :center, theme: :white)
 
     if memento_data
       rank = @pokemon.getMementoRank(memento_data.id)
