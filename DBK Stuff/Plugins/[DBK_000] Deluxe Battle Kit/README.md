@@ -2,46 +2,41 @@
 
 **Port preview 0.1.0 — incomplete; not feature-complete**
 
-The original v21.1 DBK Core source is preserved on `main`. This working branch contains an initial Essentials v22 foundation and several compatibility slices:
+The original v21.1 DBK Core source is preserved on `main`. This working branch contains an Essentials v22 foundation and several compatibility slices:
 
 - `Settings.rb` — DBK graphics and presentation settings.
 - `[001] Deluxe Utilities/[000] PBEffects Hash.rb` — a v22-aware display registry for battlefield, side, position, and battler effects.
-- `[001] Deluxe Utilities/[003] Deluxe Battle Rules.rb` — adapters for `alwaysCapture`, `neverCapture`, `tutorialCapture`, and `noBag`, plus the `editWildPokemon` / `editWildPokemon2` / `editWildPokemon3` rule registrations.
+- `[001] Deluxe Utilities/[003] Deluxe Battle Rules.rb` — `alwaysCapture` and `noBag` aliases to native v22 rules, plus DBK's `neverCapture`, `tutorialCapture`, and three wild-Pokémon editing rules.
 - `[001] Deluxe Utilities/[004] Wild Boss Attributes.rb` — boss HP multipliers, normalized HP accessors, immunity flags, and v22 battler hooks.
-- `[001] Deluxe Utilities/[005] Wild Pokémon Editing.rb` — applies the numbered editing rules through v22's native `:on_wild_pokemon_created` event, including DBK-style moves, ribbon, Pokérus, IV, and EV values.
-- `meta.txt` — preview metadata declaring Essentials v22 compatibility, without the obsolete v21.1 Hotfixes dependency.
+- `[001] Deluxe Utilities/[005] Wild Pokémon Editing.rb` — applies numbered editing rules through v22's native `:on_wild_pokemon_created` event, including DBK-style moves, ribbons, Pokérus, IV, and EV values.
+- `[001] Deluxe Utilities/[006] Deluxe Battle Rules Extras.rb` — the remaining non-native battle-rule adapters for inverse/tower battles, raid-style capture, temporary player data, custom messages/audio, sprite entrances, and Mega restrictions.
+- `[001] Deluxe Utilities/[007] Databox Styles.rb` — DBK's Basic and Long databox styles, using the bundled DBK artwork.
+- `meta.txt` — preview metadata targeting Essentials v22, without the obsolete v21.1 Hotfixes dependency.
 
-The new files extend Essentials v22's native systems rather than replacing its battle-rule table, wild-Pokémon generator, damage formula, or core Pokémon/battler classes wholesale. The preview metadata is not a claim that the full DBK feature set has been ported.
+Essentials v22's own battle rules are deliberately reused rather than duplicated. In particular, `autobattle`, `certaincapture`, `disablebag`, `disablepokeballs`, `forcecatchintoparty`, `noexp`, `nomoney`, battle sizes, weather, terrain, and the other native rules remain engine-owned.
 
-## Not implemented yet
+## Databox appearance
 
-The following systems remain unported or incomplete:
+The DBK databox renderer is opt-in. Without a `databoxStyle` battle rule, the normal Essentials v22 databox remains active, allowing NPB's Battle UI/custom GUI to keep its normal appearance. The original DBK Basic/Long artwork is included as a placeholder; the style data is structured so additional custom styles can be registered later.
 
+Example:
+
+```ruby
+setBattleRule("databoxStyle", :Basic)
+WildBattle.start(:RATTATA, 10)
+```
+
+The Long style is designed for a single foe-side battler; unsupported side sizes fall back to Basic.
+
+## Deliberately deferred
+
+- `midbattleScript` and all five Midbattle Scripting files. This subsystem is optional and will not be ported unless it becomes useful.
+- The full DBK Mega Evolution/Primal Reversion extensions. Native v22 already supplies the underlying Mega Evolution framework; DBK-specific presentation/statistics are still to be reviewed. The `wildMegaEvolution` rule currently sets the battle mode flag, but the wild Mega implementation depends on that remaining port.
 - DBK compiler/PBS and trainer-editor patches.
-- Damage-calculation adapters and move-effect/AI differences.
-- Special-action extensions beyond the native v22 command system.
-- Remaining Deluxe Battle Rules, including raid-style capture, temporary player/Bag/party data, custom battle music and intro/win/lose text, databox/slide styles, and action restrictions.
-- DBK-exclusive Mega/Primal presentation and statistics.
-- Shadow Pokémon sprite patterns and custom databox styles.
-- Midbattle Scripting and its extensive battle/scene hooks.
-- Debug/developer tools.
+- Remaining animation/misc utilities, Shadow Pokémon patterns, and debug/developer tools.
+- Selective damage/move-effect/AI differences, with explicit compatibility review for the installed Advanced AI System.
 
 **Do not copy the original v21.1 Core scripts into the v22 project.** They apply broad engine, command-menu, damage-calculation, move-effect, AI, and scene overrides that do not match v22's APIs.
-
-## Porting approach
-
-Essentials v22 is the engine. DBK should extend native v22 systems instead of replacing them with v21.1 implementations.
-
-The initial audit has confirmed:
-
-- Native v22 battle visuals use `Battle::Visuals`, not `Battle::Scene`.
-- The command phase already has special-action hooks and Mega Evolution handling.
-- The damage formula already has a modular multiplier pipeline.
-- Pokémon Mega Evolution and Primal Reversion form helpers already exist.
-- Wild Pokémon generation still provides the `:on_wild_pokemon_created` event used by DBK's editing rules.
-- Battler sprites and databoxes have moved into `Battle::Visuals`.
-
-See [`DBK_V22_PORTING_NOTES.md`](../../DBK_V22_PORTING_NOTES.md) for the compatibility findings and staged plan.
 
 ## Runtime testing
 
@@ -53,7 +48,8 @@ User-reported tests on the current branch:
 - A 10× boss HP multiplier takes effect.
 - The `:SLEEP` immunity blocks Spore.
 - Both `:ESCAPE` and `:RAIDBOSS` prevent running.
+- `editWildPokemon`, `editWildPokemon2`, and `editWildPokemon3` work, including numbered multi-wild edits.
 - `alwaysCapture` still needs a conclusive test against a difficult-to-catch Pokémon with an ordinary Poké Ball.
 - `tutorialCapture` still needs confirmation that the caught Pokémon is neither stored nor registered as owned.
 
-The newly added wild-Pokémon editing rules have only been source-mapped and committed; they have **not** yet been runtime-tested. Boss HP rounding, the remaining immunity categories, numbered editing rules, and optional Dynamax/raid integrations also need targeted tests. Treat 0.1.0 as a development preview, not a finished DBK release.
+The new battle-rule extras and Basic/Long databox styles have been source-mapped and committed, but have **not** been validated in the RPG Maker runtime. Raid capture, temporary player/Bag/party changes, music, inverse/tower battles, intro/win/lose text, slide styles, Mega restrictions, and databox appearances all need targeted tests. Treat 0.1.0 as a development preview, not a finished DBK release.
