@@ -128,6 +128,13 @@ class UI::PokemonSummaryVisuals
     draw_text(@pokemon.denverplugin_total_evs,
               Settings::DENVERPLUGIN_STATS_EV_X, total_y,
               align: :right, theme: :black)
+
+    # Eighth row: the Pokémon's independently stored Hidden Power type.
+    hidden_power_y = total_y + Settings::DENVERPLUGIN_STATS_ROW_SPACING
+    hidden_power_name = GameData::Type.get(@pokemon.hidden_power_type).name
+    draw_text(_INTL("Hidden Power: {1}", hidden_power_name),
+              Settings::DENVERPLUGIN_STATS_LABEL_X, hidden_power_y,
+              theme: :white)
   end
 
   #-----------------------------------------------------------------------------

@@ -38,6 +38,25 @@ the game must be run locally to verify RPG Maker behavior.
 - [ ] With distribution mode off, PageUp/PageDown (or mapped QUICK_UP/QUICK_DOWN shoulder buttons) changes the selected Pokémon.
 - [ ] Changing Pokémon clears distribution mode and the selected row.
 - [ ] The seventh row displays only the applied EV total, with no second maximum number.
+## Hidden Power type
+
+- [ ] A Pokémon with no stored Hidden Power type receives a random registered
+  standard type on first access; repeated reads return the same type.
+- [ ] Random assignment excludes pseudo-types, Normal, and Shadow.
+- [ ] A Pokémon with an already stored pseudo-type (e.g. `:SHADOW`) keeps it
+  when its Hidden Power type is read.
+- [ ] `set_hidden_power_type(:FIRE)` stores Fire and returns `true`; explicit
+  pseudo-type assignments are also accepted.
+- [ ] Attempting to set an unknown type returns `false` and leaves the current
+  type unchanged.
+- [ ] The EVS page displays `Hidden Power: <type>` for the selected Pokémon.
+- [ ] Changing IVs or randomizing IVs does not change the stored Hidden Power
+  type or the type used by the Hidden Power move.
+- [ ] Older saves without a stored Hidden Power type receive one on first use,
+  and the assigned type persists after saving and reloading.
+- [ ] The existing Hidden Power base-power calculation is unchanged for the
+  configured mechanics generation.
+
 ## Debug editor
 
 - [ ] The EV / EVP editor appears under Debug → Pokémon → Level/stats... in the party and Pokémon storage menus.

@@ -21,8 +21,9 @@ staging folder because they use the global Pokémon Summary graphics directory.
 
 `[000] Settings.rb` stays at the plugin root. The EV-related scripts are grouped
 under `[001] EV Rework/` in load order: the EV/EVP progression system, the EVS
-Summary page, and the Pokémon Debug editor. Move modifications are grouped
-under `[002] Moves/`, the expanded Summary abilities feature is in
+Summary page, the Pokémon Debug editor, and independent Hidden Power type
+storage. Move modifications are grouped under `[002] Moves/`, the expanded
+Summary abilities feature is in
 `[003] Abilities/`, and nature customization is in `[004] Natures/`.
 Essentials loads plugin subfolders depth-first, so the numbered folders and
 scripts keep their dependencies in order.
@@ -62,6 +63,29 @@ The EVP column is displayed on the left and the applied EV column on the right.
 
 The page displays applied EVs and unspent EVPs in separate columns. The current
 HP/max HP display remains part of the native summary layout.
+
+## Hidden Power type
+
+Hidden Power's type is stored on each Pokémon and no longer follows its IVs. A
+Pokémon without a stored type receives a random standard Hidden Power type on
+first access. The random pool excludes pseudo-types, Normal, and Shadow,
+matching the native Hidden Power type pool. Existing stored types are preserved
+even when they are pseudo-types, so an intentional Shadow Hidden Power is not
+automatically replaced.
+
+The EVS Summary page displays `Hidden Power: <type>`. Other scripts and items
+can change the type with:
+
+```ruby
+pkmn.set_hidden_power_type(:FIRE)
+```
+
+The method returns `true` when a registered type is assigned and `false` for
+an unknown type. Pseudo-types are valid explicit assignments. The
+`hidden_power_type=` setter is also available; setting it to `nil` clears the
+assignment, and the next read rolls a new standard type. Hidden Power's
+existing base-power behavior, including the pre-Generation VI IV-based power
+calculation, is unchanged.
 
 ## Debug editor
 
@@ -198,7 +222,9 @@ EVPs are stored on each Pokémon and are copied when a Pokémon is cloned. Battl
 EV yields and EV-reducing berry behavior are integrated. Native vitamins and
 feathers continue to raise applied EVs, but their helper methods now respect the
 shared 252-per-stat and 510-applied-EV limits. The Natures system supports
-custom natures, configurable stat percentages, and rarity-weighted default nature assignment for all Pokémon.
+custom natures, configurable stat percentages, and rarity-weighted default
+nature assignment for all Pokémon. Hidden Power types are stored independently
+of IVs and displayed on the EVS page.
 
 The plugin source has not been runtime-tested in RPG Maker as part of these
 repository updates; use the checklist in `TESTING.md` for local verification.
