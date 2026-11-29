@@ -1,7 +1,8 @@
 # denverplugin
 
-A standalone Pokémon Essentials v22 plugin for the custom **EVS** page and
-the custom EV/EVP progression system. It does not depend on Enhanced Pokémon UI.
+A standalone Pokémon Essentials v22 plugin for the custom **EVS** page, the
+EV/EVP progression system, the expanded **Ability** Summary page, and move
+customizations. It does not depend on Enhanced Pokémon UI.
 
 ## Installation
 
@@ -20,8 +21,9 @@ staging folder because they use the global Pokémon Summary graphics directory.
 `[000] Settings.rb` stays at the plugin root. The EV-related scripts are grouped
 under `[001] EV Rework/` in load order: the EV/EVP progression system, the EVS
 Summary page, and the Pokémon Debug editor. Move modifications are grouped
-separately under `[002] Moves/`. Essentials loads plugin subfolders depth-first,
-so the numbered filenames keep their dependencies in order.
+separately under `[002] Moves/`, and the expanded ability Summary page is in
+`[003] Ability Page/`. Essentials loads plugin subfolders depth-first, so the
+numbered folders keep their dependencies in order.
 
 ## Configuration
 
@@ -80,6 +82,34 @@ Examples:
 - 5 EVP + 10 EV, one berry -> 0 EVP + 5 EV.
 - 0 EVP + 2 EV, one berry -> 0 EVP + 0 EV (the unused reduction is discarded).
 - 0 EVP + 0 EV -> the berry is refused and is not consumed.
+
+## Ability Page
+
+The `[003] Ability Page/[000] Summary Ability Page.rb` script adds a dedicated
+**Ability** page to the native Essentials v22 Pokémon Summary. It appears after
+Skills and before the EVS page.
+
+The ability name remains in its original v22 Skills-page panel. Only the full
+ability description is moved to the new page, where it is drawn with the
+formatted-text renderer. Descriptions wrap to the available width, but this is
+not a scrolling text window, so exceptionally long descriptions may extend
+below the visible area.
+
+No extra graphics are required. The page reuses the stock Skills background by
+default; an optional `Graphics/UI/Summary/bg_ability.png` can be supplied for a
+custom background. The page uses icon index 3 from the Summary page icon sheet.
+
+### Original resource credits
+
+This feature is an adaptation of **Bigger Ability Description Page** by
+[Willøw (credited as WillowLee)](https://eeveeexpo.com/resources/1752/).
+Additional credits from the original resource:
+
+- **Skyflyer (La Base de Sky)**
+- **Hedgie** — v22 helper
+
+The integration here is adapted to coexist with denverplugin's EVS page and
+preserves the native Essentials v22 location of the ability name.
 
 ## Moves
 
