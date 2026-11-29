@@ -10,10 +10,10 @@ module Settings
   #-----------------------------------------------------------------------------
   DENVERPLUGIN_STATS_SWITCH = 65
 
-  # Stat-name, EV, and IV column positions on the Stats page.
+  # Stat-name, applied-EV, and available-EVP column positions on the Stats page.
   DENVERPLUGIN_STATS_LABEL_X = 238
   DENVERPLUGIN_STATS_EV_X    = 426
-  DENVERPLUGIN_STATS_IV_X    = 496
+  DENVERPLUGIN_STATS_EVP_X   = 496
 
   # Vertical position of the first row (Attack) and distance between rows.
   DENVERPLUGIN_STATS_FIRST_ROW_Y = 86
