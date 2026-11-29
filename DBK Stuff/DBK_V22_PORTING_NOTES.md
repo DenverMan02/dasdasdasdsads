@@ -259,3 +259,8 @@ WildBattle.start(:RATTATA, 10)
 ```
 
 The databox style code is source-mapped but has not been tested in the RPG Maker runtime. Verify that native/default GUI remains unchanged without the rule, then test Basic in single/double/triple battles, Long against a single foe, style refresh, and unsupported Long side-size fallback.
+
+
+## Battle-rule test events
+
+Added three ready-to-paste RPG Maker event scripts in `DBK_V22_RULE_TEST_EVENTS.md`: a tower/inverse/Mega-restriction trainer fight, a wild raid-capture test with deliberate Mega and Poké Ball rule collisions, and a temporary identity/party/Bag restoration test. The scripts cover every rule key added in `[006]`, with explicit caveats for the still-incomplete wild-Mega implementation and unvalidated runtime behavior. They are event-command recipes because this repository does not contain the game's map data.
