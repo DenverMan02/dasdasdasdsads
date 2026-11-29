@@ -12,7 +12,7 @@
 - Shiny leaf/crown display on the native summary pages.
 - Happiness meter and IV ratings have configurable page assignments and overlay coordinates in `[000] Settings.rb`.
 - The Skills-page HP number has a configurable horizontal and vertical offset; its default horizontal offset is `-26` to leave room for the HP star.
-- Enhanced Stats toggle on the Skills page, still gated by `Settings::ENHANCED_STATS_SWITCH` (currently switch 65).
+- A separate purple six-row Stats page immediately after native Skills, shown when switch `Settings::ENHANCED_STATS_SWITCH` (65) is ON. It uses the custom icon at zero-based source index 6 and `bg_stats` as its page background.
 - Legacy Data option on the Trainer Memo page (including Egg Memo), with its three original data pages.
 - Native v22 summary navigation, move selection, and interaction handling are retained.
 
@@ -33,10 +33,18 @@
 1. **Boot/load:** confirm there are no plugin load errors.
 2. **Party:** open the party screen with Pokémon in different Poké Balls. Check selected and unselected icons, including fallback for a ball without a custom selected image.
 3. **Summary — Info:** check the shiny leaf/crown. Confirm the friendship meter is no longer shown on Info by default.
-4. **Summary — Skills:** check the configured IV-star positions, and that the HP number moves left only on its configured page. With switch `Settings::ENHANCED_STATS_SWITCH` enabled, toggle Enhanced Stats with the ACTION key and toggle it back.
+4. **Summary — Skills:** check the configured IV-star positions and HP-number offset. Turn switch 65 ON and confirm the purple Stats tab appears after Skills; turn it OFF and confirm the tab disappears.
 5. **Summary — Memo:** check that the friendship meter appears at its configured coordinates.
 6. **Summary — Legacy:** from the Memo page, open the interaction menu and choose View Legacy. Navigate all three pages with Up/Down and close with Back.
 7. **Tracking:** teach a move and verify `Moves learned` increases; forget a move and verify it does not. Also test one item use, one generated egg, a trade, and a battle result; then check the relevant Legacy Data counters.
+
+## Custom Stats page
+- The new page ID is `:epui_stats`, ordered immediately after native Skills. Switch 65 controls whether it appears.
+- `DENVERPLUGIN/Graphics/UI/Summary/bg_stats.png` must be copied into the game's `Graphics/UI/Summary/bg_stats.png`.
+- `DENVERPLUGIN/Graphics/UI/Summary/page_icons.png` is the updated seven-icon sheet. Copy it into the game's `Graphics/UI/Summary/page_icons.png` so source icon index 6 (the seventh icon, native Skills index 1 plus 5) is available.
+- The page uses the native Skills row positions: Attack, Defense, Sp. Atk, Sp. Def, Speed, then HP one row lower. The HP value is maximum HP; the native current HP/max HP display remains in the lower-left panel.
+- Numeric columns have no headings. Their X positions and row layout are configured with `EPUI_ENHANCED_STATS_LABEL_X`, `EPUI_ENHANCED_STATS_VALUE_X`, `EPUI_ENHANCED_STATS_EV_X`, `EPUI_ENHANCED_STATS_IV_X`, `EPUI_ENHANCED_STATS_FIRST_ROW_Y`, and `EPUI_ENHANCED_STATS_ROW_SPACING` in `[000] Settings.rb`.
+- The old ACTION-key Enhanced Stats overlay has been removed.
 
 ## Summary layout configuration
 - `EPUI_SUMMARY_HAPPINESS_PAGE` and `EPUI_SUMMARY_HAPPINESS_POSITION` control the friendship meter.
