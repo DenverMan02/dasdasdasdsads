@@ -37,7 +37,19 @@ class UI::PokemonSummaryVisuals
     else
       epui_v22_draw_stats
       if Settings::SUMMARY_IV_RATINGS
-        pbDisplayIVRatings(@pokemon, @sprites[:overlay].bitmap, 480, 74)
+        # HP has no row on the v22 Skills page, so place its rating over
+        # the center of the HP gauge. The other stars align with v22's
+        # stat rows (each row is 32 pixels tall).
+        iv_positions = {
+          :HP              => [104, 347],
+          :ATTACK          => [480, 94],
+          :DEFENSE         => [480, 126],
+          :SPECIAL_ATTACK  => [480, 158],
+          :SPECIAL_DEFENSE => [480, 190],
+          :SPEED           => [480, 222]
+        }
+        pbDisplayIVRatings(@pokemon, @sprites[:overlay].bitmap,
+                           0, 0, false, iv_positions)
       end
     end
   end
