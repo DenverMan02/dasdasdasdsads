@@ -48,27 +48,23 @@ end
 class Pokemon
   alias legacy_learn_move learn_move
   def learn_move(move_id)
-    if GameData::Move.exists?(move_id) && !@moves.include?(move_id)
+    if GameData::Move.exists?(move_id) && !hasMove?(move_id)
       legacy_data[:move_count] += 1
     end
     legacy_learn_move(move_id)
   end
 end
 
-class Battle::Scene
-  alias legacy_pbForgetMove pbForgetMove
-  def pbForgetMove(pkmn, moveToLearn)
-    ret = legacy_pbForgetMove(pkmn, moveToLearn)
-    pkmn.legacy_data[:move_count] += 1 if ret >= 0
-    return ret
+# Essentials v22 forgets moves directly on the Pokémon object.
+if Pokemon.method_defined?(:forget_move_at_index)
+  class Pokemon
+    alias legacy_epui_forget_move_at_index forget_move_at_index
+    def forget_move_at_index(index)
+      ret = legacy_epui_forget_move_at_index(index)
+      legacy_data[:move_count] += 1 if ret
+      return ret
+    end
   end
-end
-
-alias legacy_pbForgetMove pbForgetMove
-def pbForgetMove(pkmn, moveToLearn)
-  ret = legacy_pbForgetMove(pkmn, moveToLearn)
-  pkmn.legacy_data[:move_count] += 1 if ret >= 0
-  return ret
 end
 
 #-------------------------------------------------------------------------------
@@ -77,31 +73,17 @@ end
 class DayCare
   class DayCareSlot
     def add_egg_count(amt = 1)
+      return if !@pokemon
       @pokemon.legacy_data[:egg_count] += amt
     end
   end
-  
+
+  # Preserve the native v22 egg-generation and Exp-sharing implementation.
+  alias epui_legacy_update_on_step_taken update_on_step_taken
   def update_on_step_taken
-    @step_counter += 1
-    if @step_counter >= 256
-      @step_counter = 0
-      if !@egg_generated && count == 2
-        compat = compatibility
-        egg_chance = [0, 20, 50, 70][compat]
-        egg_chance = [0, 40, 80, 88][compat] if $bag.has?(:OVALCHARM)
-        @egg_generated = true if rand(100) < egg_chance
-        @slots.each { |slot| slot.add_egg_count }
-      end
-      share_egg_move if @share_egg_moves && rand(100) < 50
-    end
-    if @gain_exp
-      @slots.each { |slot| slot.add_exp }
-    end
-  end
-  
-  def egg_generated=(value)
-    @egg_generated = value
-    if @egg_generated
+    was_egg_generated = @egg_generated
+    epui_legacy_update_on_step_taken
+    if !was_egg_generated && @egg_generated
       @slots.each { |slot| slot.add_egg_count }
     end
   end
@@ -285,7 +267,7 @@ end
 alias legacy_pbHallOfFameEntry pbHallOfFameEntry
 def pbHallOfFameEntry
   legacy_pbHallOfFameEntry
-  $player.pokemon_party.each do |pkmn|
+  $player.party.each do |pkmn|
     pkmn.legacy_data[:champion_count] += 1
   end
 end
@@ -295,81 +277,62 @@ end
 #-------------------------------------------------------------------------------
 class Player < Trainer
   def update_party_time
-    @party.each { |p| p.update_party_time }
+    @party.each { |pkmn| pkmn.update_party_time }
   end
-  
+
   def last_update_time(time = nil)
     time = System.uptime if !time
-    @party.each { |p| p.last_update_time = time}
+    @party.each { |pkmn| pkmn.last_update_time = time }
   end
 end
 
 #-------------------------------------------------------------------------------
-# Resets last update time when saved game is loaded.
+# Recalculates party time when the v22 pause menu or storage UI is opened.
+# A process ID is stored with each timestamp so old saved uptime values are
+# reset safely after the game is restarted.
 #-------------------------------------------------------------------------------
-alias legacy_pbAutoplayOnSave pbAutoplayOnSave
-def pbAutoplayOnSave
-  legacy_pbAutoplayOnSave
-  $player.last_update_time(System.uptime)
+class UI::PauseMenu
+  alias epui_legacy_main main
+  def main
+    $player.update_party_time if $player
+    epui_legacy_main
+  ensure
+    $player.last_update_time(System.uptime) if $player
+  end
 end
 
-#-------------------------------------------------------------------------------
-# Recalculates party time whenever the pause menu is opened.
-#-------------------------------------------------------------------------------
-class PokemonPauseMenu
-  alias legacy_pbStartPokemonMenu pbStartPokemonMenu
-  def pbStartPokemonMenu
-    $player.update_party_time
-    legacy_pbStartPokemonMenu
-    $player.last_update_time(System.uptime)
+class UI::PokemonStorage
+  alias epui_legacy_main main
+  def main
+    $player.update_party_time if $player
+    epui_legacy_main
+  ensure
+    $player.last_update_time(System.uptime) if $player
   end
 end
 
 #-------------------------------------------------------------------------------
-# Recalculates party time whenever the storage screen is opened.
-#-------------------------------------------------------------------------------
-class PokemonStorageScreen
-  alias legacy_pbStartScreen pbStartScreen
-  def pbStartScreen(command)
-    $player.update_party_time
-    legacy_pbStartScreen(command)
-    $player.last_update_time(System.uptime)
-  end
-end
-
-#-------------------------------------------------------------------------------
-# Recalculates party time whenever depositing/withdrawing from Day Care.
+# Recalculates party time when depositing/withdrawing at the Day Care.
+# Wrap the v22 implementations instead of replacing their behavior.
 #-------------------------------------------------------------------------------
 class DayCare
-  def self.deposit(party_index)
-    $stats.day_care_deposits += 1
-    day_care = $PokemonGlobal.day_care
-    pkmn = $player.party[party_index]
-    pkmn.update_party_time
-    raise _INTL("No Pokémon at index {1} in party.", party_index) if pkmn.nil?
-    day_care.slots.each do |slot|
-      next if slot.filled?
-      slot.deposit(pkmn)
-      $player.party.delete_at(party_index)
-      day_care.reset_egg_counters
-      return
+  class << self
+    alias epui_legacy_deposit deposit
+    def deposit(party_index)
+      pkmn = $player.party[party_index]
+      if pkmn
+        pkmn.update_party_time
+        pkmn.last_update_time = System.uptime
+      end
+      epui_legacy_deposit(party_index)
     end
-    raise _INTL("No room to deposit a Pokémon.")
-  end
 
-  def self.withdraw(index)
-    day_care = $PokemonGlobal.day_care
-    slot = day_care[index]
-    if !slot.filled?
-      raise _INTL("No Pokémon found in slot {1}.", index)
-    elsif $player.party_full?
-      raise _INTL("No room in party for Pokémon.")
+    alias epui_legacy_withdraw withdraw
+    def withdraw(index)
+      pkmn = $PokemonGlobal.day_care[index].pokemon
+      epui_legacy_withdraw(index)
+      pkmn.last_update_time = System.uptime if pkmn
     end
-    $stats.day_care_levels_gained += slot.level_gain
-    slot.pokemon.last_update_time = System.uptime
-    $player.party.push(slot.pokemon)
-    slot.reset
-    day_care.reset_egg_counters
   end
 end
 
@@ -397,14 +360,22 @@ class Pokemon
   def last_update_time
     return @last_update_time || 0.0
   end
-  
+
   def last_update_time=(value)
     @last_update_time = value
+    @last_update_pid = Process.pid
   end
-  
+
   def update_party_time
     now = System.uptime
-    legacy_data[:party_time] += (now - self.last_update_time)
+    # System.uptime resets whenever the game process restarts. Avoid recording
+    # a huge/negative interval from a timestamp saved by a previous process.
+    if @last_update_pid != Process.pid
+      self.last_update_time = now
+      return
+    end
+    elapsed = now - last_update_time
+    legacy_data[:party_time] += elapsed if elapsed > 0
   end
   
   #-----------------------------------------------------------------------------
@@ -442,7 +413,8 @@ class Pokemon
   def initialize(*args)
     enhanced_initialize(*args)
     @shiny_leaf = 0
-    @last_update_time = 0.0
+    @last_update_time = System.uptime
+    @last_update_pid = Process.pid
     resetLegacyData
   end
 end
