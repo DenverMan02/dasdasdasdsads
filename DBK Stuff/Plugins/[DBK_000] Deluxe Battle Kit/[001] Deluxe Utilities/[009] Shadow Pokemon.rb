@@ -256,7 +256,7 @@ end
 # Keep the same refresh hook when that class is present, without requiring it.
 #-------------------------------------------------------------------------------
 if defined?(PokemonBoxIcon)
-  class PokemonBoxIcon < IconSprite
+  class PokemonBoxIcon
     alias dbk_shadow_box_icon_refresh refresh
     def refresh
       dbk_shadow_box_icon_refresh
