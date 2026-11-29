@@ -25,7 +25,6 @@ class Battle::Visuals::Animation
     else
       raise ArgumentError, "Expected a Pokemon or sprite-data Hash"
     end
-    sprite.setOffset(origin) if sprite.respond_to?(:setOffset)
     num = @pictureEx.length
     picture = PictureEx.new(sprite.z)
     picture.x       = sprite.x
