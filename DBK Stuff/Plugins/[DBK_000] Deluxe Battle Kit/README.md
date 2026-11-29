@@ -12,7 +12,7 @@ The original v21.1 DBK Core source is preserved on `main`. This working branch c
 - `[001] Deluxe Utilities/[006] Deluxe Battle Rules Extras.rb` — the remaining non-native battle-rule adapters for inverse/tower battles, raid-style capture, temporary player data, custom messages/audio, sprite entrances, and Mega restrictions.
 - `[001] Deluxe Utilities/[007] Databox Styles.rb` — DBK's Basic and Long databox styles, using the bundled DBK artwork.
 - `[001] Deluxe Utilities/[008] Animation Utilities.rb` — shared Essentials v22 cinematic helpers adapted to Battle::Visuals::Animation.
-- `[001] Deluxe Utilities/[009] Shadow Pokemon.rb` — alpha-masked, scrolling Shadow pattern overlay hooks for battle Pokémon, Pokémon sprites and icons.
+- `[001] Deluxe Utilities/[009] Shadow Pokemon.rb` — reusable alpha-masked sprite pattern API (`pattern`, `pattern_type`, opacity and scroll properties), with Shadow Pokémon overlays wired into battle, party and storage sprites.
 - `[001] Deluxe Utilities/[010] Mega Evolution.rb` — automatic wild Mega Evolution when the DBK rule is enabled, plus the custom Mega cinematic and v22-native Mega flow.
 - `[001] Deluxe Utilities/[011] Primal Reversion.rb` — custom Primal cinematic fallback while retaining v22's native Primal form changes.
 - `meta.txt` — preview metadata targeting Essentials v22, without the obsolete v21.1 Hotfixes dependency.
@@ -36,7 +36,7 @@ The Long style is designed for a single foe-side battler; unsupported side sizes
 
 The four agreed feature groups now have initial v22 source implementations:
 
-1. **Animated overlay/pattern foundation:** [008] supplies only the shared cinematic helpers required by the Mega/Primal visuals. [009] provides plugin extension hooks and a separate alpha-masked, scrolling overlay because v22's Sprite classes do not expose DBK's old pattern properties.
+1. **Animated overlay/pattern foundation:** [008] supplies only the shared cinematic helpers required by the Mega/Primal visuals. [009] recreates DBK's `pattern`, `pattern_type`, `pattern_opacity`, and `pattern_scroll_x/y` API with an alpha-masked sibling sprite because v22 does not provide the old pattern renderer.
 2. **Shadow Pokémon animated overlay:** [009] hooks battle battlers, Pokémon sprites, Pokémon icons, and storage sprites that inherit PokemonSprite. It respects the custom-shadow-sprite setting and configured movement direction.
 3. **Wild Mega Evolution:** [010] completes the wildMegaEvolution mode by automatically Mega Evolving an eligible wild battler during the attack phase. It still uses v22's native Mega form, ability and priority updates, and respects the existing Mega-disable rule.
 4. **Custom Mega/Primal cinematics:** [010] and [011] adapt the DBK scenes to Battle::Visuals::Animation. User-authored common animations take precedence; the DBK cinematics are fallbacks, while Essentials v22 remains responsible for the actual form changes.
