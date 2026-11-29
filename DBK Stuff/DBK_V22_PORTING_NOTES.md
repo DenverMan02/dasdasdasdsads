@@ -263,4 +263,11 @@ The databox style code is source-mapped but has not been tested in the RPG Maker
 
 ## Battle-rule test events
 
+## Feral Tamer Conversion compatibility
+
+The optional Feral Tamer conversion adapter initializes `Battle#@convertscanned` inside its override of `pbStartBattleFirstMessage`, then reads it in its `pbSendOut` hook. DBK's custom battle-intro override bypassed that method when custom intro text was active, leaving the instance variable nil and causing `ftConvertCheck` to crash on `include?`. The DBK intro adapter now initializes `@convertscanned` when Feral Tamer's `ftConvertCheck` method is present, while leaving Essentials v22's native `pbStartBattleSendOut` / `pbSendOut` sequence intact.
+
+The DBK databox-style initializer now also positions its HP/EXP overlay sprites immediately after creating them, instead of waiting for the first frame update. This addresses the report of the bars appearing at screen coordinate (0, 0) during the battle intro. Both changes need the user's next in-engine retest.
+
+
 Added three ready-to-paste RPG Maker event scripts in `DBK_V22_RULE_TEST_EVENTS.md`: a tower/inverse/Mega-restriction trainer fight, a wild raid-capture test with deliberate Mega and Poké Ball rule collisions, and a temporary identity/party/Bag restoration test. The scripts cover every rule key added in `[006]`, with explicit caveats for the still-incomplete wild-Mega implementation and unvalidated runtime behavior. They are event-command recipes because this repository does not contain the game's map data.
