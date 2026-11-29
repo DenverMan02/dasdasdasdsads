@@ -160,7 +160,7 @@ class Battle::Visuals::Animation
     @pictureSprites[sprite].y = battle_pos[1] + 80 + (offset ? 20 : 0)
     @pictureSprites[sprite].z = 999
     metrics = if poke.is_a?(Pokemon)
-                poke.species_data
+                GameData::SpeciesMetrics.get_species_form(poke.species, poke.form)
               else
                 GameData::SpeciesMetrics.get_species_form(poke[:species], poke[:form] || 0)
               end
@@ -187,7 +187,7 @@ class Battle::Visuals::Animation
       @pictureSprites[sprite].y = battle_pos[1] + outline_offset[1] + 80 + (offset ? 20 : 0)
       @pictureSprites[sprite].z = 999
       metrics = if poke.is_a?(Pokemon)
-                  poke.species_data
+                  GameData::SpeciesMetrics.get_species_form(poke.species, poke.form)
                 else
                   GameData::SpeciesMetrics.get_species_form(poke[:species], poke[:form] || 0)
                 end
