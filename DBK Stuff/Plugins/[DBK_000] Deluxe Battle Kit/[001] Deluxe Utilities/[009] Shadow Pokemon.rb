@@ -214,9 +214,9 @@ end
 # Pokémon icons used by the party and storage interfaces.
 #-------------------------------------------------------------------------------
 class PokemonIconSprite < Sprite
-  alias dbk_shadow_pokemon= pokemon=
+  alias dbk_shadow_set_pokemon pokemon=
   def pokemon=(value)
-    self.dbk_shadow_pokemon = value
+    dbk_shadow_set_pokemon(value)
     set_plugin_icon_pattern
   end
 
