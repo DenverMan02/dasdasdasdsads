@@ -3,9 +3,9 @@
 #===============================================================================
 # Adds a dedicated Summary page for the full Pokémon ability description.
 #
-# Original Bigger Ability Description Page concept and v22 instructions:
-#   Willøw (credited as WillowLee)
-# Additional credits from the original resource:
+# Original resource author: Willøw
+# Credits listed on the original resource:
+#   WillowLee
 #   Skyflyer (La Base de Sky)
 #   Hedgie (v22 helper)
 #
