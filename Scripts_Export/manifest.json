@@ -1248,7 +1248,7 @@
       "script_id": "59594",
       "script_name": "Battle_ActionSwitching",
       "filename": "0156_ID59594_Battle_ActionSwitching.rb",
-      "source_bytes": 23829,
+      "source_bytes": 23941,
       "status": "exported"
     },
     {
@@ -1336,7 +1336,7 @@
       "script_id": "813039",
       "script_name": "Battler_ChangeSelf",
       "filename": "0167_ID813039_Battler_ChangeSelf.rb",
-      "source_bytes": 14072,
+      "source_bytes": 14090,
       "status": "exported"
     },
     {
@@ -1344,7 +1344,7 @@
       "script_id": "669726",
       "script_name": "Battler_Statuses",
       "filename": "0168_ID669726_Battler_Statuses.rb",
-      "source_bytes": 22601,
+      "source_bytes": 22610,
       "status": "exported"
     },
     {
@@ -1360,7 +1360,7 @@
       "script_id": "457639",
       "script_name": "Battler_AbilityAndItem",
       "filename": "0170_ID457639_Battler_AbilityAndItem.rb",
-      "source_bytes": 23308,
+      "source_bytes": 23364,
       "status": "exported"
     },
     {
@@ -1368,7 +1368,7 @@
       "script_id": "980340",
       "script_name": "Battler_UseMove",
       "filename": "0171_ID980340_Battler_UseMove.rb",
-      "source_bytes": 41959,
+      "source_bytes": 42301,
       "status": "exported"
     },
     {
@@ -1392,7 +1392,7 @@
       "script_id": "336488",
       "script_name": "Battler_UseMoveTriggerEffects",
       "filename": "0174_ID336488_Battler_UseMoveTriggerEffects.rb",
-      "source_bytes": 10066,
+      "source_bytes": 10291,
       "status": "exported"
     },
     {
@@ -1424,7 +1424,7 @@
       "script_id": "388522",
       "script_name": "Move_Usage",
       "filename": "0178_ID388522_Move_Usage.rb",
-      "source_bytes": 18812,
+      "source_bytes": 18828,
       "status": "exported"
     },
     {
@@ -1432,7 +1432,7 @@
       "script_id": "844853",
       "script_name": "Move_UsageCalculations",
       "filename": "0179_ID844853_Move_UsageCalculations.rb",
-      "source_bytes": 23926,
+      "source_bytes": 23959,
       "status": "exported"
     },
     {
