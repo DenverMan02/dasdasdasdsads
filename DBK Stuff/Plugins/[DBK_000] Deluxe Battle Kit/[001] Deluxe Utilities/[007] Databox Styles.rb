@@ -96,6 +96,14 @@ class Battle::Visuals::PokemonDataBox
   alias dbk_v22_update_positions update_positions
   alias dbk_v22_refresh_hp refresh_hp
   alias dbk_v22_refresh_exp refresh_exp
+  # Keep the native v22 setters intact. Calling super from a replacement setter
+  # would jump straight to Sprite and skip Essentials' HP/EXP overlay positioning.
+  alias dbk_v22_x_set x=
+  alias dbk_v22_y_set y=
+  alias dbk_v22_z_set z=
+  alias dbk_v22_opacity_set opacity=
+  alias dbk_v22_visible_set visible=
+  alias dbk_v22_color_set color=
 
   def dbk_select_requested_style
     rule = (@battler && @battler.battle.respond_to?(:databoxStyle)) ? @battler.battle.databoxStyle : nil
@@ -203,45 +211,45 @@ class Battle::Visuals::PokemonDataBox
   end
 
   def x=(value)
+    return dbk_v22_x_set(value) if !@style
     super
-    return if !@style
     @hpBar.x = value + @hpOffsetXY[0]
     @expBar.x = value + @expOffsetXY[0]
     @hpNumbers.x = value + 102
   end
 
   def y=(value)
+    return dbk_v22_y_set(value) if !@style
     super
-    return if !@style
     @hpBar.y = value + @hpOffsetXY[1]
     @expBar.y = value + @expOffsetXY[1]
     @hpNumbers.y = value + 52
   end
 
   def z=(value)
+    return dbk_v22_z_set(value) if !@style
     super
-    return if !@style
     @hpBar.z = value + 1
     @expBar.z = value + 1
     @hpNumbers.z = value + 2
   end
 
   def opacity=(value)
+    return dbk_v22_opacity_set(value) if !@style
     super
-    return if !@style
     @sprites.each { |entry| entry[1].opacity = value if entry[1] && !entry[1].disposed? }
   end
 
   def visible=(value)
+    return dbk_v22_visible_set(value) if !@style
     super
-    return if !@style
     @sprites.each { |entry| entry[1].visible = value if entry[1] && !entry[1].disposed? }
     @expBar.visible = (value && @show_exp_bar)
   end
 
   def color=(value)
+    return dbk_v22_color_set(value) if !@style
     super
-    return if !@style
     @sprites.each { |entry| entry[1].color = value if entry[1] && !entry[1].disposed? }
   end
 
