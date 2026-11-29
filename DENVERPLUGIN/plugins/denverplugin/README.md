@@ -19,8 +19,9 @@ staging folder because they use the global Pokémon Summary graphics directory.
 
 `[000] Settings.rb` stays at the plugin root. The EV-related scripts are grouped
 under `[001] EV Rework/` in load order: the EV/EVP progression system, the EVS
-Summary page, and the Pokémon Debug editor. Essentials loads plugin subfolders
-depth-first, so the numbered filenames keep their dependencies in order.
+Summary page, and the Pokémon Debug editor. Move modifications are grouped
+separately under `[002] Moves/`. Essentials loads plugin subfolders depth-first,
+so the numbered filenames keep their dependencies in order.
 
 ## Configuration
 
@@ -79,6 +80,20 @@ Examples:
 - 5 EVP + 10 EV, one berry -> 0 EVP + 5 EV.
 - 0 EVP + 2 EV, one berry -> 0 EVP + 0 EV (the unused reduction is discarded).
 - 0 EVP + 0 EV -> the berry is refused and is not consumed.
+
+## Moves
+
+### Gen1ification
+
+The `[002] Moves/[000] Gen1ification.rb` script gives moves using the
+`AttackAndSkipNextTurn` function code the Generation I Hyper Beam exception:
+if the move knocks out a target, the user does not need to recharge next turn.
+This covers Hyper Beam, Roar of Time, and any other move whose PBS entry uses
+that same function code.
+
+If no target is knocked out, Essentials' normal recharge behavior is preserved.
+The check is based on the target's HP after damage, so surviving through Sturdy,
+Focus Sash, or Endure still requires the normal recharge turn.
 
 ## Current scope
 
