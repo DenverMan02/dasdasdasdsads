@@ -90,6 +90,8 @@ the game must be run locally to verify RPG Maker behavior.
 
 ## Natures
 
+Nature generation and stat modifiers are applied to all Pokémon that do not have an explicit nature assigned.
+
 - [ ] The game boots with the Natures scripts enabled and no script errors.
 - [ ] Existing Essentials natures default to Common unless assigned another bracket.
 - [ ] A stat override changes an existing nature's `stat_changes` values.

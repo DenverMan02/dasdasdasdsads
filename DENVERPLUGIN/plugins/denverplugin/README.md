@@ -197,7 +197,7 @@ EVPs are stored on each Pokémon and are copied when a Pokémon is cloned. Battl
 EV yields and EV-reducing berry behavior are integrated. Native vitamins and
 feathers continue to raise applied EVs, but their helper methods now respect the
 shared 252-per-stat and 510-applied-EV limits. The Natures system supports
-custom natures, configurable stat percentages, and rarity-weighted wild rolls.
+custom natures, configurable stat percentages, and rarity-weighted default nature assignment for all Pokémon.
 
 The plugin source has not been runtime-tested in RPG Maker as part of these
 repository updates; use the checklist in `TESTING.md` for local verification.
