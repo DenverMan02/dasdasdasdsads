@@ -23,6 +23,7 @@ the game must be run locally to verify RPG Maker behavior.
 
 ## EVS page controls
 
+- [ ] Stat rows appear in this order: HP, Attack, Defense, Special Attack, Special Defense, Speed.
 - [ ] With distribution mode off, Up/Down retain their normal Summary-screen behavior.
 - [ ] With distribution mode off, Use enters EVP distribution mode instead of opening the native interaction menu.
 - [ ] Entering distribution mode highlights Attack by default.
