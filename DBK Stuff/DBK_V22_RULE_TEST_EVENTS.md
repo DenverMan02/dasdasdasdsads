@@ -132,7 +132,7 @@ pt<<20
 pt<<:EEVEE
 pt<<18
 i="{1} identity check!"
-w="I won. Return disguise."
+w="I won. Disguise!"
 l="I lost. Try again."
 
 setBattleRule(
