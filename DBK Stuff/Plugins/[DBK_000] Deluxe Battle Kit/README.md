@@ -28,15 +28,22 @@ WildBattle.start(:RATTATA, 10)
 
 The Long style is designed for a single foe-side battler; unsupported side sizes fall back to Basic.
 
-## Deliberately deferred
+## Agreed remaining port scope
 
-- `midbattleScript` and all five Midbattle Scripting files. This subsystem is optional and will not be ported unless it becomes useful.
-- The full DBK Mega Evolution/Primal Reversion extensions. Native v22 already supplies the underlying Mega Evolution framework; DBK-specific presentation/statistics are still to be reviewed. The `wildMegaEvolution` rule currently sets the battle mode flag, but the wild Mega implementation depends on that remaining port.
-- DBK compiler/PBS and trainer-editor patches.
-- Remaining animation/misc utilities, Shadow Pokémon patterns, and debug/developer tools.
-- Selective damage/move-effect/AI differences, with explicit compatibility review for the installed Advanced AI System.
+The remaining active DBK work is deliberately limited to:
 
-**Do not copy the original v21.1 Core scripts into the v22 project.** They apply broad engine, command-menu, damage-calculation, move-effect, AI, and scene overrides that do not match v22's APIs.
+1. The **animated sprite-overlay/pattern extension system** and only the shared animation helpers required by the selected visual features.
+2. The **Shadow Pokémon animated overlay**, including battle sprites, Pokémon sprites/icons, storage/party refreshes, movement settings, and plugin extension hooks.
+3. **Wild Mega Evolution**, completing the existing battle-rule flag through Essentials v22's native Mega Evolution flow.
+4. **DBK's custom Mega Evolution and Primal Reversion animations**, adapted to v22's `Battle::Visuals::Animation` system.
+
+The existing partial v22 foundation and previously ported feature slices remain in place; this scope decision does not delete them. Only these four feature groups receive further DBK porting work for now.
+
+## Parked for now
+
+No further porting work is planned for Midbattle Scripting, compiler/PBS integration, trainer-editor/debug tools, damage-calculation refactors, move-effect/AI rewrites, command-menu refactors, general miscellaneous utilities, additional battle-rule features, or further databox-style work. Separate DBK add-ons (SOS, Raid Battles, Z-Power, Dynamax, Tera, Wonder Launcher, etc.) remain out of scope.
+
+**Do not copy the original v21.1 Core scripts wholesale into the v22 project.** The selected features must be adapted narrowly to native v22 APIs; unrelated legacy engine overrides stay parked.
 
 ## Battle-rule test encounters
 
