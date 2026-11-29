@@ -144,12 +144,14 @@ class Sprite
   def update_shadow_pattern
     return if @pattern_type != :shadow || !@dbk_pattern_source_bitmap
     frames = @dbk_shadow_pattern_frames
-    return if !frames || frames.length <= 1
-    frame = (System.uptime / DBK_SHADOW_PATTERN_FRAME_INTERVAL).floor % frames.length
-    if frame != @dbk_shadow_pattern_frame_index
-      @dbk_shadow_pattern_frame_index = frame
-      @dbk_shadow_pattern_bitmap = frames[frame]
-      @dbk_shadow_pattern_sprite.bitmap = @dbk_shadow_pattern_bitmap if @dbk_shadow_pattern_sprite
+    return if !frames || frames.empty?
+    if frames.length > 1
+      frame = (System.uptime / DBK_SHADOW_PATTERN_FRAME_INTERVAL).floor % frames.length
+      if frame != @dbk_shadow_pattern_frame_index
+        @dbk_shadow_pattern_frame_index = frame
+        @dbk_shadow_pattern_bitmap = frames[frame]
+        @dbk_shadow_pattern_sprite.bitmap = @dbk_shadow_pattern_bitmap if @dbk_shadow_pattern_sprite
+      end
     end
     sync_pattern_overlay_sprite
   end
