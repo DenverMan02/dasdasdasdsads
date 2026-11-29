@@ -4,7 +4,7 @@
 
 The original v21.1 DBK Core source is preserved on `main`. This working branch contains an Essentials v22 foundation and several compatibility slices:
 
-- `Settings.rb` — DBK graphics and presentation settings.
+- `Settings.rb` — DBK graphics and presentation settings, including `MEGA_EVOLUTION_BUTTON_X` for the native Fight-menu Mega button.
 - `[001] Deluxe Utilities/[000] PBEffects Hash.rb` — a v22-aware display registry for battlefield, side, position, and battler effects.
 - `[001] Deluxe Utilities/[003] Deluxe Battle Rules.rb` — `alwaysCapture` and `noBag` aliases to native v22 rules, plus DBK's `neverCapture`, `tutorialCapture`, and three wild-Pokémon editing rules.
 - `[001] Deluxe Utilities/[004] Wild Boss Attributes.rb` — boss HP multipliers, normalized HP accessors, immunity flags, and v22 battler hooks.
@@ -12,7 +12,7 @@ The original v21.1 DBK Core source is preserved on `main`. This working branch c
 - `[001] Deluxe Utilities/[006] Deluxe Battle Rules Extras.rb` — the remaining non-native battle-rule adapters for inverse/tower battles, raid-style capture, temporary player data, custom messages/audio, sprite entrances, and Mega restrictions.
 - `[001] Deluxe Utilities/[007] Databox Styles.rb` — DBK's Basic and Long databox styles, using the bundled DBK artwork.
 - `[001] Deluxe Utilities/[008] Animation Utilities.rb` — shared Essentials v22 cinematic helpers adapted to Battle::Visuals::Animation.
-- `[001] Deluxe Utilities/[009] Shadow Pokemon.rb` — reusable alpha-masked sprite pattern API (`pattern`, `pattern_type`, opacity and scroll properties), with Shadow Pokémon overlays wired into battle, party and storage sprites.
+- `[001] Deluxe Utilities/[009] Shadow Pokemon.rb` — reusable alpha-masked sprite pattern API (`pattern`, `pattern_type`, opacity and scroll properties), with Shadow Pokémon overlays wired into battle, party and storage sprites. Shadow frames are pre-rendered and swapped during animation; EBUI outline copies opt out of duplicate pattern layers.
 - `[001] Deluxe Utilities/[010] Mega Evolution.rb` — automatic wild Mega Evolution when the DBK rule is enabled, plus the custom Mega cinematic and v22-native Mega flow.
 - `[001] Deluxe Utilities/[011] Primal Reversion.rb` — custom Primal cinematic fallback while retaining v22's native Primal form changes.
 - `meta.txt` — preview metadata targeting Essentials v22, without the obsolete v21.1 Hotfixes dependency.
@@ -58,6 +58,14 @@ Three ready-to-paste RPG Maker event scripts cover the added battle rules and se
 - Feral Tamer's optional conversion hook initializes `@convertscanned` in its own `pbStartBattleFirstMessage` override. When DBK custom intro text is enabled, the DBK wrapper now initializes that variable if `ftConvertCheck` is available, preventing the Feral Tamer `pbSendOut` hook from calling `include?` on nil.
 - DBK databox HP/EXP overlay sprites are positioned immediately during initialization to avoid appearing at the top-left corner before the first frame update.
 - The custom databox setters now call saved native v22 setter implementations whenever no DBK databox style is selected. This preserves Essentials/NPB's normal HP/EXP child-sprite positions and visibility; the native fallback must remain visually unchanged.
+
+
+### Recent visual corrections
+
+- `MEGA_EVOLUTION_BUTTON_X` controls the horizontal position of Essentials v22's native Mega button inside the Fight menu. The default is `360` to keep it clear of the EBUI Info/Ball shortcut area.
+- Shadow overlay animation now swaps between four pre-rendered frames instead of rebuilding an alpha-masked bitmap every animation tick.
+- Pokémon icon overlays now synchronize visibility and position immediately. EBUI's white-outline copies do not receive duplicate Shadow layers, preventing leftover overlay pixels when closing the Info UI.
+- The changes above are source updates only and still need a fresh in-engine test, especially the Shadow renderer's actual frame rate and outline cleanup.
 
 ## Runtime testing
 
