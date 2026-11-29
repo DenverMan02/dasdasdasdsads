@@ -123,113 +123,119 @@ class UI::PokemonSummaryVisuals
   #-----------------------------------------------------------------------------
   # EVS page controls.
   #
-  # With no stat selected, Left/Right retain normal page navigation. Up/Down
-  # selects a stat. With a stat selected, Left moves one applied EV back into
-  # that stat's EVP pool and Right converts one EVP into an applied EV.
-  # Use clears the selection. L/R switch Pokémon while on this page.
+  # Use enters/leaves EVP distribution mode. Outside that mode, native summary
+  # controls (including Up/Down and page navigation) work normally. In
+  # distribution mode, Up/Down chooses a stat, Left/Right adjusts one point,
+  # and the shoulder buttons adjust up to ten points at a time.
   #-----------------------------------------------------------------------------
   alias denverplugin_native_update_input update_input
   def update_input
     return denverplugin_native_update_input if @page != :denverplugin_stats || @mode == :in_battle
-    if Input.repeat?(Input::UP)
-      if @denverplugin_selected_stat.nil?
-        @denverplugin_selected_stat = :HP
-      else
-        index = DENVERPLUGIN_STATS_STAT_IDS.index(@denverplugin_selected_stat) || 0
-        @denverplugin_selected_stat = DENVERPLUGIN_STATS_STAT_IDS[
-          (index - 1) % DENVERPLUGIN_STATS_STAT_IDS.length
-        ]
+
+    unless @denverplugin_distribution_mode
+      # Confirm enters distribution mode instead of opening the native
+      # "give item / change nickname" interaction menu.
+      if Input.trigger?(Input::USE)
+        @denverplugin_distribution_mode = true
+        @denverplugin_selected_stat = :ATTACK
+        pbPlayCursorSE
+        refresh
+        return nil
       end
+      # Keep all other controls on their normal Summary-screen behavior.
+      return denverplugin_native_update_input
+    end
+
+    # In distribution mode, Up/Down moves the highlighted stat row.
+    if Input.repeat?(Input::UP)
+      index = DENVERPLUGIN_STATS_STAT_IDS.index(@denverplugin_selected_stat) || 0
+      @denverplugin_selected_stat = DENVERPLUGIN_STATS_STAT_IDS[
+        (index - 1) % DENVERPLUGIN_STATS_STAT_IDS.length
+      ]
       pbPlayCursorSE
       refresh
       return nil
     elsif Input.repeat?(Input::DOWN)
-      if @denverplugin_selected_stat.nil?
-        @denverplugin_selected_stat = :ATTACK
-      else
-        index = DENVERPLUGIN_STATS_STAT_IDS.index(@denverplugin_selected_stat) || 0
-        @denverplugin_selected_stat = DENVERPLUGIN_STATS_STAT_IDS[
-          (index + 1) % DENVERPLUGIN_STATS_STAT_IDS.length
-        ]
-      end
+      index = DENVERPLUGIN_STATS_STAT_IDS.index(@denverplugin_selected_stat) || 0
+      @denverplugin_selected_stat = DENVERPLUGIN_STATS_STAT_IDS[
+        (index + 1) % DENVERPLUGIN_STATS_STAT_IDS.length
+      ]
       pbPlayCursorSE
       refresh
       return nil
     end
 
+    # Left/Right retain the fine-grained one-point adjustment.
     if Input.repeat?(Input::LEFT)
-      if @denverplugin_selected_stat
-        if denverplugin_adjust_stat_evs(@denverplugin_selected_stat, -1)
-          pbPlayCursorSE
-          refresh
-        end
-      else
-        go_to_previous_page
+      if denverplugin_adjust_stat_evs(@denverplugin_selected_stat, -1)
+        pbPlayCursorSE
+        refresh
       end
       return nil
     elsif Input.repeat?(Input::RIGHT)
-      if @denverplugin_selected_stat
-        if denverplugin_adjust_stat_evs(@denverplugin_selected_stat, 1)
-          pbPlayCursorSE
-          refresh
-        end
-      else
-        go_to_next_page
+      if denverplugin_adjust_stat_evs(@denverplugin_selected_stat, 1)
+        pbPlayCursorSE
+        refresh
       end
       return nil
     end
 
-    # PageUp/PageDown (QUICK_UP/QUICK_DOWN) continue to let the player change
-    # Pokémon while the directional pad is used for the stat list and EV editing.
+    # QUICK_UP is the previous/left shoulder: undo up to 10 applied EVs.
+    # QUICK_DOWN is the next/right shoulder: apply up to 10 available EVPs.
     if Input.trigger?(Input::QUICK_UP)
-      return :go_to_previous_pokemon
+      if denverplugin_adjust_stat_evs(@denverplugin_selected_stat, -1, 10)
+        pbPlayCursorSE
+        refresh
+      end
+      return nil
     elsif Input.trigger?(Input::QUICK_DOWN)
-      return :go_to_next_pokemon
+      if denverplugin_adjust_stat_evs(@denverplugin_selected_stat, 1, 10)
+        pbPlayCursorSE
+        refresh
+      end
+      return nil
     end
 
-    if Input.trigger?(Input::USE)
-      if @denverplugin_selected_stat
-        @denverplugin_selected_stat = nil
-        pbPlayCancelSE
-        refresh
-        return nil
-      end
-      return update_interaction(Input::USE)
-    elsif Input.trigger?(Input::BACK)
-      if @denverplugin_selected_stat
-        @denverplugin_selected_stat = nil
-        pbPlayCancelSE
-        refresh
-        return nil
-      end
-      return update_interaction(Input::BACK)
-    elsif Input.trigger?(Input::ACTION)
-      return update_interaction(Input::ACTION)
+    # Use or Back leaves distribution mode. Back a second time exits Summary.
+    if Input.trigger?(Input::USE) || Input.trigger?(Input::BACK)
+      @denverplugin_distribution_mode = false
+      @denverplugin_selected_stat = nil
+      pbPlayCancelSE
+      refresh
+      return nil
     end
     return nil
   end
 
-  def denverplugin_adjust_stat_evs(stat_id, direction)
+  # Adjust a stat by up to the requested amount, respecting the shared
+  # per-stat EV + EVP cap and the 510-point applied-EV cap.
+  def denverplugin_adjust_stat_evs(stat_id, direction, requested_amount = 1)
     if direction > 0
-      # Convert one unspent EVP into an applied EV.
-      return false if @pokemon.evp[stat_id] <= 0
-      return false if @pokemon.ev[stat_id] >= Pokemon::EV_STAT_LIMIT
-      return false if @pokemon.denverplugin_total_evs >= Pokemon::EV_LIMIT
-      @pokemon.evp[stat_id] -= 1
-      @pokemon.ev[stat_id] += 1
+      # Convert available EVPs into applied EVs.
+      amount = [
+        requested_amount,
+        @pokemon.evp[stat_id],
+        Pokemon::EV_STAT_LIMIT - @pokemon.ev[stat_id],
+        Pokemon::EV_LIMIT - @pokemon.denverplugin_total_evs
+      ].min
+      return false if amount <= 0
+      @pokemon.evp[stat_id] -= amount
+      @pokemon.ev[stat_id] += amount
     else
-      # Convert one applied EV back into an unspent EVP.
-      return false if @pokemon.ev[stat_id] <= 0
-      @pokemon.ev[stat_id] -= 1
-      @pokemon.evp[stat_id] += 1
+      # Convert applied EVs back into the stat's EVP pool.
+      amount = [requested_amount, @pokemon.ev[stat_id]].min
+      return false if amount <= 0
+      @pokemon.ev[stat_id] -= amount
+      @pokemon.evp[stat_id] += amount
     end
     @pokemon.calc_stats
     return true
   end
 
-  # Reset the selection when the player changes Pokémon.
+  # Reset distribution mode and the selected row when changing Pokémon.
   alias denverplugin_native_set_party_index set_party_index
   def set_party_index(new_index)
+    @denverplugin_distribution_mode = false
     @denverplugin_selected_stat = nil
     denverplugin_native_set_party_index(new_index)
   end
