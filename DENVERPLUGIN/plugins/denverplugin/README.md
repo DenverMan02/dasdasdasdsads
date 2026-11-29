@@ -102,9 +102,10 @@ custom background. The page uses icon index 3 from the Summary page icon sheet.
 ### Original resource credits
 
 This feature is an adaptation of **Bigger Ability Description Page** by
-[Willøw (credited as WillowLee)](https://eeveeexpo.com/resources/1752/).
-Additional credits from the original resource:
+[Willøw](https://eeveeexpo.com/resources/1752/). The original resource separately
+lists these credits:
 
+- **WillowLee**
 - **Skyflyer (La Base de Sky)**
 - **Hedgie** — v22 helper
 
