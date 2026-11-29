@@ -56,6 +56,7 @@ the game must be run locally to verify RPG Maker behavior.
 ## EVS layout configuration
 
 - [ ] The selector highlight Y offset follows the selected stat row.
+- [ ] The selector highlight has transparent 2x2 pixel cutouts in all four corners, matching the stat blocks.
 - [ ] Changing `DENVERPLUGIN_STATS_SELECTOR_Y_OFFSET` moves the highlight vertically.
 - [ ] Changing `DENVERPLUGIN_STATS_SELECTOR_WIDTH` changes its width.
 - [ ] EVP values appear in the left numeric column and applied EV values in the right numeric column.
