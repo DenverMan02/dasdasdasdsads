@@ -6,6 +6,22 @@
 #===============================================================================
 
 #===============================================================================
+# Configurable Mega Evolution button placement in the native v22 Fight menu.
+#===============================================================================
+class Battle::Visuals::FightMenu
+  def initialize_mega_evolution_button
+    add_icon_sprite(
+      :mega_evolution, Settings::MEGA_EVOLUTION_BUTTON_X, -46,
+      graphics_folder + "cursor_mega"
+    )
+    @sprites[:mega_evolution].z = -1
+    @sprites[:mega_evolution].src_rect.height = 46
+    @sprites[:mega_evolution].visible = false
+    record_values(:mega_evolution)
+  end
+end
+
+#===============================================================================
 # Custom Mega Evolution animation.
 #===============================================================================
 class Battle::Visuals::Animation::BattlerMegaEvolve < Battle::Visuals::Animation
