@@ -18,13 +18,36 @@ class UI::PokemonSummaryVisuals
   end
 
   #-----------------------------------------------------------------------------
-  # Happiness meter. The new Info page has room beside the EXP bar.
+  # Happiness meter. Put the friendship hearts on the Memo page, in the
+  # lower-left portrait panel, rather than beside the Info page's EXP bar.
   #-----------------------------------------------------------------------------
-  alias epui_v22_draw_exp draw_exp
-  def draw_exp
-    epui_v22_draw_exp
+  alias epui_v22_draw_memo draw_memo
+  def draw_memo
+    epui_v22_draw_memo
     return if !Settings::SUMMARY_HAPPINESS_METER
-    pbDisplayHappiness(@pokemon, @sprites[:overlay].bitmap, 236, 366)
+    pbDisplayHappiness(@pokemon, @sprites[:overlay].bitmap, 40, 320)
+  end
+
+  #-----------------------------------------------------------------------------
+  # HP number and rating on the Skills page.
+  #-----------------------------------------------------------------------------
+  alias epui_v22_draw_hp_numbers draw_hp_numbers
+  def draw_hp_numbers
+    if @page == :skills && Settings::SUMMARY_IV_RATINGS
+      hp_text = sprintf("%d/%d", @pokemon.hp, @pokemon.totalhp)
+      hp_text_x = 156
+      hp_text_y = 366
+      draw_number_from_image(@bitmaps[:numbers], hp_text,
+                             hp_text_x, hp_text_y, align: :right)
+      # Keep the HP star beside the moved number and vertically center it
+      # against the number graphic. Other pages retain native positioning.
+      star_x = hp_text_x + 8
+      star_y = hp_text_y + [(@bitmaps[:numbers].height - 16) / 2, 0].max
+      pbDisplayIVRatings(@pokemon, @sprites[:overlay].bitmap,
+                         0, 0, false, { :HP => [star_x, star_y] })
+    else
+      epui_v22_draw_hp_numbers
+    end
   end
 
   #-----------------------------------------------------------------------------
@@ -37,16 +60,15 @@ class UI::PokemonSummaryVisuals
     else
       epui_v22_draw_stats
       if Settings::SUMMARY_IV_RATINGS
-        # HP has no row on the v22 Skills page, so place its rating over
-        # the center of the HP gauge. The other stars align with v22's
-        # stat rows (each row is 32 pixels tall).
+        # Place the five non-HP IV stars beside their corresponding v22
+        # Skills-page stat values. The stars sit a little higher to align
+        # with the text rather than the bottom half of each row.
         iv_positions = {
-          :HP              => [104, 347],
-          :ATTACK          => [480, 94],
-          :DEFENSE         => [480, 126],
-          :SPECIAL_ATTACK  => [480, 158],
-          :SPECIAL_DEFENSE => [480, 190],
-          :SPEED           => [480, 222]
+          :ATTACK          => [480, 90],
+          :DEFENSE         => [480, 122],
+          :SPECIAL_ATTACK  => [480, 154],
+          :SPECIAL_DEFENSE => [480, 186],
+          :SPEED           => [480, 218]
         }
         pbDisplayIVRatings(@pokemon, @sprites[:overlay].bitmap,
                            0, 0, false, iv_positions)
