@@ -42,6 +42,11 @@ The Long style is designed for a single foe-side battler; unsupported side sizes
 
 Three ready-to-paste RPG Maker event scripts cover the added battle rules and selected rule collisions: [DBK v22 battle-rule test events](../../DBK_V22_RULE_TEST_EVENTS.md). These are event-command recipes rather than map data; this repository does not include the game's maps.
 
+## Third-party compatibility notes
+
+- Feral Tamer's optional conversion hook initializes `@convertscanned` in its own `pbStartBattleFirstMessage` override. When DBK custom intro text is enabled, the DBK wrapper now initializes that variable if `ftConvertCheck` is available, preventing the Feral Tamer `pbSendOut` hook from calling `include?` on nil.
+- DBK databox HP/EXP overlay sprites are positioned immediately during initialization to avoid appearing at the top-left corner before the first frame update.
+
 ## Runtime testing
 
 User-reported tests on the current branch:
