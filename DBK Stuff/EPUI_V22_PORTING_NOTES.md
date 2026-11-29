@@ -43,8 +43,8 @@
 ## Summary layout configuration
 - `EPUI_SUMMARY_HAPPINESS_PAGE` and `EPUI_SUMMARY_HAPPINESS_POSITION` control the friendship meter.
 - `EPUI_SUMMARY_IV_PAGE` and `EPUI_SUMMARY_IV_POSITIONS` control all six IV stars independently by stat ID.
-- `EPUI_SUMMARY_HP_NUMBER_PAGE`, `EPUI_SUMMARY_HP_NUMBER_HORIZONTAL_OFFSET`, and `EPUI_SUMMARY_HP_NUMBER_VERTICAL_OFFSET` control the HP-number adjustment. The offset is applied only when summary IV ratings are enabled.
-- Valid page IDs are `:info`, `:skills`, `:moves`, `:ribbons`, `:memo`, and `:egg_memo`. Set a page to `nil` to disable that element.
+- `EPUI_SUMMARY_HP_NUMBER_PAGE`, `EPUI_SUMMARY_HP_NUMBER_HORIZONTAL_OFFSET`, and `EPUI_SUMMARY_HP_NUMBER_VERTICAL_OFFSET` control the HP-number adjustment. The offset is applied only when summary IV ratings are enabled and the selected page draws the native HP row.
+- The friendship meter and IV stars support `:info`, `:skills`, `:moves`, `:ribbons`, `:memo`, and `:egg_memo`. Set a page to `nil` to disable that element. The HP number offset should use a standard page that draws the HP row, typically `:skills`.
 
 ## Layout caveats
 - The v22 summary uses new page backgrounds and a different composition. EPUI's summary decorations have been positioned for the v22 layout, but their final coordinates and visual overlap need an in-game check.
