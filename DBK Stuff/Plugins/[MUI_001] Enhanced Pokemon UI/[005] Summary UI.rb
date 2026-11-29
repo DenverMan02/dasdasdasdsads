@@ -41,7 +41,7 @@ class UI::PokemonSummaryVisuals
     return epui_v22_draw_page_icons if @new_move
     source_width  = 56
     source_height = 64
-    start_x = 226 - ([pages.length - 5, 0].max * source_width)
+    start_x = 226 + ((5 - pages.length) * source_width)
     start_y = 2
     pages.each_with_index do |this_page, i|
       source_index = PAGE_HANDLERS[this_page][:icon_index]
