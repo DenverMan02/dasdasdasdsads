@@ -287,6 +287,11 @@ end
 class Battle
   alias dbk_v22_pbStartBattleFirstMessage_with_intro pbStartBattleFirstMessage
   def pbStartBattleFirstMessage
+    # Feral Tamer's optional conversion hook initializes this list in its own
+    # version of this method, then reads it from Battle#pbSendOut. Our custom
+    # intro replaces that method when enabled, so preserve its setup explicitly.
+    @convertscanned = [] if respond_to?(:ftConvertCheck, true)
+
     return dbk_v22_pbStartBattleFirstMessage_with_intro if !@introText || @introText.to_s.empty?
 
     if wildBattle?
