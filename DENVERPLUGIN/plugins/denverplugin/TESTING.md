@@ -31,7 +31,7 @@ the game must be run locally to verify RPG Maker behavior.
 - [ ] Conversion never changes the combined EV + EVP amount for that stat.
 - [ ] Conversion cannot apply more than 510 total EVs.
 - [ ] Use removes the highlight; Left/Right then navigate summary pages again.
-- [ ] L/R changes the selected Pokémon; the selection highlight resets.
+- [ ] PageUp/PageDown (or mapped QUICK_UP/QUICK_DOWN shoulder buttons) changes the selected Pokémon; the selection highlight resets.
 - [ ] The seventh row displays applied EV total and 510.
 
 ## EV-reducing berries
