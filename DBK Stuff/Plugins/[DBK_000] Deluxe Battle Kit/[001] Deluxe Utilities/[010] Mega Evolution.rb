@@ -296,9 +296,8 @@ class Battle
     # Wild Pokémon don't need a Key Stone; the rule is their authorization.
     if battler.wild?
       return false if @wildBattleMode != :mega
-      owner = pbGetOwnerIndexFromBattlerIndex(idxBattler)
       side = battler.idxOwnSide
-      return false if owner && @megaEvolution[side] && @megaEvolution[side][owner] == -2
+      return false if @megaEvolution[side]&.include?(-2)
       return true
     end
     return true if $DEBUG && Input.press?(Input::CTRL)
