@@ -327,11 +327,14 @@ EventHandlers.add(:on_start_battle, :dbk_temporary_player_data,
           quantity = 1 if !quantity.is_a?(Integer)
           $bag.add(item, quantity)
         end
+      else
+        # Original DBK also accepts a prebuilt custom bag object.
+        $bag = value
       end
     end
 
     if rules[:dbk_temp_party]
-      old_data[:party] = $player.party
+      old_data[:party] = $player.party.clone
       value = rules[:dbk_temp_party]
       new_party = []
       species = nil
@@ -628,7 +631,8 @@ class Battle::Battler
       end
     else
       dbk_v22_raid_pbFaint(showMessage)
-      if @battle.raidStyleCapture && @battle.pbAllFainted? && !@battle.canLose
+      continue_if_lose = @battle.rules && @battle.rules[:continue_if_lose]
+      if @battle.raidStyleCapture && @battle.pbAllFainted? && !continue_if_lose
         @battle.caughtPokemon.clear
       end
     end
@@ -643,15 +647,3 @@ class Battle
   end
 end
 
-#===============================================================================
-# Cleanup temporary rule globals after the encounter has fully ended.
-#===============================================================================
-EventHandlers.add(:on_end_battle, :dbk_restore_next_battle_audio,
-  proc { |_decision, _can_lose|
-    saved_audio = $game_temp.instance_variable_get(:@dbk_saved_next_battle_audio) || {}
-    saved_audio.each do |property, value|
-      $PokemonGlobal.public_send("#{property}=", value)
-    end
-    $game_temp.instance_variable_set(:@dbk_saved_next_battle_audio, nil)
-  }
-)
