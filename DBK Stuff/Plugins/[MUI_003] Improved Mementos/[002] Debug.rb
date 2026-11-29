@@ -20,9 +20,10 @@ MenuHandlers.add(:pokemon_debug_menu, :set_ribbons, {
       end
       commands[:give_all] = _INTL("Give all")
       commands[:clear_all] = _INTL("Clear all")
+      commands[:cancel] = _INTL("Cancel")
       command = screen.show_menu(_INTL("Mementos: {1}", pkmn.numMementos),
                                  commands, commands.keys.index(command) || 0)
-      break if command.nil?
+      break if command == :cancel
       case command
       when :give_all
         GameData::Ribbon.each { |memento_data| pkmn.giveMemento(memento_data.id) }
@@ -59,12 +60,13 @@ MenuHandlers.add(:pokemon_debug_menu, :set_memento, {
     end
     commands[:random] = _INTL("[Random]")
     commands[:remove] = _INTL("[Remove]")
+    commands[:cancel] = _INTL("Cancel")
     command = nil
     loop do
       active_name = (pkmn.memento) ? GameData::Ribbon.get(pkmn.memento).name : _INTL("None")
       command = screen.show_menu(_INTL("Memento: {1}", active_name),
                                  commands, commands.keys.index(command) || 0)
-      break if command.nil?
+      break if command == :cancel
       case command
       when :random
         pkmn.memento = title_ids.sample
