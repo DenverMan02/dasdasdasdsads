@@ -44,7 +44,7 @@
 - `DENVERPLUGIN/Graphics/UI/Summary/page_icons.png` is the updated seven-icon sheet. Copy it into the game's `Graphics/UI/Summary/page_icons.png` so source icon index 6 (the seventh icon, native Skills index 1 plus 5) is available.
 - The page lists Attack, Defense, Sp. Atk, Sp. Def, Speed, then HP one row lower. It displays only the stat name, EV and IV; the calculated stat-value column is omitted. The native current HP/max HP display remains in the lower-left panel.
 - Numeric columns have no headings. The EV and IV X positions, stat-label X position, and row layout are configured with `EPUI_ENHANCED_STATS_LABEL_X`, `EPUI_ENHANCED_STATS_EV_X`, `EPUI_ENHANCED_STATS_IV_X`, `EPUI_ENHANCED_STATS_FIRST_ROW_Y`, and `EPUI_ENHANCED_STATS_ROW_SPACING` in `[000] Settings.rb`.
-- When six summary pages are visible, the page-icon row is scaled down slightly and fitted inside the screen width; shorter page lists retain the native icon size.
+- Page icons retain their native 56×64 size. The row is right-anchored so the final icon always occupies the fifth slot; each page beyond five shifts the entire row left by one icon-width, allowing earlier icons to extend into left/negative slots rather than shrinking all tabs.
 - The old ACTION-key Enhanced Stats overlay has been removed.
 
 ## Summary layout configuration
