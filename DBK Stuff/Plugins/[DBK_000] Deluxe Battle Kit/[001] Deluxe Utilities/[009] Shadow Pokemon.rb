@@ -1,8 +1,8 @@
 #===============================================================================
-# Shadow Pokémon animated overlay - Essentials v22 compatibility layer.
+# Animated sprite pattern overlays - Essentials v22 compatibility layer.
 #
-# Uses a separate, alpha-masked sprite layer because v22's Sprite classes do not
-# expose the old DBK pattern/pattern_scroll properties.
+# Recreates DBK's pattern/pattern_type/opacity/scroll extension API with a
+# separate alpha-masked sibling sprite, then uses it for Shadow Pokémon.
 #===============================================================================
 
 #-------------------------------------------------------------------------------
@@ -44,6 +44,7 @@ class Sprite
     clear_pattern_overlay
     @pattern_type = nil
     @dbk_shadow_pattern_pokemon = nil
+    @pattern = bitmap
     @dbk_pattern_source_bitmap = bitmap
     @dbk_pattern_source_owned = false
     @dbk_shadow_pattern_opacity ||= 150
@@ -103,6 +104,7 @@ class Sprite
     @dbk_shadow_pattern_scroll_y = 0
     @dbk_shadow_pattern_last_step = nil
     @dbk_pattern_source_bitmap = Bitmap.new(path)
+    @pattern = @dbk_pattern_source_bitmap
     @dbk_pattern_source_owned = true
     rebuild_pattern_overlay_bitmap
   end
@@ -158,8 +160,11 @@ class Sprite
   end
 
   def update_plugin_pattern
-    update_shadow_pattern
-    update_pattern_overlay
+    if @pattern_type == :shadow
+      update_shadow_pattern
+    else
+      update_pattern_overlay
+    end
   end
 
   # Synchronizes any pattern layer with the host sprite. Other plugin pattern
@@ -191,6 +196,7 @@ class Sprite
       @dbk_pattern_source_bitmap.dispose
     end
     @dbk_pattern_source_bitmap = nil
+    @pattern = nil
     @dbk_pattern_source_owned = false
     @dbk_pattern_mask_source = nil
   end
