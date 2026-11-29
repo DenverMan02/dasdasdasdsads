@@ -46,6 +46,7 @@ TrainerBattle.start(opponent)
 ~~~ruby
 boss = Pokemon.new(:CHARIZARD, 35)
 boss.hp_level = 3
+boss.calc_stats
 boss.immunities = [:RAIDBOSS]
 
 setBattleRule(
