@@ -13,6 +13,7 @@ def pbAddSpriteOutline(param = [], color = Color.white, border = 2, opacity = 25
     case @sprites[key]
     when PokemonSprite
       @sprites[outline] = PokemonSprite.new(viewport)
+      @sprites[outline].dbk_disable_pattern_overlay if @sprites[outline].respond_to?(:dbk_disable_pattern_overlay)
       @sprites[outline].setOffset(offset)
       case object
       when Pokemon
@@ -22,7 +23,10 @@ def pbAddSpriteOutline(param = [], color = Color.white, border = 2, opacity = 25
         @sprites[outline].setSpeciesBitmap(*object)
       end
     when PokemonIconSprite
-      @sprites[outline] = PokemonIconSprite.new(object, viewport)
+      # Outlines should remain plain white silhouettes. Applying the Shadow
+      # texture to them creates duplicate overlays that survive menu toggles.
+      @sprites[outline] = PokemonIconSprite.new(object, viewport, true)
+      @sprites[outline].dbk_disable_pattern_overlay if @sprites[outline].respond_to?(:dbk_disable_pattern_overlay)
       @sprites[outline].setOffset(offset)
     when PokemonSpeciesIconSprite
       @sprites[outline] = PokemonSpeciesIconSprite.new(object, viewport)
