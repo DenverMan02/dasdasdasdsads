@@ -71,21 +71,5 @@ module Settings
   EPUI_SUMMARY_HP_NUMBER_HORIZONTAL_OFFSET = -26
   EPUI_SUMMARY_HP_NUMBER_VERTICAL_OFFSET   = 0
 
-  #-----------------------------------------------------------------------------
-  # Custom Stats Page
-  #-----------------------------------------------------------------------------
-  # Switch 65 reveals the additional purple stats page after the native Skills page.
-  # The page uses six rows. HP is drawn after Speed.
-  #-----------------------------------------------------------------------------
-  ENHANCED_STATS_SWITCH = 65
 
-  # The stat names start at LABEL_X. EV and IV are right-aligned to their
-  # configured X coordinates. The calculated stat-value column is not shown.
-  EPUI_ENHANCED_STATS_LABEL_X = 238
-  EPUI_ENHANCED_STATS_EV_X    = 426
-  EPUI_ENHANCED_STATS_IV_X    = 496
-
-  # Vertical position of the first row (Attack) and distance between rows.
-  EPUI_ENHANCED_STATS_FIRST_ROW_Y = 86
-  EPUI_ENHANCED_STATS_ROW_SPACING = 32
 end
