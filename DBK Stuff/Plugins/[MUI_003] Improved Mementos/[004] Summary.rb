@@ -20,6 +20,7 @@ class UI::PokemonSummaryVisuals
   MEMENTO_COLUMNS       = 6
   MEMENTO_ICON_GAP      = 82
   MEMENTO_GRID_X        = 12
+  MEMENTO_ICON_GRID_Y  = 46
   MEMENTO_GRID_Y        = 50
 
   #---------------------------------------------------------------------------
@@ -110,7 +111,7 @@ class UI::PokemonSummaryVisuals
       next if !memento_data
       slot = global_index - page_start
       x = MEMENTO_GRID_X + (MEMENTO_ICON_GAP * (slot % MEMENTO_COLUMNS))
-      y = MEMENTO_GRID_Y + (MEMENTO_ICON_GAP * (slot / MEMENTO_COLUMNS))
+      y = MEMENTO_ICON_GRID_Y + (MEMENTO_ICON_GAP * (slot / MEMENTO_COLUMNS))
       icon = memento_data.icon_position
       draw_image(MEMENTO_GRAPHICS_PATH + "mementos", x, y,
                  MEMENTO_ICON_SIZE * (icon % 8),
@@ -150,7 +151,7 @@ class UI::PokemonSummaryVisuals
       draw_image(MEMENTO_GRAPHICS_PATH + "memento_icon", 8, 8,
                  (selected_data.is_mark?) ? 28 : 0, 0, 28, 28, overlay: overlay)
       draw_image(MEMENTO_GRAPHICS_PATH + "memento_active", 36, 226,
-                 0, 0, -1, -1, overlay: overlay) if selected_id == @pokemon.memento
+                 overlay: overlay) if selected_id == @pokemon.memento
       rank = @pokemon.getMementoRank(selected_id)
       if rank < 5
         offset = (rank == 1) ? 44 : (rank == 2) ? 35 : (rank == 3) ? 26 : 17
