@@ -21,6 +21,6 @@ module Settings
   DENVERPLUGIN_STATS_ROW_SPACING = 32
 
   # Selection highlight geometry. The Y offset is relative to the selected row.
-  DENVERPLUGIN_STATS_SELECTOR_Y_OFFSET = -1
-  DENVERPLUGIN_STATS_SELECTOR_WIDTH    = 278
+  DENVERPLUGIN_STATS_SELECTOR_Y_OFFSET = -6
+  DENVERPLUGIN_STATS_SELECTOR_WIDTH    = 272
 end
