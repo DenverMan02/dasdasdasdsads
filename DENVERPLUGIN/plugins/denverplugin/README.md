@@ -35,9 +35,10 @@ The page is enabled by game switch **65**, configured as
 
 The stat-label, applied-EV, and available-EVP X positions, row spacing, and
 selector highlight vertical offset/width are configurable in that same file.
-The Hidden Power row's vertical offset and type-icon X position are configurable
-there as well. The EVP column is displayed on the left and the applied EV column
-on the right.
+The Hidden Power row's vertical offset and type-icon X/Y positions are
+configurable there as well. The icon's Y offset is independent of the label, so
+you can nudge the icon without moving the text. The EVP column is displayed on
+the left and the applied EV column on the right.
 
 ## EV / EVP system
 

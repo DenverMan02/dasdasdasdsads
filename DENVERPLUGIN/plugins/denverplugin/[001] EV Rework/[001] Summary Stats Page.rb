@@ -137,8 +137,10 @@ class UI::PokemonSummaryVisuals
               Settings::DENVERPLUGIN_STATS_LABEL_X, hidden_power_y,
               theme: :white)
     hidden_power_data = GameData::Type.get(@pokemon.hidden_power_type)
+    hidden_power_icon_y = hidden_power_y +
+                         Settings::DENVERPLUGIN_STATS_HIDDEN_POWER_ICON_Y_OFFSET
     draw_image(@bitmaps[:types], Settings::DENVERPLUGIN_STATS_HIDDEN_POWER_ICON_X,
-               hidden_power_y, 0,
+               hidden_power_icon_y, 0,
                hidden_power_data.icon_position * GameData::Type::ICON_SIZE[1],
                *GameData::Type::ICON_SIZE)
   end

@@ -101,6 +101,8 @@ the game must be run locally to verify RPG Maker behavior.
   row vertically.
 - [ ] Changing `DENVERPLUGIN_STATS_HIDDEN_POWER_ICON_X` moves the type icon
   horizontally without moving its label.
+- [ ] Changing `DENVERPLUGIN_STATS_HIDDEN_POWER_ICON_Y_OFFSET` moves the type
+  icon vertically without moving its label.
 - [ ] EVP values appear in the left numeric column and applied EV values in the right numeric column.
 - [ ] The summary tab is labeled **EVS**.
 
