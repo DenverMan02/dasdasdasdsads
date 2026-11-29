@@ -241,7 +241,7 @@ class Battle::Visuals
     begin
       loop do
         if Input.trigger?(Input::ACTION)
-          pbPlayCancelSE
+          pbSEPlay("GUI sel cancel")
           break
         end
         animation.update
@@ -267,6 +267,8 @@ class Battle::Battler
 end
 
 class Battle
+  attr_reader :mega_rings
+
   # Wild Pokémon automatically Mega Evolve at the start of the attack phase
   # when the wildMegaEvolution battle rule has selected :mega mode.
   def pbAttackPhaseMegaEvolution
