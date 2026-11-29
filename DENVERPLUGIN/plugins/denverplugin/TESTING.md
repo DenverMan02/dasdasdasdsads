@@ -21,7 +21,7 @@ the game must be run locally to verify RPG Maker behavior.
 - [ ] With 250 EV + 1 EVP in a stat, a further yield cannot exceed 252 combined.
 - [ ] EVPs in different stats can each reach 252; the 510 applied-EV cap does not restrict EVP earning.
 
-## STATS page controls
+## EVS page controls
 
 - [ ] With no selection, Left/Right change summary pages.
 - [ ] Down selects Attack; Up selects HP when nothing is selected.
@@ -31,8 +31,9 @@ the game must be run locally to verify RPG Maker behavior.
 - [ ] Conversion never changes the combined EV + EVP amount for that stat.
 - [ ] Conversion cannot apply more than 510 total EVs.
 - [ ] Use removes the highlight; Left/Right then navigate summary pages again.
+- [ ] Back removes the highlight without exiting the summary; Back again exits normally.
 - [ ] PageUp/PageDown (or mapped QUICK_UP/QUICK_DOWN shoulder buttons) changes the selected Pokémon; the selection highlight resets.
-- [ ] The seventh row displays applied EV total and 510.
+- [ ] The seventh row displays only the applied EV total, with no second maximum number.
 
 ## EV-reducing berries
 
@@ -49,3 +50,11 @@ the game must be run locally to verify RPG Maker behavior.
 - [ ] Vitamins and feathers cannot push EV + EVP above 252 for one stat.
 - [ ] Vitamins and feathers cannot push applied EV totals above 510.
 - [ ] Fresh Start Mochi behavior is reviewed: it resets applied EVs, while EVPs remain available.
+
+## EVS layout configuration
+
+- [ ] The selector highlight Y offset follows the selected stat row.
+- [ ] Changing `DENVERPLUGIN_STATS_SELECTOR_Y_OFFSET` moves the highlight vertically.
+- [ ] Changing `DENVERPLUGIN_STATS_SELECTOR_WIDTH` changes its width.
+- [ ] EVP values appear in the left numeric column and applied EV values in the right numeric column.
+- [ ] The summary tab is labeled **EVS**.
