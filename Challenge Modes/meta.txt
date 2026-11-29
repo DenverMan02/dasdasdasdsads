@@ -1,4 +1,5 @@
 Name       = Monotype + Level Cap
 Version    = 3.3
+Essentials = 22
 Website    = https://www.youtube.com/watch?v=dQw4w9WgXcQ
 Credits    = Nononever, Golisopod User, Luka S.J.
