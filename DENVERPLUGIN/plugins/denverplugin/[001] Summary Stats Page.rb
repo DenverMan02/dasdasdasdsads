@@ -15,7 +15,7 @@ class UI::PokemonSummaryVisuals
   # Additional Stats page.
   #-----------------------------------------------------------------------------
   PAGE_HANDLERS.add(:denverplugin_stats, {
-    :name        => proc { next _INTL("STATS") },
+    :name        => proc { next _INTL("EVS") },
     :order       => 25,
     :icon_index  => 6,
     :should_show => proc { |pokemon|
@@ -79,7 +79,9 @@ class UI::PokemonSummaryVisuals
                      (row_index * Settings::DENVERPLUGIN_STATS_ROW_SPACING)
         highlight = Color.new(112, 56, 160, 112)
         @sprites[:overlay].bitmap.fill_rect(
-          Rect.new(Settings::DENVERPLUGIN_STATS_LABEL_X - 8, selected_y - 1, 278, 30),
+          Rect.new(Settings::DENVERPLUGIN_STATS_LABEL_X - 8,
+                   selected_y + Settings::DENVERPLUGIN_STATS_SELECTOR_Y_OFFSET,
+                   Settings::DENVERPLUGIN_STATS_SELECTOR_WIDTH, 30),
           highlight
         )
       end
@@ -107,7 +109,7 @@ class UI::PokemonSummaryVisuals
                 align: :right, theme: :black)
     end
 
-    # Seventh row: applied EV total and the global 510-EV limit.
+    # Seventh row: applied EV total.
     total_y = Settings::DENVERPLUGIN_STATS_FIRST_ROW_Y +
               (DENVERPLUGIN_STATS_STAT_IDS.length * Settings::DENVERPLUGIN_STATS_ROW_SPACING)
     draw_text(_INTL("Total EVs"),
@@ -115,9 +117,6 @@ class UI::PokemonSummaryVisuals
               theme: :white)
     draw_text(@pokemon.denverplugin_total_evs,
               Settings::DENVERPLUGIN_STATS_EV_X, total_y,
-              align: :right, theme: :black)
-    draw_text(Pokemon::EV_LIMIT,
-              Settings::DENVERPLUGIN_STATS_EVP_X, total_y,
               align: :right, theme: :black)
   end
 
@@ -197,6 +196,12 @@ class UI::PokemonSummaryVisuals
       end
       return update_interaction(Input::USE)
     elsif Input.trigger?(Input::BACK)
+      if @denverplugin_selected_stat
+        @denverplugin_selected_stat = nil
+        pbPlayCancelSE
+        refresh
+        return nil
+      end
       return update_interaction(Input::BACK)
     elsif Input.trigger?(Input::ACTION)
       return update_interaction(Input::ACTION)
