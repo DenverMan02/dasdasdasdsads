@@ -15,7 +15,7 @@ The original v21.1 Core and the original catalogue remain on `main`.
 The active DBK v22 port is intentionally limited to these four connected feature groups:
 
 1. **Shared animated-overlay / animation utilities** — port only the sprite-pattern/overlay extension layer and the reusable animation helpers required by the Shadow, Mega, and Primal features. Do not bring over unrelated scene, Safari, flee, low-HP music, or general utility rewrites just because they shared the original source file.
-2. **Shadow Pokémon overlay** — animated shadow-pattern overlays on Pokémon sprites and icons, including battle battlers, party/storage contexts, refresh behavior, configurable movement, and the extension hooks that let compatible plugins add or override sprite patterns. Preserve the option not to overlay Pokémon that already have dedicated Shadow artwork.
+2. **Shadow Pokémon overlay** — animated shadow-pattern overlays on Pokémon sprites and icons, including battle battlers, party/storage contexts, refresh behavior, configurable movement, and extension hooks. The implementation uses mkxp-z's native `Sprite#pattern` renderer so the overlay follows the host sprite's alpha mask and animated bitmap without Ruby pixel compositing. Preserve the option not to overlay Pokémon that already have dedicated Shadow artwork.
 3. **Wild Mega Evolution** — finish the existing `wildMegaEvolution` battle-rule path so eligible wild Pokémon can use the native v22 Mega Evolution flow. Reuse native v22 form and Mega Evolution machinery; do not re-port DBK's broad old command-menu/special-action refactor.
 4. **Mega Evolution and Primal Reversion cinematics** — port DBK's custom animation sequences and only their required shared visual helpers, with native v22 animation classes, common-animation fallback, normal-animation fallback, and skip behavior.
 
@@ -63,7 +63,7 @@ This does not imply those features are unavailable in Essentials v22 or through 
 
 Raid/boss, Dynamax, Terastallization, Z-Power/Ultra, Wonder Launcher, and Mementos integrations remain optional. The UI only displays their extra rows or visuals when the corresponding methods, settings, or graphics exist. The base UI must not require these plugins.
 
-The old Shadow/Dynamax/Tera sprite-pattern overlays are not supplied by native v22. The EBUI calls these APIs only when a compatible pattern provider exposes them. Without one, normal Pokémon icons and EBUI outlines still display, but those specialized overlays are absent.
+The old Shadow/Dynamax/Tera pattern integration APIs are not supplied by Essentials' Ruby scripts themselves. EBUI calls specialized pattern helpers only when a compatible provider exposes them. mkxp-z does provide a native `Sprite#pattern` renderer (also used by Essentials v22 battle-animation mask graphics); the DBK Shadow implementation uses that native facility. Without a compatible provider, normal EBUI icons and outlines still display, but optional Dynamax/Tera overlays are absent.
 
 Move Info's base v22 preview is wired to the selected native move. Addon-specific Z/Dynamax/Tera conversions still depend on those addons exposing their expected conversion and current-action state; the native v22 default Fight Menu only exposes its own special-action state. This needs a dedicated follow-up if those mechanic addons are part of the target project.
 
@@ -295,7 +295,7 @@ Added three ready-to-paste RPG Maker event scripts in `DBK_V22_RULE_TEST_EVENTS.
 The four remaining in-scope feature groups now have initial v22 source implementations in the active branch:
 
 - [001] Deluxe Utilities/[008] Animation Utilities.rb supplies the small set of picture/sprite helpers needed by the transformation scenes. It extends Battle::Visuals::Animation, uses Battle::Visuals.pbBattlerPosition, and does not import the unrelated v21.1 scene rewrites.
-- [001] Deluxe Utilities/[009] Shadow Pokemon.rb builds a separate scrolling texture layer, alpha-masked to the current Pokémon sprite. It hooks PokemonSprite, PokemonIconSprite, and Battle::Visuals::BattlerSprite; the optional PokemonBoxIcon hook is guarded. Other visual plugins can chain through set_plugin_pattern, set_plugin_icon_pattern, and update_plugin_pattern.
+- [001] Deluxe Utilities/[009] Shadow Pokemon.rb applies a cached pattern bitmap through mkxp-z's native Sprite pattern API. It hooks PokemonSprite, PokemonIconSprite, and Battle::Visuals::BattlerSprite; the optional PokemonBoxIcon hook is guarded. Native pattern scrolling preserves each battler's original animated bitmap and sprite-sheet frames. Other visual plugins can chain through set_plugin_pattern, set_plugin_icon_pattern, and update_plugin_pattern.
 - [001] Deluxe Utilities/[010] Mega Evolution.rb enables automatic Mega Evolution for eligible wild battlers only when wildMegaEvolution selects DBK's :mega mode. It retains native v22 form changes, ability callbacks and priority recalculation, and respects noMegaEvolution.
 - [001] Deluxe Utilities/[011] Primal Reversion.rb adds the DBK custom Primal cinematic as a fallback. The native v22 form-change and refresh flow remains authoritative.
 
@@ -324,8 +324,8 @@ The v22 pattern layer exposes the legacy DBK Sprite properties `pattern`, `patte
 A further in-engine report identified a misplaced Mega button and three Shadow overlay issues. The active branch now contains these source-level corrections:
 
 - Added `Settings::MEGA_EVOLUTION_BUTTON_X` to position the native v22 Fight-menu Mega button horizontally; the default is `360` rather than the original x=2 that overlapped the EBUI shortcut area.
-- Replaced per-update pixel recompositing with four pre-rendered alpha-masked Shadow frames. Updates now swap the overlay bitmap at a 0.18-second interval rather than running nested `get_pixel` / `set_pixel` loops during every frame.
-- Synchronized `PokemonIconSprite` overlay visibility as well as position, so hidden battle-info icons cannot leave a sibling overlay visible at the screen origin.
-- Excluded EBUI's white-outline copies from Shadow overlay generation, avoiding eight redundant animated layers per icon and preventing white outline sprites from being pattern-tinted or left behind when the menu closes.
+- Replaced the custom Ruby pixel-compositing renderer with mkxp-z's native `Sprite#pattern` API. The pattern is clipped by the engine to the host bitmap, and mkxp-z documents that native overlays work with animated bitmaps. The battler's original animation frames remain intact, without generating or swapping full-size masked frames.
+- Shadow scrolling now updates only the native pattern's `pattern_scroll_x/y` properties at the configured interval. It does not rebuild bitmaps or create sibling overlay sprites.
+- EBUI white-outline copies opt out of Shadow pattern application, avoiding duplicate layers and preventing outline artifacts when the Info menu closes. The native pattern belongs to the icon itself, so it cannot be left stranded at the screen origin when the icon is hidden.
 
-These changes have not yet been retested by the user in RPG Maker. The pre-render pass still performs pixel work once when a Shadow sprite's bitmap is initialized or changed, so verify startup/first-encounter hitching as well as steady-state frame rate. The Mega X setting may be adjusted in `Settings.rb` if a different horizontal position is preferred.
+These changes are source updates and have not yet been retested by the user in RPG Maker. Verify the native pattern on a full-size animated battler, party icon, and storage sprite, then compare frame rate with one and several Shadow Pokémon on screen. The implementation requires mkxp-z's native pattern overlay extensions, which Essentials v22's own battle-animation mask feature also uses. The Mega X setting may be adjusted in `Settings.rb` if a different horizontal position is preferred.
