@@ -55,6 +55,12 @@ remaining reduction from applied EVs. They never reduce either value below
 zero. A berry cannot be used when that stat has no EVPs or applied EVs remaining.
 The native friendship increase is retained when a berry is successfully used.
 
+Examples:
+- 10 EVP + 10 EV, one berry -> 0 EVP + 10 EV.
+- 5 EVP + 10 EV, one berry -> 0 EVP + 5 EV.
+- 0 EVP + 2 EV, one berry -> 0 EVP + 0 EV (the unused reduction is discarded).
+- 0 EVP + 0 EV -> the berry is refused and is not consumed.
+
 ## Current scope
 
 EVPs are stored on each Pokémon and are copied when a Pokémon is cloned. Battle
