@@ -1,32 +1,11 @@
 #===============================================================================
-# denverplugin [004] Natures - Weighted wild nature generation
+# denverplugin [004] Natures - Rarity-based default nature generation
 #===============================================================================
 module DenverPlugin
   module NatureGeneration
-    @tracking_wild_generation = false
-    @nature_was_explicitly_set = false
-
     class << self
-      def begin_wild_generation
-        @tracking_wild_generation = true
-        @nature_was_explicitly_set = false
-      end
-
-      def note_nature_assignment
-        @nature_was_explicitly_set = true if @tracking_wild_generation
-      end
-
-      def nature_was_explicitly_set?
-        return @nature_was_explicitly_set
-      end
-
-      def end_wild_generation
-        @tracking_wild_generation = false
-        @nature_was_explicitly_set = false
-      end
-
-      # Returns a nature ID chosen by rarity bracket first, then uniformly
-      # within that bracket. Empty brackets fall back to Common.
+      # Rolls the rarity bracket first, then selects uniformly from natures in
+      # that bracket. Empty brackets fall back to Common.
       def roll_nature
         brackets = Settings::DENVERPLUGIN_NATURE_RARITY_BRACKETS
         roll = rand(100)
@@ -64,8 +43,8 @@ module DenverPlugin
           end
           stat_id = change[0]
           modifier = change[1]
-          unless GameData::Stat.exists?(stat_id) && stat_id != :HP
-            raise ArgumentError, "Invalid or unsupported stat #{stat_id} in nature #{nature_id}."
+          unless GameData::Stat.exists?(stat_id)
+            raise ArgumentError, "Invalid stat #{stat_id} in nature #{nature_id}."
           end
           unless modifier.is_a?(Integer)
             raise ArgumentError, "Nature #{nature_id} modifier for #{stat_id} must be an integer percentage."
@@ -123,26 +102,14 @@ end
 
 DenverPlugin::NatureGeneration.validate_settings!
 
-# Track explicit nature assignments during native wild generation. In
-# particular, this preserves Synchronize and deliberate third-party overrides.
-module DenverPlugin::NatureGeneration::PokemonNatureSetter
-  def nature=(value)
-    DenverPlugin::NatureGeneration.note_nature_assignment
-    super
+# A Pokémon with no explicitly assigned nature receives one when its nature is
+# first requested. This covers wild Pokémon, eggs, gifts, trainer Pokémon and
+# other generated Pokémon, without replacing an explicit assignment (e.g.
+# Synchronize or a trainer PBS nature).
+module DenverPlugin::NatureGeneration::PokemonDefaultNature
+  def nature
+    @nature = DenverPlugin::NatureGeneration.roll_nature if !@nature
+    return super
   end
 end
-Pokemon.prepend(DenverPlugin::NatureGeneration::PokemonNatureSetter)
-
-# Native Essentials assigns a deterministic PID-based nature in Pokemon#new.
-# Re-roll only when generating a wild Pokémon and only when another mechanic
-# (e.g. Synchronize) did not explicitly set its nature.
-alias denverplugin_natures_original_pbGenerateWildPokemon pbGenerateWildPokemon
-def pbGenerateWildPokemon(species, level, isRoamer = false)
-  DenverPlugin::NatureGeneration.begin_wild_generation
-  pokemon = denverplugin_natures_original_pbGenerateWildPokemon(species, level, isRoamer)
-  was_overridden = DenverPlugin::NatureGeneration.nature_was_explicitly_set?
-  pokemon.nature = DenverPlugin::NatureGeneration.roll_nature if !was_overridden
-  return pokemon
-ensure
-  DenverPlugin::NatureGeneration.end_wild_generation
-end
+Pokemon.prepend(DenverPlugin::NatureGeneration::PokemonDefaultNature)

@@ -92,18 +92,22 @@ the game must be run locally to verify RPG Maker behavior.
 
 - [ ] The game boots with the Natures scripts enabled and no script errors.
 - [ ] Existing Essentials natures default to Common unless assigned another bracket.
-- [ ] A stat override changes an existing nature's \`stat_changes\` values.
+- [ ] A stat override changes an existing nature's `stat_changes` values.
 - [ ] A custom nature registers with its name, percentage modifiers, and rarity.
-- [ ] \`+5\`, \`+20\`, and negative percentage modifiers calculate correctly in Pokémon stats.
-- [ ] The Summary Stats page displays the signed percentage beside each modified stat.
-- [ ] Raised and lowered coloring remains correct for positive and negative modifiers.
-- [ ] A Mint or other \`nature_for_stats\` effect displays the currently calculated nature's modifiers.
-- [ ] Shadow Pokémon whose nature is hidden do not show the modifier labels.
-- [ ] With populated brackets and default weights, a large sample of wild encounters approaches Common 75%, Uncommon 20%, and Rare 5%; Common's configured weight cannot be below 75%.
+- [ ] `+5`, `+20`, and negative percentage modifiers calculate correctly in Pokémon stats.
+- [ ] The Summary Stats page displays no numeric percentage labels.
+- [ ] The existing raised/lowered colors are unchanged at exactly +10% and -10%.
+- [ ] Smaller modifiers use subtler colors; larger modifiers become progressively deeper and bolder.
+- [ ] A Mint or other `nature_for_stats` effect displays the color intensity of the currently calculated nature.
+- [ ] Shadow Pokémon whose nature is hidden do not show nature-based stat colors.
+- [ ] With populated brackets and default weights, a large sample of Pokémon with no explicitly assigned nature approaches Common 75%, Uncommon 20%, and Rare 5%; Common's configured weight cannot be below 75%.
 - [ ] A bracket with no assigned natures falls back to Common rather than producing a missing nature.
 - [ ] Synchronize still forces the lead Pokémon's nature and takes priority over rarity weighting.
-- [ ] Explicit nature assignments made by other wild-Pokémon creation hooks are preserved.
-- [ ] Eggs, gifts, and trainer-owned Pokémon do not use the wild rarity roll.
+- [ ] Explicit nature assignments from trainer data and other plugins are preserved.
+- [ ] Wild Pokémon, eggs, gifts, and trainer-owned Pokémon with no explicit nature all use the rarity roll.
+- [ ] An HP nature modifier affects maximum HP by the same percentage without bypassing the native HP formula.
+- [ ] Current HP changes by the maximum-HP difference so stat recalculation does not unexpectedly faint or fully heal the Pokémon.
+- [ ] Shedinja's maximum HP remains 1 regardless of its nature.
 
 ## Moves — Gen1ification
 
