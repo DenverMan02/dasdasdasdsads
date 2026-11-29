@@ -31,6 +31,32 @@ class UI::PokemonSummaryVisuals
     epui_v22_page_background_filename
   end
 
+  # Six or more tabs no longer fit at their native 56-pixel width. Scale the
+  # complete tab graphics down slightly only when the extra page is visible,
+  # keeping the whole row inside the summary screen.
+  alias epui_v22_draw_page_icons draw_page_icons
+  def draw_page_icons
+    pages = all_pages
+    return epui_v22_draw_page_icons if @new_move || pages.length < 6
+    source_width  = 56
+    source_height = 64
+    tab_width     = 48
+    tab_height    = 56
+    start_x       = 214
+    start_y       = 2
+    overlay = @sprites[:overlay].bitmap
+    pages.each_with_index do |this_page, i|
+      source_index = PAGE_HANDLERS[this_page][:icon_index]
+      next if source_index.nil?
+      source_y = (@page == this_page) ? source_height : 0
+      destination = Rect.new(start_x + (i * tab_width), start_y,
+                             tab_width, tab_height)
+      source = Rect.new(source_index * source_width, source_y,
+                        source_width, source_height)
+      overlay.stretch_blt(destination, @bitmaps[:page_icons].bitmap, source)
+    end
+  end
+
   def draw_epui_stats_table
     # Follow the native Skills order, then append HP as the sixth row.
     stat_ids = [:ATTACK, :DEFENSE, :SPECIAL_ATTACK,
@@ -46,14 +72,9 @@ class UI::PokemonSummaryVisuals
       stat_data = GameData::Stat.get(stat_id)
       y = Settings::EPUI_ENHANCED_STATS_FIRST_ROW_Y +
           (i * Settings::EPUI_ENHANCED_STATS_ROW_SPACING)
-      # HP's stat value is its maximum HP. The current HP/max HP display
-      # remains in the lower-left panel, drawn by draw_common_page_contents.
-      stat_value = (stat_id == :HP) ? @pokemon.totalhp : @pokemon.stat(stat_id)
       draw_text(stat_data.name_semi_brief,
                 Settings::EPUI_ENHANCED_STATS_LABEL_X, y,
                 theme: nature_themes[stat_id])
-      draw_text(stat_value, Settings::EPUI_ENHANCED_STATS_VALUE_X, y,
-                align: :right, theme: :black)
       draw_text(@pokemon.ev[stat_id], Settings::EPUI_ENHANCED_STATS_EV_X, y,
                 align: :right, theme: :black)
       draw_text(@pokemon.iv[stat_id], Settings::EPUI_ENHANCED_STATS_IV_X, y,
