@@ -290,7 +290,16 @@ class Battle
     # Feral Tamer's optional conversion hook initializes this list in its own
     # version of this method, then reads it from Battle#pbSendOut. Our custom
     # intro replaces that method when enabled, so preserve its setup explicitly.
-    @convertscanned = [] if respond_to?(:ftConvertCheck, true)
+    if respond_to?(:ftConvertCheck, true)
+      @convertscanned = []
+      # Feral Tamer also scans wild encounters in its first-message hook.
+      # Preserve that side effect when the custom DBK intro replaces the text.
+      if wildBattle? && respond_to?(:ftConvertWildGet, true) &&
+         defined?(FeralTamerConfig::CONVERT_STYLE) &&
+         [0, 2].include?(FeralTamerConfig::CONVERT_STYLE)
+        ftConvertWildGet(pbParty(1))
+      end
+    end
 
     return dbk_v22_pbStartBattleFirstMessage_with_intro if !@introText || @introText.to_s.empty?
 
