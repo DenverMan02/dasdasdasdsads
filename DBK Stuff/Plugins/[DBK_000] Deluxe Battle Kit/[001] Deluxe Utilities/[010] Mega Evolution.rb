@@ -335,7 +335,7 @@ class Battle
     end
 
     # Prefer user-authored common animations; DBK's cinematic is the fallback.
-    if find_common_animation("MegaEvolution", battler.index)
+    if @visuals.find_common_animation("MegaEvolution", battler.index)
       pbCommonAnimation("MegaEvolution", battler)
     elsif Settings::SHOW_MEGA_ANIM &&
           defined?($PokemonSystem) && $PokemonSystem &&
