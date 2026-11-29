@@ -55,16 +55,16 @@ module Settings
   # Coordinates are [X, Y] on the summary overlay.
   #-----------------------------------------------------------------------------
   EPUI_SUMMARY_HAPPINESS_PAGE     = :memo
-  EPUI_SUMMARY_HAPPINESS_POSITION = [40, 320]
+  EPUI_SUMMARY_HAPPINESS_POSITION = [230, 320+20]
 
   EPUI_SUMMARY_IV_PAGE = :skills
   EPUI_SUMMARY_IV_POSITIONS = {
-    :HP              => [164, 366],
-    :ATTACK          => [480, 90],
-    :DEFENSE         => [480, 122],
-    :SPECIAL_ATTACK  => [480, 154],
-    :SPECIAL_DEFENSE => [480, 186],
-    :SPEED           => [480, 218]
+    :HP              => [164, 366-1],
+    :ATTACK          => [480, 90-3],
+    :DEFENSE         => [480, 122-3],
+    :SPECIAL_ATTACK  => [480, 154-3],
+    :SPECIAL_DEFENSE => [480, 186-3],
+    :SPEED           => [480, 218-3]
   }
 
   # The native HP number ends at X=182, Y=366. These offsets apply only
