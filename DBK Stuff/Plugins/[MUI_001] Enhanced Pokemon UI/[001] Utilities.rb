@@ -52,7 +52,7 @@ end
 # layout, side by side. Otherwise, IV stars will be displayed vertically and
 # spaced out in a way to account for the stat display in the Summary.
 #-------------------------------------------------------------------------------
-def pbDisplayIVRatings(pokemon, overlay, xpos, ypos, horizontal = false)
+def pbDisplayIVRatings(pokemon, overlay, xpos, ypos, horizontal = false, positions = nil)
   return if !pokemon
   imagepos = []
   path  = Settings::POKEMON_UI_GRAPHICS_PATH
@@ -76,11 +76,19 @@ def pbDisplayIVRatings(pokemon, overlay, xpos, ypos, horizontal = false)
         icon = 1 #  1-15 IV
       end
     end
+    if positions
+      position = positions[s.id]
+      next if !position
+      draw_x, draw_y = position
+    else
+      draw_x = xpos + (i * offset_x)
+      draw_y = ypos + (i * offset_y)
+    end
     imagepos.push([
-      path + "iv_ratings", xpos + (i * offset_x), ypos + (i * offset_y), icon * 16, style, 16, 16
+      path + "iv_ratings", draw_x, draw_y, icon * 16, style, 16, 16
     ])
-    if s.id == :HP && !horizontal
-      ypos += (PluginManager.installed?("BW Summary Screen")) ? 18 : 12 
+    if !positions && s.id == :HP && !horizontal
+      ypos += (PluginManager.installed?("BW Summary Screen")) ? 18 : 12
     end
     i += 1
   end
