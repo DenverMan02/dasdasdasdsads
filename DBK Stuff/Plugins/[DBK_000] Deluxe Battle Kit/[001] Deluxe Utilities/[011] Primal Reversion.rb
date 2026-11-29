@@ -241,7 +241,7 @@ class Battle
     $stats.primal_reversion_count += 1 if battler.pbOwnedByPlayer?
 
     animation_name = "Primal" + battler.pokemon.speciesName
-    if find_common_animation(animation_name, battler.index)
+    if @visuals.find_common_animation(animation_name, battler.index)
       pbCommonAnimation(animation_name, battler)
     elsif Settings::SHOW_PRIMAL_ANIM &&
           defined?($PokemonSystem) && $PokemonSystem &&
