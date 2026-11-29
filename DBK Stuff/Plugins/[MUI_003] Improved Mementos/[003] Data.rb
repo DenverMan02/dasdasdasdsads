@@ -1,323 +1,262 @@
 #===============================================================================
 # Memento data.
 #===============================================================================
-# Edits GameData::Ribbon to include data for Marks, Titles, and related flags.
+# Extends ribbon data with mark categories, ranked mementos and title metadata.
+# This is a focused Essentials v22 port for the native Summary Ribbons page.
 #-------------------------------------------------------------------------------
 module GameData
   class Ribbon
     attr_reader :prev_ranks
     attr_reader :real_title, :prefix_title
     attr_reader :mark
-	
+
     SCHEMA["Title"]         = [:real_title,   "s"]
     SCHEMA["PrefixTitle"]   = [:prefix_title, "s"]
     SCHEMA["PreviousRanks"] = [:prev_ranks,   "*m"]
     SCHEMA["IsMark"]        = [:mark,         "b"]
-	
-    alias memento_initialize initialize
+
+    alias improved_mementos_initialize initialize
     def initialize(hash)
-      memento_initialize(hash)
+      improved_mementos_initialize(hash)
       @real_title   = hash[:prefix_title] || hash[:real_title]
       @prefix_title = !hash[:prefix_title].nil?
       @prev_ranks   = hash[:prev_ranks] || []
-      @mark         = hash[:mark]
+      @mark         = hash[:mark] || false
     end
-	
+
+    # Returns this memento's translated title, with optional dynamic segments.
+    # Use / to separate segments such as Owner, Player or Variable_5.
     def title(pkmn = nil)
       return "" if !@real_title
-      title = pbGetMessageFromHash(MessageTypes::MEMENTO_TITLES, @real_title)
-      if title.include?("/")
-        new_title = ""
-        split = title.split("/")
-        split.each_with_index do |t, i|
-          case t
-          when "Owner"  then split[i] = pkmn.owner.name if pkmn
-          when "Player" then split[i] = $player.name
-          else
-            if t.include?("Variable_")
-              num = t.split("_").last.to_i
-              var = $game_variables[num]
-              split[i] = var if !nil_or_empty?(var)
-            end
+      value = pbGetMessageFromHash(MessageTypes::MEMENTO_TITLES, @real_title)
+      return value if !value.include?("/")
+      parts = value.split("/")
+      parts.map! do |part|
+        case part
+        when "Owner"
+          (pkmn) ? pkmn.owner.name : part
+        when "Player"
+          ($player) ? $player.name : part
+        else
+          if part.include?("Variable_")
+            variable_id = part.split("_").last.to_i
+            variable_value = ($game_variables) ? $game_variables[variable_id] : nil
+            part = variable_value.to_s if !nil_or_empty?(variable_value)
           end
-          new_title += split[i]
+          part
         end
-        return _INTL("#{new_title}") if !nil_or_empty?(new_title)
       end
-      return title
+      return _INTL("{1}", parts.join)
     end
-	
+
     def title_upcase(pkmn = nil)
-      return "" if !@real_title
-      title = self.title(pkmn)
-      return _INTL("#{title.first.upcase + title[1..title.length]}")
+      value = title(pkmn)
+      return "" if nil_or_empty?(value)
+      return _INTL("{1}{2}", value[0].upcase, value[1..-1])
     end
-    
+
     def max_rank
       return 1 + @prev_ranks.length
     end
-	  
+
     #---------------------------------------------------------------------------
-    # Flag checks.
+    # Ribbon/mark classification.
     #---------------------------------------------------------------------------
     def is_ribbon?;           return !@mark; end
-    def is_contest_ribbon?;   return has_flag?("ContestRibbon");   end
-    def is_league_ribbon?;    return has_flag?("LeagueRibbon");    end
-    def is_frontier_ribbon?;  return has_flag?("FrontierRibbon");  end
-    def is_memorial_ribbon?;  return has_flag?("MemorialRibbon");  end
-    def is_gift_ribbon?;      return has_flag?("GiftRibbon");      end
-    
+    def is_contest_ribbon?;   return has_flag?("ContestRibbon"); end
+    def is_league_ribbon?;    return has_flag?("LeagueRibbon"); end
+    def is_frontier_ribbon?;  return has_flag?("FrontierRibbon"); end
+    def is_memorial_ribbon?;  return has_flag?("MemorialRibbon"); end
+    def is_gift_ribbon?;      return has_flag?("GiftRibbon"); end
+
     def is_mark?;             return @mark; end
-    def is_rarity_mark?;      return has_flag?("RarityMark");      end
-    def is_encounter_mark?;   return has_flag?("EncounterMark");   end
-    def is_time_mark?;        return has_flag?("TimeMark");        end
-    def is_weather_mark?;     return has_flag?("WeatherMark");     end
+    def is_rarity_mark?;      return has_flag?("RarityMark"); end
+    def is_encounter_mark?;   return has_flag?("EncounterMark"); end
+    def is_time_mark?;        return has_flag?("TimeMark"); end
+    def is_weather_mark?;     return has_flag?("WeatherMark"); end
     def is_personality_mark?; return has_flag?("PersonalityMark"); end
-    def is_size_mark?;        return has_flag?("SizeMark");        end
-    def is_party_mark?;       return has_flag?("PartyMark");       end
-    def is_boss_mark?;        return has_flag?("BossMark");        end
+    def is_size_mark?;        return has_flag?("SizeMark"); end
+    def is_party_mark?;       return has_flag?("PartyMark"); end
+    def is_boss_mark?;        return has_flag?("BossMark"); end
   end
 end
 
 
 #===============================================================================
-# Pokemon data.
+# Memento support on Pokémon.
 #===============================================================================
-# Adds data for setting size and titles, and improves ribbon code.
-#-------------------------------------------------------------------------------
 class Pokemon
-  attr_accessor :scale
   attr_accessor :memento
-  
-  #-----------------------------------------------------------------------------
-  # Size values.
-  #-----------------------------------------------------------------------------
-  def scale
-    return @scale || 100
-  end
-  
-  def scale=(value)
-    @scale = value.clamp(0, 255)
-  end
-  
-  #-----------------------------------------------------------------------------
-  # Returns the Pokemon's name & title as a colorized string.
-  #-----------------------------------------------------------------------------
+
+  # Returns the Pokémon's name with its currently conferred title.
   def name_title(withColor = true)
     name = self.name
-    if @memento && !shadowPokemon?
-      memento = GameData::Ribbon.get(@memento)
-      title = memento.title(self)
-      return name if nil_or_empty?(title)
-      if memento.prefix_title
-        full_title = _INTL("{1} {2}", title, name)
-      else
-        full_title = _INTL("{1} {2}", name, title)
-      end
-      return full_title if !withColor
-      case Settings::TITLE_COLORATION
-      when 1 then name = "<c2=043c3aff>#{full_title}</c2>"
-      when 2 then name = "<c2=06644bd2>#{full_title}</c2>"
-      when 3 then name = "<c2=65467b14>#{full_title}</c2>"
-      else        name = "'#{full_title}'"
-      end
+    return name if shadowPokemon? || !@memento
+    memento_data = GameData::Ribbon.try_get(@memento)
+    return name if !memento_data
+    title = memento_data.title(self)
+    return name if nil_or_empty?(title)
+    full_title = (memento_data.prefix_title) ?
+      _INTL("{1} {2}", title, name) : _INTL("{1} {2}", name, title)
+    return full_title if !withColor
+    case Settings::TITLE_COLORATION
+    when 1 then return "<c2=043c3aff>#{full_title}</c2>"
+    when 2 then return "<c2=06644bd2>#{full_title}</c2>"
+    when 3 then return "<c2=65467b14>#{full_title}</c2>"
     end
-    return name
+    return full_title
   end
-  
-  #-----------------------------------------------------------------------------
-  # Attaches a memento on a Pokemon to confer its title.
-  #-----------------------------------------------------------------------------
+
+  # Attaches a title-bearing memento to this Pokémon.
   def memento=(value)
     return if shadowPokemon?
-    memento = GameData::Ribbon.try_get(value)
-    @memento = value if value.nil? || (memento && memento.title)
-    giveMemento(value) if !@ribbons.include?(value) && @memento == value
-  end
-  
-  #-----------------------------------------------------------------------------
-  # Gets a collapsed array of the Pokemon's mementos.
-  #-----------------------------------------------------------------------------
-  def collapsed_mementos
-    mementos = @ribbons.clone
-    @ribbons.each_with_index do |r, i|
-      prev_ranks = GameData::Ribbon.get(r).prev_ranks
-      next if prev_ranks.empty?
-      prev_ranks.each { |p| mementos.delete(p) if mementos.include?(p)}
+    if value.nil?
+      @memento = nil
+      return
     end
-    return mementos
+    memento_data = GameData::Ribbon.try_get(value)
+    return if !memento_data || nil_or_empty?(memento_data.real_title)
+    @memento = memento_data.id
+    giveRibbon(memento_data.id) if !@ribbons.include?(memento_data.id)
   end
-  
-  #-----------------------------------------------------------------------------
-  # Checks if the Pokemon has any memento of a given type or ID.
-  #-----------------------------------------------------------------------------
+
+  # Returns the Pokémon's mementos with lower ranks collapsed into their
+  # highest owned rank.
+  def collapsed_mementos
+    ret = @ribbons.clone
+    @ribbons.each do |ribbon_id|
+      ribbon_data = GameData::Ribbon.try_get(ribbon_id)
+      next if !ribbon_data
+      ribbon_data.prev_ranks.each { |previous_id| ret.delete(previous_id) }
+    end
+    return ret
+  end
+
+  # Checks whether the Pokémon has a memento matching the requested category
+  # or exact ID.
   def hasMementoType?(filter = nil)
-    @ribbons.each do |m|
-      memento = GameData::Ribbon.get(m)
+    @ribbons.each do |ribbon_id|
+      memento_data = GameData::Ribbon.try_get(ribbon_id)
+      next if !memento_data
       case filter
-      when :rank        then return true if memento.max_rank > 1
-      when :ribbon      then return true if memento.is_ribbon?
-      when :contest     then return true if memento.is_contest_ribbon?
-      when :league      then return true if memento.is_league_ribbon?
-      when :frontier    then return true if memento.is_frontier_ribbon?
-      when :memorial    then return true if memento.is_memorial_ribbon?
-      when :gift        then return true if memento.is_gift_ribbon?
-      when :mark        then return true if memento.is_mark?
-      when :rarity      then return true if memento.is_rarity_mark?
-      when :size        then return true if memento.is_size_mark?
-      when :time        then return true if memento.is_time_mark?
-      when :weather     then return true if memento.is_weather_mark?
-      when :personality then return true if memento.is_personality_mark?
-      when :boss        then return true if memento.is_boss_mark?
-      when Symbol       then return true if memento.id == m
-      else              return false
+      when :rank        then return true if memento_data.max_rank > 1
+      when :ribbon      then return true if memento_data.is_ribbon?
+      when :contest     then return true if memento_data.is_contest_ribbon?
+      when :league      then return true if memento_data.is_league_ribbon?
+      when :frontier    then return true if memento_data.is_frontier_ribbon?
+      when :memorial    then return true if memento_data.is_memorial_ribbon?
+      when :gift        then return true if memento_data.is_gift_ribbon?
+      when :mark        then return true if memento_data.is_mark?
+      when :rarity      then return true if memento_data.is_rarity_mark?
+      when :size         then return true if memento_data.is_size_mark?
+      when :time        then return true if memento_data.is_time_mark?
+      when :weather     then return true if memento_data.is_weather_mark?
+      when :personality then return true if memento_data.is_personality_mark?
+      when :boss        then return true if memento_data.is_boss_mark?
+      else
+        return true if filter && memento_data.id == filter
       end
     end
     return false
   end
-  
-  #-----------------------------------------------------------------------------
-  # Gets the current rank of a given memento.
-  #-----------------------------------------------------------------------------
+
+  # Returns the current rank of a memento.
   def getMementoRank(memento)
     memento_data = GameData::Ribbon.try_get(memento)
     return 0 if !memento_data
     rank = 1
-    memento_data.prev_ranks.each { |p| rank += 1 if @ribbons.include?(p) }
+    memento_data.prev_ranks.each { |previous_id| rank += 1 if @ribbons.include?(previous_id) }
     return [rank, memento_data.max_rank].min
   end
-  
-  #-----------------------------------------------------------------------------
-  # Used for properly giving the Contest Memory and Battle Memory Ribbons.
-  #-----------------------------------------------------------------------------
-  def giveMemoryRibbon(memento)
-    return if !memento
-    if memento.is_contest_ribbon?
-      if !@ribbons.include?(:CONTESTMEMORYGOLD)
-        ranks = GameData::Ribbon.get(:CONTESTMEMORYGOLD).prev_ranks
-        if ranks.include?(memento.id)
-          max_rank = GameData::Ribbon.get(:CONTESTMEMORYGOLD).max_rank
-          if getMementoRank(:CONTESTMEMORYGOLD) >= max_rank
-            index = @ribbons.index(:CONTESTMEMORY) || @ribbons.length
-            @ribbons[index] = :CONTESTMEMORYGOLD
-          else
-            index = @ribbons.index(memento.id)
-            @ribbons.insert(index, :CONTESTMEMORY) if !@ribbons.include?(:CONTESTMEMORY)
-          end
-        end
-      end
-    elsif memento.is_frontier_ribbon?
-      if !@ribbons.include?(:BATTLEMEMORYGOLD)
-        ranks = GameData::Ribbon.get(:BATTLEMEMORYGOLD).prev_ranks
-        if ranks.include?(memento.id)
-          max_rank = GameData::Ribbon.get(:BATTLEMEMORYGOLD).max_rank
-          if getMementoRank(:BATTLEMEMORYGOLD) >= max_rank
-            index = @ribbons.index(:BATTLEMEMORY) || @ribbons.length
-            @ribbons[index] = :BATTLEMEMORYGOLD
-          else
-            index = @ribbons.index(memento.id)
-            @ribbons.insert(index, :BATTLEMEMORY) if !@ribbons.include?(:BATTLEMEMORY)
-          end
-        end
-      end
+
+  # Adds the appropriate Contest Memory or Battle Memory ribbon when a matching
+  # contest/frontier ribbon is obtained.
+  def giveMemoryRibbon(memento_data)
+    return if !memento_data
+    memory_id = nil
+    case
+    when memento_data.is_contest_ribbon? then memory_id = :CONTESTMEMORYGOLD
+    when memento_data.is_frontier_ribbon? then memory_id = :BATTLEMEMORYGOLD
+    end
+    return if !memory_id
+    memory_data = GameData::Ribbon.try_get(memory_id)
+    return if !memory_data || @ribbons.include?(memory_id)
+    return if !memory_data.prev_ranks.include?(memento_data.id)
+    if getMementoRank(memory_id) >= memory_data.max_rank
+      base_id = (memory_id == :CONTESTMEMORYGOLD) ? :CONTESTMEMORY : :BATTLEMEMORY
+      index = @ribbons.index(base_id) || @ribbons.length
+      @ribbons[index] = memory_id
+    else
+      base_id = (memory_id == :CONTESTMEMORYGOLD) ? :CONTESTMEMORY : :BATTLEMEMORY
+      index = @ribbons.index(memento_data.id) || @ribbons.length
+      @ribbons.insert(index, base_id) if !@ribbons.include?(base_id)
     end
   end
-  
-  #-----------------------------------------------------------------------------
-  # Aliases & edits of existing Ribbon code.
-  #-----------------------------------------------------------------------------
-  alias numMementos numRibbons
-  alias hasMemento? hasRibbon?
-  alias upgradeMemento upgradeRibbon
-  
+
+  # Overrides ribbon acquisition only to add memory-ribbon and title handling.
+  # The normal Essentials ribbon storage format remains unchanged.
   def giveRibbon(ribbon)
-    case ribbon
-    when :CONTESTMEMORY then return if @ribbons.include?(:CONTESTMEMORYGOLD)
-    when :BATTLEMEMORY  then return if @ribbons.include?(:BATTLEMEMORYGOLD)
-    end
     ribbon_data = GameData::Ribbon.try_get(ribbon)
     return if !ribbon_data || @ribbons.include?(ribbon_data.id)
     @ribbons.push(ribbon_data.id)
     giveMemoryRibbon(ribbon_data)
-    if Settings::AUTO_SET_TITLES && !@memento && ribbon_data.title
-      @memento = ribbon 
+    if Settings::AUTO_SET_TITLES && !@memento && !nil_or_empty?(ribbon_data.real_title)
+      @memento = ribbon_data.id
     end
   end
   alias giveMemento giveRibbon
-  
+
   def takeRibbon(ribbon)
     ribbon_data = GameData::Ribbon.try_get(ribbon)
     return if !ribbon_data
-    @ribbons.delete_at(@ribbons.index(ribbon_data.id))
-    @memento = nil if @memento == ribbon
+    @ribbons.delete(ribbon_data.id)
+    @memento = nil if @memento == ribbon_data.id
   end
   alias takeMemento takeRibbon
-  
+
   def clearAllRibbons
     @ribbons.clear
     @memento = nil
   end
   alias clearAllMementos clearAllRibbons
-  
-  #-----------------------------------------------------------------------------
-  # Initializes size and memento data.
-  #-----------------------------------------------------------------------------
-  alias memento_initialize initialize  
+
+  alias numMementos numRibbons
+  alias hasMemento? hasRibbon?
+  alias upgradeMemento upgradeRibbon
+
+  # Newer fields are instance variables, so explicitly preserve the active
+  # title when Essentials makes a Pokémon copy.
+  alias improved_mementos_clone clone
+  def clone
+    ret = improved_mementos_clone
+    ret.memento = @memento if @memento
+    return ret
+  end
+
+  alias improved_mementos_initialize initialize
   def initialize(*args)
-    memento_initialize(*args)
+    improved_mementos_initialize(*args)
     @memento = nil
-    @scale = rand(256)
-    if Settings::GUARANTEED_WILD_SIZE_MARKS
-      case @scale
-      when 0   then giveMemento(:MINIMARK)
-      when 255 then giveMemento(:JUMBOMARK)
+  end
+end
+
+
+#===============================================================================
+# Validate memento rank links and load title strings for translation.
+#===============================================================================
+module Compiler
+  alias improved_mementos_validate_all_compiled_ribbons validate_all_compiled_ribbons
+  def validate_all_compiled_ribbons
+    improved_mementos_validate_all_compiled_ribbons
+    titles = []
+    GameData::Ribbon.each do |memento|
+      memento.prev_ranks.each do |previous_id|
+        next if GameData::Ribbon.exists?(previous_id)
+        raise _INTL("'{1}' is not a defined memento ({2}, PreviousRanks).",
+                    previous_id.to_s, memento.id)
       end
+      titles.push(memento.real_title)
     end
+    MessageTypes.setMessagesAsHash(MessageTypes::MEMENTO_TITLES, titles)
   end
-end
-
-
-#===============================================================================
-# Player data.
-#===============================================================================
-# Adds data for the player's birthday. Used for the Destiny Mark.
-#-------------------------------------------------------------------------------
-class Player < Trainer
-  def birthdate
-    return @birthdate || $PokemonGlobal.startTime
-  end
-  
-  def setBirthdate(day, month, year = nil)
-    year = Time.now.year - 1 if !year
-    @birthdate = Time.new(year, month, day)
-  end
-  
-  def is_anniversary?(date = nil)
-    time = pbGetTimeNow
-    date = $player.birthdate if !date
-    return time.day == date.day && time.mon == date.mon && time.year > date.year
-  end
-end
-
-def pbSetPlayerBirthday
-  months = []
-  mon = day = 1
-  12.times { |i| months.push(_INTL("{1}", pbGetMonthName(i + 1))) }
-  loop do
-    mon = pbMessage(_INTL("Which month is your birthday in?"), months) + 1
-    maxval = ([4, 6, 9, 11].include?(mon)) ? 30 : (mon == 2) ? 28 : 31
-    params = ChooseNumberParams.new
-    params.setRange(1, maxval)
-    params.setInitialValue(1)
-    params.setCancelValue(1)
-    day = pbMessageChooseNumber(_INTL("Which day in {1} is your birthday?", pbGetMonthName(mon)), params)
-    case day.to_s.last
-    when "1" then suffix = (day != 11) ? "st" : "th"
-    when "2" then suffix = (day != 12) ? "nd" : "th"
-    when "3" then suffix = (day != 13) ? "rd" : "th"
-    else          suffix = "th"
-    end
-    break if pbConfirmMessage(_INTL("So, your birthday is {1} {2}{3}, correct?", pbGetMonthName(mon), day, suffix))
-  end
-  $player.setBirthdate(day, mon)
 end
