@@ -18,7 +18,7 @@ staging folder because they use the global Pokémon Summary graphics directory.
 ## Configuration
 
 The page is enabled by game switch **65**, configured as
-`Settings::DENVERPLUGIN_EVS_SWITCH` in `[000] Settings.rb`.
+`Settings::DENVERPLUGIN_STATS_SWITCH` in `[000] Settings.rb`.
 
 The stat-label, applied-EV, and available-EVP X positions, row spacing, and
 selector highlight vertical offset/width are configurable in that same file.
