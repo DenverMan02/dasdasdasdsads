@@ -248,7 +248,7 @@ The parser extends the existing native `setBattleRule` argument handling only fo
 
 ### Remaining rule caveats
 
-- `wildMegaEvolution` currently selects the wild Mega battle mode, but the DBK Mega Evolution implementation and its presentation still need to be ported.
+- `wildMegaEvolution` now selects the wild Mega battle mode and is handled by the new [010] Mega Evolution v22 adapter. Automatic wild Mega behavior is source-implemented; runtime verification remains outstanding.
 - `raidStyleCapture` and all new rule adapters have only been source-mapped; they need in-game testing.
 - The temporary player data, music and custom text hooks have not been runtime-tested.
 - Optional raid/add-on integrations may need additional guards when those add-ons are ported.
@@ -288,3 +288,27 @@ The DBK databox-style initializer positions custom HP/EXP overlay sprites immedi
 
 
 Added three ready-to-paste RPG Maker event scripts in `DBK_V22_RULE_TEST_EVENTS.md`: a tower/inverse/Mega-restriction trainer fight, a wild raid-capture test with deliberate Mega and Poké Ball rule collisions, and a temporary identity/party/Bag restoration test. The scripts cover every rule key added in `[006]`, with explicit caveats for the still-incomplete wild-Mega implementation and unvalidated runtime behavior. They are event-command recipes because this repository does not contain the game's map data.
+
+
+## Selected visual/Mega scope implementation added
+
+The four remaining in-scope feature groups now have initial v22 source implementations in the active branch:
+
+- [001] Deluxe Utilities/[008] Animation Utilities.rb supplies the small set of picture/sprite helpers needed by the transformation scenes. It extends Battle::Visuals::Animation, uses Battle::Visuals.pbBattlerPosition, and does not import the unrelated v21.1 scene rewrites.
+- [001] Deluxe Utilities/[009] Shadow Pokemon.rb builds a separate scrolling texture layer, alpha-masked to the current Pokémon sprite. It hooks PokemonSprite, PokemonIconSprite, and Battle::Visuals::BattlerSprite; the optional PokemonBoxIcon hook is guarded. Other visual plugins can chain through set_plugin_pattern, set_plugin_icon_pattern, and update_plugin_pattern.
+- [001] Deluxe Utilities/[010] Mega Evolution.rb enables automatic Mega Evolution for eligible wild battlers only when wildMegaEvolution selects DBK's :mega mode. It retains native v22 form changes, ability callbacks and priority recalculation, and respects noMegaEvolution.
+- [001] Deluxe Utilities/[011] Primal Reversion.rb adds the DBK custom Primal cinematic as a fallback. The native v22 form-change and refresh flow remains authoritative.
+
+The custom Mega/Primal scenes defer to a matching Essentials common animation when one is defined; otherwise, they use the DBK scene when the corresponding setting is enabled and full battle animations are active. DBK-specific Midbattle triggers, statistics, command-menu changes, and unrelated sprite/databox features were intentionally not copied.
+
+### Runtime validation still required
+
+These commits were checked against the exported v22 class paths and method signatures, but no RPG Maker runtime was available for an in-engine test. The following cases remain necessary:
+
+1. Load the plugin in a clean Essentials v22 project and confirm no script-load or alias errors.
+2. Test a Shadow Pokémon through wild battle, party, and storage; check overlay alignment, animated Pokémon frames, scrolling direction, custom shadow sprites, and disposal when sprites change.
+3. Test the wildMegaEvolution event with an eligible wild Pokémon carrying its Mega Stone. Verify it transforms before its first move, does not repeat, and is blocked by noMegaEvolution.
+4. Test player Mega Evolution with a MegaRing item present, then test Groudon and Kyogre Primal Reversion. Verify common-animation precedence, DBK cinematic fallback, skip input, sprite refresh, ability changes, and scene-disabled behavior.
+5. Verify the normal native v22 visuals and ordinary wild battles remain unchanged without the corresponding DBK rules/settings.
+
+These are source implementations, not a declaration of runtime compatibility. Keep the plugin at development-preview status until the tests pass.
