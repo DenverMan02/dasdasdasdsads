@@ -317,3 +317,15 @@ These are source implementations, not a declaration of runtime compatibility. Ke
 ### Reusable sprite-pattern API details
 
 The v22 pattern layer exposes the legacy DBK Sprite properties `pattern`, `pattern_type`, `pattern_opacity`, `pattern_scroll_x`, and `pattern_scroll_y`. Patterns are rendered by a sibling Sprite, clipped against the host sprite's alpha channel, and synchronized to its transform and source rectangle. A supplied Bitmap remains owned by its caller; DBK disposes only the output layer and its own Shadow texture. Third-party visuals can integrate through `set_plugin_pattern`, `set_plugin_icon_pattern`, and `update_plugin_pattern`, with the optional override argument allowing an intentional Shadow-pattern override. The alpha-mask and scrolling renderer have not yet been performance-tested in RPG Maker.
+
+
+## Follow-up visual/UI corrections
+
+A further in-engine report identified a misplaced Mega button and three Shadow overlay issues. The active branch now contains these source-level corrections:
+
+- Added `Settings::MEGA_EVOLUTION_BUTTON_X` to position the native v22 Fight-menu Mega button horizontally; the default is `360` rather than the original x=2 that overlapped the EBUI shortcut area.
+- Replaced per-update pixel recompositing with four pre-rendered alpha-masked Shadow frames. Updates now swap the overlay bitmap at a 0.18-second interval rather than running nested `get_pixel` / `set_pixel` loops during every frame.
+- Synchronized `PokemonIconSprite` overlay visibility as well as position, so hidden battle-info icons cannot leave a sibling overlay visible at the screen origin.
+- Excluded EBUI's white-outline copies from Shadow overlay generation, avoiding eight redundant animated layers per icon and preventing white outline sprites from being pattern-tinted or left behind when the menu closes.
+
+These changes have not yet been retested by the user in RPG Maker. The pre-render pass still performs pixel work once when a Shadow sprite's bitmap is initialized or changed, so verify startup/first-encounter hitching as well as steady-state frame rate. The Mega X setting may be adjusted in `Settings.rb` if a different horizontal position is preferred.
