@@ -300,7 +300,7 @@ class Battle
       to_send_out = []
       trainers = (side == 0) ? @player.reverse : @opponent
       trainers.each_with_index do |trainer, i|
-        message += "\\r\\n" if message.length > 0
+        message += "\r\n" if message.length > 0
         if side == 0 && i == trainers.length - 1
           message += "Go! "
           sent = sendOuts[side][0]
