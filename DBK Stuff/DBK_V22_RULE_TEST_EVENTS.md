@@ -2,6 +2,8 @@
 
 These are three deliberately overcomplicated test encounters for the extra battle rules in the v22 port. Each block is intended to be pasted into **one Script event command** in RPG Maker XP / Essentials. Put each on its own Action Button event on a temporary test map.
 
+**Event-editor note:** the script blocks below deliberately use short, single-line statements. Avoid splitting a method name from its opening parenthesis or breaking a method call across lines when entering them in RPG Maker's Script command; its editor can preserve a visual line wrap as a real Ruby newline.
+
 This repository contains the plugin files and exported Essentials scripts, but not the game's map data, so these are ready-to-paste event scripts rather than committed map-event objects.
 
 > **Before testing:** make a save first, make sure you have at least one able Pokémon, and run the events one at a time. The temporary-data rules are meant to restore your real player, Bag, and party after the battle; saving first is still sensible while testing unvalidated code.
@@ -11,23 +13,22 @@ This repository contains the plugin files and exported Essentials scripts, but n
 **Purpose:** test tower mode, inverse type effectiveness, Mega restrictions, sprite entrance style, databox style, and conflicting native battle-outcome rules.
 
 ~~~ruby
-opponent = NPCTrainer.new("Rules Judge", :BUGCATCHER)
-opponent.party = [
-  Pokemon.new(:GEODUDE, 25),
-  Pokemon.new(:RHYHORN, 25)
-]
+o=NPCTrainer.new("Judge",:BUGCATCHER)
+o.party=[]
+o.party<<Pokemon.new(:GEODUDE,25)
+o.party<<Pokemon.new(:RHYHORN,25)
 
-setBattleRule(
-  "towerbattle",
-  "inversebattle",
-  "nomegaevolution", "all",
-  "cannotlose", "canlose",   # Deliberate conflict: the last rule should win.
-  "setslidesprite", "side_hideBase",
-  "databoxstyle", :Basic,
-  "battleintrotext", "The Rule Court summons {1} for an appeal!"
-)
-
-TrainerBattle.start(opponent)
+setBattleRule("towerbattle")
+setBattleRule("inversebattle")
+setBattleRule("nomegaevolution","all")
+setBattleRule("cannotlose")
+setBattleRule("canlose")
+s="side_hideBase"
+setBattleRule("setslidesprite",s)
+setBattleRule("databoxstyle",:Basic)
+i="The Rule Court summons {1}!"
+setBattleRule("battleintrotext",i)
+TrainerBattle.start(o)
 ~~~
 
 **What to check**
@@ -89,25 +90,26 @@ The Battle low HP track is included under DBK Stuff/Audio/BGM; make sure it is i
 **Purpose:** test all three temporary player-data rules, trainer win/lose text, and the victory-music override.
 
 ~~~ruby
-opponent = NPCTrainer.new("Identity Inspector", :BUGCATCHER)
-opponent.party = [Pokemon.new(:RATTATA, 12)]
+o=NPCTrainer.new("Agent",:BUGCATCHER)
+o.party=[]
+o.party<<Pokemon.new(:RATTATA,12)
 
-victory_bgm = pbStringToAudioFile("Battle victory")
-intro_text = "{1} checks your borrowed identity!"
-win_text = "I won! Return the disguise."
-lose_text = "I lost. I will inspect you later."
+bgm=pbStringToAudioFile("Battle victory")
+tp=["TEMP TESTER",0]
+tb=[:POTION,5,:POKEBALL,2]
+pt=[:PIKACHU,20,:EEVEE,18]
+i="{1} checks your identity!"
+w="I won! Return the disguise."
+l="I lost. Better luck next time."
 
-setBattleRule(
-  "tempplayer", ["TEMPORARY TESTER", 0],
-  "tempbag", [:POTION, 5, :POKEBALL, 2],
-  "tempparty", [:PIKACHU, 20, :EEVEE, 18],
-  "battleintrotext", intro_text,
-  "opponentwintext", win_text,
-  "opponentlosetext", lose_text,
-  "victorybgm", victory_bgm
-)
-
-TrainerBattle.start(opponent)
+setBattleRule("tempplayer",tp)
+setBattleRule("tempbag",tb)
+setBattleRule("tempparty",pt)
+setBattleRule("battleintrotext",i)
+setBattleRule("opponentwintext",w)
+setBattleRule("opponentlosetext",l)
+setBattleRule("victorybgm",bgm)
+TrainerBattle.start(o)
 ~~~
 
 **What to check**
