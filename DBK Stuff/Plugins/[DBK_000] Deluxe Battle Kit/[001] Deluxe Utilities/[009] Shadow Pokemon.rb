@@ -70,10 +70,12 @@ class Sprite
       return
     end
     return if @pattern_type && @pattern_type != :shadow && !override
-    return if self.pattern && @pattern_type != :shadow && !override
     # This API is supplied by mkxp-z and is also used by Essentials v22's own
     # battle-animation mask_graphic support.
-    return if !respond_to?(:pattern=) || !respond_to?(:pattern_scroll_x=)
+    return if !respond_to?(:pattern=) ||
+              !respond_to?(:pattern) ||
+              !respond_to?(:pattern_scroll_x=)
+    return if self.pattern && @pattern_type != :shadow && !override
     path = Settings::DELUXE_GRAPHICS_PATH
     bitmap = RPG::Cache.load_bitmap(path, "shadow_pattern")
     return if !bitmap
