@@ -1,5 +1,5 @@
 Name       = [MUI] Enhanced Pokemon UI
 Version    = 1.0.7
-Essentials = 22.0
+Essentials = 22
 Website    = https://eeveeexpo.com/resources/1387/
 Credits    = Lucidious89
