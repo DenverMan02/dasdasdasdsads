@@ -71,7 +71,6 @@ class UI::PokemonSummaryVisuals
         end
       else
         draw_image(image_path + "memento_rank", x + 246, y + 77)
-        draw_text(rank.to_s, x + 240, y + 76, align: :center, theme: :black)
       end
     end
 
@@ -125,7 +124,7 @@ class UI::PokemonSummaryVisuals
       x = MEMENTO_GRID_X + (MEMENTO_ICON_GAP * (slot % MEMENTO_COLUMNS))
       y = MEMENTO_GRID_Y + (MEMENTO_ICON_GAP * (slot / MEMENTO_COLUMNS))
       draw_image(MEMENTO_GRAPHICS_PATH + "cursor", x, y,
-                 0, 0, MEMENTO_ICON_SIZE, MEMENTO_ICON_SIZE, overlay: overlay)
+                 MEMENTO_ICON_SIZE * style, 0, MEMENTO_ICON_SIZE, MEMENTO_ICON_SIZE, overlay: overlay)
     end
 
     if index >= 0 && page_start + index < filter.length
