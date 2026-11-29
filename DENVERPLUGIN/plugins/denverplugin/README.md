@@ -1,6 +1,6 @@
 # denverplugin
 
-A standalone Pokémon Essentials v22 plugin for the custom **STATS** page and
+A standalone Pokémon Essentials v22 plugin for the custom **EVS** page and
 the custom EV/EVP progression system. It does not depend on Enhanced Pokémon UI.
 
 ## Installation
@@ -18,10 +18,11 @@ staging folder because they use the global Pokémon Summary graphics directory.
 ## Configuration
 
 The page is enabled by game switch **65**, configured as
-`Settings::DENVERPLUGIN_STATS_SWITCH` in `[000] Settings.rb`.
+`Settings::DENVERPLUGIN_EVS_SWITCH` in `[000] Settings.rb`.
 
-The stat-label, applied-EV, and available-EVP X positions and row spacing are
-configurable in that same file.
+The stat-label, applied-EV, and available-EVP X positions, row spacing, and
+selector highlight vertical offset/width are configurable in that same file.
+The EVP column is displayed on the left and the applied EV column on the right.
 
 ## EV / EVP system
 
@@ -34,15 +35,15 @@ configurable in that same file.
 - EVPs do not count toward the 510 applied-EV limit.
 - Older saves initialize missing EVP values to zero when first accessed.
 
-### STATS page controls
+### EVS page controls
 
 - With no stat selected, Left/Right change summary pages.
 - Up/Down selects one of the six stats. The selected stat is highlighted.
 - Right converts one EVP into one applied EV.
 - Left converts one applied EV back into one EVP.
-- Use clears the current selection.
+- Use or Back clears the current selection. Back exits the summary when no stat is selected.
 - PageUp/PageDown (or the mapped QUICK_UP/QUICK_DOWN shoulder buttons) switch Pokémon while viewing this page.
-- The seventh row shows total applied EVs and the 510-EV limit.
+- The seventh row shows only the total number of applied EVs (no maximum value).
 
 The page displays applied EVs and unspent EVPs in separate columns. The current
 HP/max HP display remains part of the native summary layout.
