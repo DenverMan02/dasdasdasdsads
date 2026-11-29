@@ -246,7 +246,7 @@ class Battle::Battler
         @battle.pbSetSeen(self)
       end
     end
-    @battle.abilitiesUsedPerSwitchIn[idxOwnSide][@pokemonIndex].delete(oldAbil)
+    @battle.abilitiesUsedPerSwitchIn[idxOwnSide][@pokemonIndex].delete(oldAbil) if !innate_ability_ids.include?(oldAbil)
     if !hasActiveAbility?(:CUDCHEW)
       @effects[PBEffects::CudChewBerry]   = nil
       @effects[PBEffects::CudChewCounter] = 0

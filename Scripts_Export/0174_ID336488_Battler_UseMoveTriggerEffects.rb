@@ -12,27 +12,29 @@ class Battle::Battler
         user.pbItemHPHealCheck if user.hp < oldHP
       end
       # Cramorant - Gulp Missile
-      if target.isSpecies?(:CRAMORANT) && target.ability == :GULPMISSILE &&
+      if target.isSpecies?(:CRAMORANT) && target.hasActiveAbility?(:GULPMISSILE) &&
          target.form > 0 && !target.effects[PBEffects::Transform]
-        oldHP = user.hp
-        # NOTE: Strictly speaking, an attack animation should be shown (the
-        #       target Cramorant attacking the user) and the ability splash
-        #       shouldn't be shown.
-        @battle.pbShowAbilitySplash(target)
-        target_form = target.form
-        target.pbChangeForm(0, nil)
-        if user.takesIndirectDamage?(Battle::Visuals::USE_ABILITY_SPLASH)
-          @battle.visuals.pbDamageAnimation(user)
-          user.pbReduceHP(user.totalhp / 4, false)
+        target.withAbilityContext(:GULPMISSILE) do
+          oldHP = user.hp
+          # NOTE: Strictly speaking, an attack animation should be shown (the
+          #       target Cramorant attacking the user) and the ability splash
+          #       shouldn't be shown.
+          @battle.pbShowAbilitySplash(target)
+          target_form = target.form
+          target.pbChangeForm(0, nil)
+          if user.takesIndirectDamage?(Battle::Visuals::USE_ABILITY_SPLASH)
+            @battle.visuals.pbDamageAnimation(user)
+            user.pbReduceHP(user.totalhp / 4, false)
+          end
+          case target_form
+          when 1   # Gulping Form
+            user.pbLowerStatStageByAbility(:DEFENSE, 1, target, false)
+          when 2   # Gorging Form
+            user.pbParalyze(target) if user.pbCanParalyze?(target, false)
+          end
+          @battle.pbHideAbilitySplash(target)
+          user.pbItemHPHealCheck if user.hp < oldHP
         end
-        case target_form
-        when 1   # Gulping Form
-          user.pbLowerStatStageByAbility(:DEFENSE, 1, target, false)
-        when 2   # Gorging Form
-          user.pbParalyze(target) if user.pbCanParalyze?(target, false)
-        end
-        @battle.pbHideAbilitySplash(target)
-        user.pbItemHPHealCheck if user.hp < oldHP
       end
       # User's ability
       if user.abilityActive?(true)
@@ -118,16 +120,18 @@ class Battle::Battler
       # Greninja - Battle Bond
       if user.isSpecies?(:GRENINJA) && user.form == 1 &&
          !Settings::GRENINJA_BATTLE_BOND_RAISES_STATS &&
-         user.ability == :BATTLEBOND && !user.abilityUsedOnce? &&
+         user.hasActiveAbility?(:BATTLEBOND) && !user.abilityUsedOnce?(:BATTLEBOND) &&
          targets.any? { |target| target.damageState.fainted }
-        user.markAbilityUsedOnce
-        @battle.pbDisplay(_INTL("{1} became fully charged due to its bond with its Trainer!", user.pbThis))
-        @battle.pbShowAbilitySplash(user, true)
-        @battle.pbHideAbilitySplash(user)
-        user.pbChangeForm(2, _INTL("{1} became Ash-Greninja!", user.pbThis))
+        user.withAbilityContext(:BATTLEBOND) do
+          user.markAbilityUsedOnce(:BATTLEBOND)
+          @battle.pbDisplay(_INTL("{1} became fully charged due to its bond with its Trainer!", user.pbThis))
+          @battle.pbShowAbilitySplash(user, true)
+          @battle.pbHideAbilitySplash(user)
+          user.pbChangeForm(2, _INTL("{1} became Ash-Greninja!", user.pbThis))
+        end
       end
       # Cramorant = Gulp Missile
-      if user.isSpecies?(:CRAMORANT) && user.ability == :GULPMISSILE &&
+      if user.isSpecies?(:CRAMORANT) && user.hasActiveAbility?(:GULPMISSILE) &&
          user.form == 0 && !user.effects[PBEffects::Transform] &&
          ((move.id == :SURF && numHits > 0) || (move.id == :DIVE && move.chargingTurn))
         # NOTE: Intentionally no ability splash or message here.

@@ -161,7 +161,11 @@ The plugin exposes:
 Battle integration extends Essentials' active-ability checks and shared
 ability-handler dispatch so Innates can participate in normal ability events.
 The normal ability is processed first, followed by Innates in PBS order.
-Existing ability assignment APIs still address only the normal ability slot.
+Direct species mechanics such as Battle Bond, Gulp Missile, Ice Face, Disguise,
+and Protean/Libero also recognize Innates. Once-per-switch and once-per-battle
+flags are tracked by ability ID, and replacing the normal ability does not
+clear a still-present Innate's usage flag. Existing ability assignment APIs
+still address only the normal ability slot.
 
 ### Summary view
 

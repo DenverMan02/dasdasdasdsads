@@ -130,7 +130,10 @@ the game must be run locally to verify RPG Maker behavior.
 - [ ] Gastro Acid suppresses Innates under the same rules as ordinary abilities.
 - [ ] Mold Breaker, Teravolt, and Turboblaze bypass target Innates wherever they bypass ordinary target abilities.
 - [ ] Ability Shield and other existing protections against ability bypass continue to work as they do for the normal ability system.
-- [ ] Innate form-changing abilities (e.g. Schooling, Zen Mode, Ice Face, Shields Down, Power Construct, Tera Shift) trigger if defined as Innates.
+- [ ] Innate form-changing abilities (e.g. Schooling, Zen Mode, Ice Face, Shields Down, Power Construct, Tera Shift, Gulp Missile, Battle Bond) trigger if defined as Innates.
+- [ ] Innate Disguise prevents its first-hit damage as expected, and Innate Ice Face absorbs physical hits under the native Mold Breaker rules.
+- [ ] Innate Protean/Libero changes type only once per switch-in; replacing the normal ability does not clear that Innate's usage flag.
+- [ ] Innate Battle Bond triggers only once per battle and does not mark the normal ability's separate ID as used.
 - [ ] Innate Illusion is recognized when a Pokémon is sent out and when its switch message is prepared.
 - [ ] Innate Commander and Stance Change are recognized if assigned in species data.
 - [ ] Replacing the normal ability does not incorrectly reset Innate-associated Cud Chew, Slow Start, or Truant state.

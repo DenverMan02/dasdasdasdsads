@@ -121,17 +121,33 @@ module DenverPlugin
       end
 
       # Once-only ability records use the Innate currently in handler context.
-      def markAbilityUsedThisSwitchIn
-        @battle.abilitiesUsedPerSwitchIn[idxOwnSide][@pokemonIndex].push(ability_id)
+      def withAbilityContext(selected_ability_id)
+        previous_context = instance_variable_get(:@denverplugin_triggering_ability_id)
+        instance_variable_set(:@denverplugin_triggering_ability_id, selected_ability_id)
+        yield
+      ensure
+        instance_variable_set(:@denverplugin_triggering_ability_id, previous_context)
       end
-      def abilityUsedThisSwitchIn?
-        return @battle.abilitiesUsedPerSwitchIn[idxOwnSide][@pokemonIndex].include?(ability_id)
+
+      def markAbilityUsedThisSwitchIn(selected_ability_ids = ability_id)
+        ids = selected_ability_ids.is_a?(Array) ? selected_ability_ids : [selected_ability_ids]
+        used = @battle.abilitiesUsedPerSwitchIn[idxOwnSide][@pokemonIndex]
+        ids.each { |id| used.push(id) if id && !used.include?(id) }
       end
-      def markAbilityUsedOnce
-        @battle.abilitiesUsedOnce[idxOwnSide][@pokemonIndex].push(ability_id)
+      def abilityUsedThisSwitchIn?(selected_ability_ids = ability_id)
+        ids = selected_ability_ids.is_a?(Array) ? selected_ability_ids : [selected_ability_ids]
+        used = @battle.abilitiesUsedPerSwitchIn[idxOwnSide][@pokemonIndex]
+        return ids.any? { |id| used.include?(id) }
       end
-      def abilityUsedOnce?
-        return @battle.abilitiesUsedOnce[idxOwnSide][@pokemonIndex].include?(ability_id)
+      def markAbilityUsedOnce(selected_ability_ids = ability_id)
+        ids = selected_ability_ids.is_a?(Array) ? selected_ability_ids : [selected_ability_ids]
+        used = @battle.abilitiesUsedOnce[idxOwnSide][@pokemonIndex]
+        ids.each { |id| used.push(id) if id && !used.include?(id) }
+      end
+      def abilityUsedOnce?(selected_ability_ids = ability_id)
+        ids = selected_ability_ids.is_a?(Array) ? selected_ability_ids : [selected_ability_ids]
+        used = @battle.abilitiesUsedOnce[idxOwnSide][@pokemonIndex]
+        return ids.any? { |id| used.include?(id) }
       end
     end
   end

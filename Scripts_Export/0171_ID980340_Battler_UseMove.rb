@@ -516,15 +516,20 @@ class Battle::Battler
 
   def pbUseMove_ChangeUserType(move, choice, user, targets)
     # Protean, Libero
-    if user.hasActiveAbility?([:LIBERO, :PROTEAN]) && !user.abilityUsedThisSwitchIn? &&
+    active_type_abilities = [:LIBERO, :PROTEAN].select { |id| user.hasActiveAbility?(id) }
+    if !active_type_abilities.empty? && !user.abilityUsedThisSwitchIn?(active_type_abilities) &&
        !move.callsAnotherMove? && !move.snatched &&
        user.pbHasOtherType?(move.calcType) && !GameData::Type.get(move.calcType).pseudo_type
-      @battle.pbShowAbilitySplash(user)
-      user.pbChangeTypes(move.calcType)
-      @battle.pbDisplay(_INTL("{1}'s type changed to {2}!",
-                              user.pbThis, GameData::Type.get(move.calcType).name))
-      user.markAbilityUsedThisSwitchIn if Settings::MECHANICS_GENERATION >= 9
-      @battle.pbHideAbilitySplash(user)
+      display_ability = active_type_abilities.find { |id| user.innate_ability_ids.include?(id) }
+      display_ability ||= user.ability_id
+      user.withAbilityContext(display_ability) do
+        @battle.pbShowAbilitySplash(user)
+        user.pbChangeTypes(move.calcType)
+        @battle.pbDisplay(_INTL("{1}'s type changed to {2}!",
+                                user.pbThis, GameData::Type.get(move.calcType).name))
+        user.markAbilityUsedThisSwitchIn(active_type_abilities) if Settings::MECHANICS_GENERATION >= 9
+        @battle.pbHideAbilitySplash(user)
+      end
     end
   end
 

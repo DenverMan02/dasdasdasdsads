@@ -180,13 +180,13 @@ class Battle::Move
     end
     # Ice Face will take the damage
     if !target.beingMoldBroken? && target.isSpecies?(:EISCUE) &&
-       target.form == 0 && target.ability == :ICEFACE && physicalMove?
+       target.form == 0 && target.hasActiveAbility?(:ICEFACE) && physicalMove?
       target.damageState.iceFace = true
       return
     end
     # Disguise will take the damage
     if !target.beingMoldBroken? && target.isSpecies?(:MIMIKYU) &&
-       target.form == 0 && target.ability == :DISGUISE
+       target.form == 0 && target.hasActiveAbility?(:DISGUISE)
       target.damageState.disguise = true
       return
     end
