@@ -267,7 +267,7 @@ end
 alias legacy_pbHallOfFameEntry pbHallOfFameEntry
 def pbHallOfFameEntry
   legacy_pbHallOfFameEntry
-  $player.party.each do |pkmn|
+  $player.pokemon_party.each do |pkmn|
     pkmn.legacy_data[:champion_count] += 1
   end
 end
