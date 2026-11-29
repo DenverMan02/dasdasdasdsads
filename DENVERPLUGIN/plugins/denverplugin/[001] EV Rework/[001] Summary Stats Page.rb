@@ -7,8 +7,8 @@
 
 class UI::PokemonSummaryVisuals
   DENVERPLUGIN_STATS_STAT_IDS = [
-    :ATTACK, :DEFENSE, :SPECIAL_ATTACK,
-    :SPECIAL_DEFENSE, :SPEED, :HP
+    :HP, :ATTACK, :DEFENSE,
+    :SPECIAL_ATTACK, :SPECIAL_DEFENSE, :SPEED
   ]
 
   #-----------------------------------------------------------------------------
