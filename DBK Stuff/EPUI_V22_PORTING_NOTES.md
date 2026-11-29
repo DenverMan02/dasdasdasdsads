@@ -36,7 +36,7 @@
 3. **Summary — Info:** check the shiny leaf/crown. Confirm the friendship meter is no longer shown on Info.
 4. **Summary — Skills:** check that the HP number moves left only on this page and the HP star sits immediately to its right; check that the other five IV stars align with their stat values. With switch `Settings::ENHANCED_STATS_SWITCH` enabled, toggle Enhanced Stats with the ACTION key and toggle it back.
 5. **Summary — Memo:** check that the friendship meter appears in the lower-left portrait panel, above the HP panel.
-6. **Summary — Memo:** open the interaction menu and choose View Legacy. Navigate all three pages with Up/Down and close with Back.
+6. **Summary — Legacy:** from the Memo page, open the interaction menu and choose View Legacy. Navigate all three pages with Up/Down and close with Back.
 7. **Storage:** select Pokémon with and without shiny leaves, varied IVs, abilities, and no ability. Check that the native name, markings, types, and held-item information remain visible.
 8. **Tracking:** test one move learned and forgotten, one item use, one generated egg, a trade, and a battle result; then check the relevant Legacy Data counters.
 
