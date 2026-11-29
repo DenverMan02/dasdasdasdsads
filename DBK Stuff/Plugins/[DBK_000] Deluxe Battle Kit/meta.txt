@@ -4,10 +4,9 @@ Essentials = 22
 Website    = https://lucidious89-tutorials.gitbook.io/deluxe-battle-kit-tutorial
 Credits    = Lucidious89
 
-# Essentials v22 development preview. The initial settings/effect registry,
-# capture and Bag adapters, wild-Pokémon editing rules, Wild Boss Attributes,
-# non-native battle-rule adapters, and Basic/Long databox styles are ported.
-# Native v22 rules are reused rather than duplicated. Remaining active scope:
-# animated sprite overlays, Shadow Pokémon overlays, wild Mega Evolution,
-# and custom Mega/Primal animations. Other unported DBK systems are parked.
-# The v21.1 Hotfixes dependency has been removed.
+# Essentials v22 development preview. Includes the settings/effect registry,
+# selected battle-rule adapters, Wild Boss Attributes, wild-Pokémon editing,
+# Basic/Long databox styles, animated Shadow overlays, wild Mega behavior, and
+# custom Mega/Primal cinematics. Native v22 battle/form mechanics are reused.
+# The four selected visual/Mega groups still require RPG Maker testing.
+# Other unported DBK systems are parked; v21.1 Hotfixes is not required.
