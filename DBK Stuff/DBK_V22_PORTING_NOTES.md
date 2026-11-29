@@ -232,7 +232,7 @@ The adapter registers and maps the DBK rules that do not have direct Essentials 
 
 - `towerBattle` — sets v22's `Battle#internalBattle` to false.
 - `inverseBattle` — reverses type effectiveness categories while the battle rule is active.
-- `wildMegaEvolution` — sets the DBK wild-battle mode flag. Its actual wild Mega behavior still depends on the remaining DBK Mega Evolution port.
+- `wildMegaEvolution` — sets the DBK wild-battle mode flag. The [010] Mega Evolution adapter now consumes this flag to automatically Mega Evolve eligible wild battlers; runtime verification is still pending.
 - `raidStyleCapture` — catch/decline prompt, optional capture chance/flee text/capture BGM, storage cleanup for boss HP and immunity data, and raid capture mode behavior.
 - `setSlideSprite` — ports the DBK still/side/top/bottom entrance styles to `Battle::Visuals::Animation::Intro`.
 - `databoxStyle` — supplies the style rule consumed by the separate databox style renderer.
