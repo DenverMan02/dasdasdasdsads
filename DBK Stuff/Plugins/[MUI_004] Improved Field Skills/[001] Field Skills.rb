@@ -70,6 +70,7 @@ module ImprovedFieldSkills
     Settings::HM_SKILLS.each do |skill|
       next if !GameData::Move.exists?(skill)
       next if !HiddenMoveHandlers.hasHandler(skill)
+      register_hidden_move_action(skill)
       next if !species_or_move_compatible?(pokemon, skill)
       badge = pbBadgeFromSkill(skill)
       badge_ok = pbCheckHiddenMoveBadge(badge, false)
@@ -82,6 +83,7 @@ module ImprovedFieldSkills
     Settings::MISC_SKILLS.each do |skill|
       next if !GameData::Move.exists?(skill)
       next if !HiddenMoveHandlers.hasHandler(skill)
+      register_hidden_move_action(skill)
       next if Settings::MISC_SKILLS_REQUIRE_MOVE && !pokemon.hasMove?(skill)
       next if !species_or_move_compatible?(pokemon, skill)
       usable = pbCanUseHiddenMove?(pokemon, skill, false)
