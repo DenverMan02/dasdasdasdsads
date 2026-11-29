@@ -90,18 +90,21 @@ The Battle low HP track is included under DBK Stuff/Audio/BGM; make sure it is i
 
 ~~~ruby
 opponent = NPCTrainer.new("Identity Inspector", :BUGCATCHER)
-opponent.party = [
-  Pokemon.new(:RATTATA, 12)
-]
+opponent.party = [Pokemon.new(:RATTATA, 12)]
+
+victory_bgm = pbStringToAudioFile("Battle victory")
+intro_text = "{1} checks your borrowed identity!"
+win_text = "I won! Return the disguise."
+lose_text = "I lost. I will inspect you later."
 
 setBattleRule(
   "tempplayer", ["TEMPORARY TESTER", 0],
   "tempbag", [:POTION, 5, :POKEBALL, 2],
   "tempparty", [:PIKACHU, 20, :EEVEE, 18],
-  "battleintrotext", "{1} has challenged someone using a suspicious borrowed identity!",
-  "opponentwintext", "I won! Please return the borrowed name and Pokémon.",
-  "opponentlosetext", "I lost. I shall now inspect your original identity.",
-  "victorybgm", pbStringToAudioFile(Settings::DEFAULT_TRAINER_VICTORY_BGM)
+  "battleintrotext", intro_text,
+  "opponentwintext", win_text,
+  "opponentlosetext", lose_text,
+  "victorybgm", victory_bgm
 )
 
 TrainerBattle.start(opponent)
