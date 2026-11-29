@@ -31,26 +31,36 @@ class UI::PokemonSummaryVisuals
     epui_v22_page_background_filename
   end
 
-  # Keep native 56x64 tab art. When more than five pages are visible,
-  # shift the whole row left by one icon-width per extra page so the final
-  # tab always occupies the fifth slot. Earlier tabs extend into slots to
-  # the left (and are naturally clipped by the overlay if they leave it).
+  # The custom page_icons sheet has seven 28x32 cells per row and three
+  # rows: inactive, active in one of the five original slots, and active in
+  # an extra slot to the left. Draw each cell at the native 56x64 size.
+  # The final visible tab is always anchored in slot 4; extra tabs extend
+  # into slots -1, -2, etc. without shrinking.
   alias epui_v22_draw_page_icons draw_page_icons
   def draw_page_icons
     pages = all_pages
     return epui_v22_draw_page_icons if @new_move
-    source_width  = 56
-    source_height = 64
-    start_x = 226 + ((5 - pages.length) * source_width)
+    source_width  = 28
+    source_height = 32
+    display_width  = 56
+    display_height = 64
+    start_x = 226 + ((5 - pages.length) * display_width)
     start_y = 2
+    overlay = @sprites[:overlay].bitmap
     pages.each_with_index do |this_page, i|
       source_index = PAGE_HANDLERS[this_page][:icon_index]
       next if source_index.nil?
-      source_y = (@page == this_page) ? source_height : 0
-      draw_image(@bitmaps[:page_icons],
-                 start_x + (i * source_width), start_y,
-                 source_index * source_width, source_y,
-                 source_width, source_height)
+      slot_index = i + 5 - pages.length
+      source_row = 0
+      if @page == this_page
+        source_row = (slot_index < 0) ? 2 : 1
+      end
+      source = Rect.new(source_index * source_width,
+                        source_row * source_height,
+                        source_width, source_height)
+      destination = Rect.new(start_x + (i * display_width), start_y,
+                             display_width, display_height)
+      overlay.stretch_blt(destination, @bitmaps[:page_icons].bitmap, source)
     end
   end
 
