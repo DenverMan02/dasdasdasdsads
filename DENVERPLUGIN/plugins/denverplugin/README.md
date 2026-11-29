@@ -22,11 +22,11 @@ staging folder because they use the global Pokémon Summary graphics directory.
 `[000] Settings.rb` stays at the plugin root. The EV-related scripts are grouped
 under `[001] EV Rework/` in load order: the EV/EVP progression system, the EVS
 Summary page, the Pokémon Debug editor, and independent Hidden Power type
-storage. Move modifications are grouped under `[002] Moves/`, the expanded
-Summary abilities feature is in
-`[003] Abilities/`, and nature customization is in `[004] Natures/`.
-Essentials loads plugin subfolders depth-first, so the numbered folders and
-scripts keep their dependencies in order.
+storage. Move modifications are grouped under `[002] Moves/`, the expanded Summary
+abilities and species-defined Innates are in `[003] Abilities/`, and nature
+customization is in `[004] Natures/`. The Innates script loads after the
+Summary ability view. Essentials loads plugin subfolders depth-first, so the
+numbered folders and scripts keep their dependencies in order.
 
 ## Configuration
 
@@ -112,31 +112,77 @@ Examples:
 - 0 EVP + 2 EV, one berry -> 0 EVP + 0 EV (the unused reduction is discarded).
 - 0 EVP + 0 EV -> the berry is refused and is not consumed.
 
-## Abilities Summary view
+## Abilities and Innates
 
-The `[003] Abilities/[000] Summary Ability Page.rb` script turns the native
-**Skills** page into a temporary ability-description view. It does not add a
-new Summary page, title, or icon.
+The `[003] Abilities/` folder contains the Summary view and the species-defined
+Innate Abilities system.
 
-Press **Use** on Skills to open a right-side list containing the Pokémon's
-currently assigned ability and a **Cancel** option. It does not use
-`Pokemon#getAbilityList`, which contains every ability the species/form could
-have. Selecting the ability immediately displays its name and full description
-on the Skills page; selecting **Cancel** or pressing Back closes the list.
+### Normal ability and Innate layers
 
-This is a read-only preview: choosing an ability does not change the Pokémon's
-actual ability or ability index. Press **Use** while viewing an ability, or
+The existing Essentials ability system remains the **normal Ability** layer.
+Each Pokémon still has its usual current ability, selected from its species'
+`Abilities` and `HiddenAbilities` PBS fields. Existing ability-changing
+mechanics continue to change only this normal ability.
+
+The new `Innates` PBS field defines permanent abilities belonging to a
+species. Every listed Innate is active simultaneously with the normal ability.
+Innates are not a selection pool, are not stored in the mutable ability slot,
+and cannot be replaced or removed by effects that change the normal ability.
+They can still be ignored by Mold Breaker and other mechanics that bypass
+abilities.
+
+Example only (these are **not** intended to be Eevee's actual Innates):
+
+```ini
+[ABILITIES]
+Abilities = RUNAWAY,ADAPTABILITY
+HiddenAbilities = ANTICIPATION
+Innates = LEVITATE,NORMALIZE
+```
+
+In that example, a Pokémon with Run Away has Run Away, Levitate, and Normalize
+active. If its normal ability changes to Adaptability or Anticipation, both
+Innates remain active. Replacing or suppressing the normal ability does not
+rewrite the species' Innates.
+
+Innates are read from the Pokémon's species data and are not copied into or
+saved as a mutable per-Pokémon ability list. A form with no `Innates` field
+inherits its base species' Innates; a form with its own field uses that list.
+
+The plugin exposes:
+- `pkmn.innate_ability_ids` — registered Innate ability IDs.
+- `pkmn.innate_abilities` — the corresponding `GameData::Ability` objects.
+- `pkmn.hasInnateAbility?(:LEVITATE)` — checks the species-defined Innate list.
+- Battlers expose the same `innate_ability_ids` and `innate_abilities`, plus
+  `hasActiveInnateAbility?`.
+
+Battle integration extends Essentials' active-ability checks and shared
+ability-handler dispatch so Innates can participate in normal ability events.
+The normal ability is processed first, followed by Innates in PBS order.
+Existing ability assignment APIs still address only the normal ability slot.
+
+### Summary view
+
+Press **Use** on the native **Skills** page to open a right-side list of the
+Pokémon's current ability loadout: every Innate, followed by its currently
+assigned normal Ability. Entries are labeled `(Innate)` or `(Ability)`.
+The menu includes an explicit **Cancel** option; pressing Back also closes it.
+This list does not use `Pokemon#getAbilityList`, which reports all abilities
+a species/form could potentially have rather than the Pokémon's current
+loadout.
+
+Selecting an entry displays its full description. The heading says **Innate**
+or **Ability** to distinguish the two layers. This is a read-only preview and
+does not change either layer. Press **Use** while viewing a description, or
 navigate to another Summary page, to restore the normal Skills page. Changing
-Pokémon also clears the temporary view. IV rating stars from Enhanced Pokémon
-UI are hidden only during the ability preview and return on the normal Skills
-page. The ability heading and name are drawn
-2 pixels higher than before; the description remains at its original position.
+Pokémon also clears the preview.
 
 The preview uses the `bg_ability` Summary background when that graphic exists,
 falling back to `bg_skills`. The Skills page's normal title and page icon are
-kept; no extra Summary tab is added. When Enhanced Pokémon UI's IV ratings are
-configured for the Skills page, those stars are hidden during the ability
-preview and return when the normal Skills page is restored.
+kept; no extra Summary tab is added. Enhanced Pokémon UI IV-rating stars are
+hidden only during the ability preview and return on the normal Skills page.
+The ability heading and name are drawn 2 pixels higher than before; the
+description remains at its original position.
 
 ### Original resource inspiration
 
@@ -230,7 +276,8 @@ feathers continue to raise applied EVs, but their helper methods now respect the
 shared 252-per-stat and 510-applied-EV limits. The Natures system supports
 custom natures, configurable stat percentages, and rarity-weighted default
 nature assignment for all Pokémon. Hidden Power types are stored independently
-of IVs and displayed on the EVS page.
+of IVs and displayed on the EVS page. Species-defined Innates are available as
+a permanent ability layer alongside each Pokémon's normal mutable ability.
 
 The plugin source has not been runtime-tested in RPG Maker as part of these
 repository updates; use the checklist in `TESTING.md` for local verification.

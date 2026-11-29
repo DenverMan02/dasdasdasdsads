@@ -106,28 +106,59 @@ the game must be run locally to verify RPG Maker behavior.
 - [ ] EVP values appear in the left numeric column and applied EV values in the right numeric column.
 - [ ] The summary tab is labeled **EVS**.
 
+## Innate abilities
+
+- [ ] The game loads with the Innate Abilities script enabled and no script errors.
+- [ ] The PBS compiler accepts an `Innates = ABILITY1,ABILITY2` field in a species section.
+- [ ] A species with no `Innates` field has no Innates.
+- [ ] A species with several Innates receives all of them, in PBS order.
+- [ ] A form with no `Innates` field inherits its base species' Innates.
+- [ ] A form with its own `Innates` field uses that list instead of the inherited list.
+- [ ] The example Eevee PBS line in the README is treated only as an example and does not change Eevee unless explicitly added to the project's PBS.
+- [ ] Innates do not alter `Pokemon#ability`, `ability_id`, or the normal ability selection index.
+- [ ] Changing the normal ability through an item, move, Trace, Skill Swap, or other replacement mechanic does not remove or replace any Innate.
+- [ ] Suppressing or replacing the normal ability leaves the species-defined Innate list unchanged.
+- [ ] A Pokémon with a normal ability and two Innates can activate all three layers during battle.
+- [ ] Each Innate registered in an AbilityEffects handler table runs when its event occurs.
+- [ ] Multiple Innates registered for the same event are processed in their PBS order.
+- [ ] An Innate ability is not executed twice when it is also the Pokémon's current normal ability.
+- [ ] Ally-based handlers (status immunity, accuracy, and damage support) run the Innates belonging to the correct ally.
+- [ ] Innates are included in global active-ability checks such as Aura and Ruin effects.
+- [ ] Global effects do not apply their own penalty to a Pokémon that owns the corresponding Innate (e.g. its own Ruin ability).
+- [ ] An Innate with an ability-use-once or once-per-switch effect is tracked separately from the normal ability and from other Innates.
+- [ ] Innate Neutralizing Gas is recognized as the battler's own source of Neutralizing Gas; opposing Neutralizing Gas suppresses other Innates as expected.
+- [ ] Gastro Acid suppresses Innates under the same rules as ordinary abilities.
+- [ ] Mold Breaker, Teravolt, and Turboblaze bypass target Innates wherever they bypass ordinary target abilities.
+- [ ] Ability Shield and other existing protections against ability bypass continue to work as they do for the normal ability system.
+- [ ] Innate form-changing abilities (e.g. Schooling, Zen Mode, Ice Face, Shields Down, Power Construct, Tera Shift) trigger if defined as Innates.
+- [ ] Innate Illusion is recognized when a Pokémon is sent out and when its switch message is prepared.
+- [ ] Innate Commander and Stance Change are recognized if assigned in species data.
+- [ ] Replacing the normal ability does not incorrectly reset Innate-associated Cud Chew, Slow Start, or Truant state.
+- [ ] Saving and reloading Pokémon does not need per-Pokémon Innate migration; Innates continue to come from species data.
+
 ## Abilities Summary view
 
-- [ ] The game loads with the Abilities script enabled and no script errors.
+- [ ] The game loads with the Abilities Summary script enabled and no script errors.
 - [ ] No separate Ability page, title, or icon is added; the normal Skills page title/icon remain unchanged.
-- [ ] Pressing Use on Skills opens only a right-side command list containing the Pokémon's currently assigned ability and a **Cancel** option; no prompt or speech-box text appears on the left.
-- [ ] The right-side list contains only the Pokémon's currently assigned ability, not every ability available to its species/form.
-- [ ] A Watchog whose current ability is Run Away shows only Run Away in the list.
-- [ ] Selecting **Cancel** closes the ability list without changing the page, Pokémon, or ability.
-- [ ] Pressing Back from the ability list also closes it without changing the page, Pokémon, or ability.
-- [ ] Choosing the listed ability immediately displays its name and description on the Skills page.
-- [ ] Previewing an ability does not change `pokemon.ability`, `ability_id`, or `ability_index`.
-- [ ] Pressing Use while viewing an ability restores the normal Skills page.
+- [ ] Pressing Use on Skills opens only a right-side command list; no prompt or speech-box text appears on the left.
+- [ ] The list contains every Innate from the Pokémon's species/form, each labeled **(Innate)**.
+- [ ] The list also contains the Pokémon's currently assigned normal ability, labeled **(Ability)**.
+- [ ] The list does not show all possible species/form abilities from `Pokemon#getAbilityList`.
+- [ ] If an Innate is also the current normal ability, it appears only once.
+- [ ] A Pokémon with no Innates still sees its current normal ability and Cancel.
+- [ ] A Pokémon with no normal ability but one or more Innates can still browse its Innates.
+- [ ] Selecting **Cancel** closes the ability list without changing the page, Pokémon, or either ability layer.
+- [ ] Pressing Back from the ability list also closes it without changing the page, Pokémon, or either ability layer.
+- [ ] Choosing an Innate displays the heading **Innate**, its name, and full description.
+- [ ] Choosing the normal ability displays the heading **Ability**, its name, and full description.
+- [ ] Previewing any entry does not change `pokemon.ability`, `ability_id`, or `ability_index`.
+- [ ] Pressing Use while viewing a description restores the normal Skills page.
 - [ ] Navigating left or right to another Summary page also restores the normal Skills page.
 - [ ] Changing Pokémon clears the ability preview.
-- [ ] The **Ability** label and ability name are 2 pixels higher than their previous position.
-- [ ] While the ability preview is active, the page background uses `bg_ability` when present and falls back to `bg_skills` when absent.
-- [ ] The Skills page title and page icon remain unchanged during the preview.
-- [ ] The formatted ability description remains at its original Y position and wraps correctly.
-- [ ] A Pokémon with no current ability safely returns without opening the preview or causing an error.
-- [ ] When Enhanced Pokémon UI IV ratings are enabled and configured for `:skills`, the IV stars appear on the normal Skills page.
-- [ ] Opening the ability preview hides the IV stars without hiding the normal Summary header or page icon, even when Enhanced Pokémon UI loads after denverplugin.
-- [ ] Leaving the ability preview restores the IV stars on the normal Skills page.
+- [ ] The ability heading and name are 2 pixels higher than their previous position; the description remains at its original Y position.
+- [ ] The preview background uses `bg_ability` when present and falls back to `bg_skills` when absent.
+- [ ] Enhanced Pokémon UI IV stars appear on the normal Skills page, disappear during the ability preview, and return afterward.
+- [ ] A Pokémon with neither a normal ability nor Innates safely returns without opening a broken preview or causing an error.
 
 ## Natures
 
