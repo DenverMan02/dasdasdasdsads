@@ -1,3 +1,3 @@
 Name       = denverplugin
-Version    = 0.4.0
+Version    = 0.0.0.1
 Essentials = 22
