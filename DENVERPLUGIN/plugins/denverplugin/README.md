@@ -37,12 +37,15 @@ The EVP column is displayed on the left and the applied EV column on the right.
 
 ### EVS page controls
 
-- With no stat selected, Left/Right change summary pages.
-- Up/Down selects one of the six stats. The selected stat is highlighted.
-- Right converts one EVP into one applied EV.
-- Left converts one applied EV back into one EVP.
-- Use or Back clears the current selection. Back exits the summary when no stat is selected.
-- PageUp/PageDown (or the mapped QUICK_UP/QUICK_DOWN shoulder buttons) switch Pokémon while viewing this page.
+- Use enters/leaves EVP distribution mode instead of opening the native Summary interaction menu.
+- Outside distribution mode, the Summary screen keeps its normal Up/Down behavior, and the shoulder buttons switch Pokémon.
+- Entering distribution mode selects Attack by default; Up/Down moves between the six stats.
+- Right converts one EVP into one applied EV; Left converts one applied EV back into one EVP.
+- The next/right shoulder (QUICK_DOWN) converts up to 10 EVPs into applied EVs for the selected stat.
+- The previous/left shoulder (QUICK_UP) converts up to 10 applied EVs back into EVPs for the selected stat.
+- Shoulder adjustments transfer fewer than 10 when only that many can be transferred, while respecting the per-stat combined cap and 510 applied-EV limit.
+- Use or Back leaves distribution mode. Back again exits the Summary screen.
+- Changing Pokémon clears distribution mode and its selected stat.
 - The seventh row shows only the total number of applied EVs (no maximum value).
 
 The page displays applied EVs and unspent EVPs in separate columns. The current
