@@ -255,3 +255,77 @@ def pbUseKeyItem
     $game_temp.in_menu = false
   end
 end
+
+
+#===============================================================================
+# Essentials v22 field-move compatibility.
+# The native UI::Party#use_field_move assumes the Pokémon knows the move and
+# unconditionally reads move.name. Species-based skills intentionally allow a
+# Pokémon to use a move it can learn without having it in a move slot.
+#===============================================================================
+module ImprovedFieldSkillsV22PartyFieldMovePatch
+  def use_field_move(move_id)
+    pkmn = pokemon
+    return if !pkmn
+    move = pkmn.moves.find { |known_move| known_move.id == move_id }
+    return super if move
+
+    # Use the move's database name when this is a species-compatible skill.
+    move_name = GameData::Move.get(move_id).name
+    case move_id
+    when :SOFTBOILED, :MILKDRINK
+      heal_amt = [(pkmn.totalhp / 5).floor, 1].max
+      if pkmn.hp <= heal_amt
+        show_message(_INTL("Not enough HP..."))
+        return
+      end
+      old_party_idx = index
+      start_switching(old_party_idx)
+      loop do
+        set_help_text(_INTL("Use on which Pokémon?"))
+        new_party_idx = choose_pokemon_core
+        if new_party_idx < 0 || new_party_idx == old_party_idx
+          end_switching
+          break
+        end
+        new_pkmn = party[new_party_idx]
+        if new_party_idx == old_party_idx
+          show_message(_INTL("{1} can't use {2} on itself!", pkmn.name, move_name))
+        elsif new_pkmn.egg?
+          show_message(_INTL("{1} can't be used on an Egg!", move_name))
+        elsif new_pkmn.fainted? || new_pkmn.hp == new_pkmn.totalhp
+          show_message(_INTL("{1} can't be used on that Pokémon.", move_name))
+        else
+          pkmn.hp -= heal_amt
+          hp_gain = pbItemRestoreHP(new_pkmn, heal_amt)
+          show_message(_INTL("{1}'s HP was restored by {2} points.", new_pkmn.name, hp_gain))
+          refresh
+        end
+        break if pkmn.hp <= heal_amt
+      end
+      end_switching
+      set_index(old_party_idx)
+    else
+      if pbCanUseHiddenMove?(pkmn, move_id) && pbConfirmUseHiddenMove(pkmn, move_id)
+        if move_id == :FLY
+          pbFadeOutInWithUpdate(sprites) do
+            town_map_screen = UI::TownMap.new(mode: :fly)
+            town_map_screen.main
+            if town_map_screen.result
+              $game_temp.field_move_to_use = move_id
+              $game_temp.field_move_user = pkmn
+              $game_temp.fly_destination = town_map_screen.result
+              silent_end_screen
+            end
+          end
+        else
+          $game_temp.field_move_to_use = move_id
+          $game_temp.field_move_user = pkmn
+          end_screen
+        end
+      end
+    end
+  end
+end
+
+UI::Party.prepend(ImprovedFieldSkillsV22PartyFieldMovePatch)
