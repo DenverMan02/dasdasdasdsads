@@ -239,24 +239,3 @@ class Pokemon
     @memento = nil
   end
 end
-
-
-#===============================================================================
-# Validate memento rank links and load title strings for translation.
-#===============================================================================
-module Compiler
-  alias improved_mementos_validate_all_compiled_ribbons validate_all_compiled_ribbons
-  def validate_all_compiled_ribbons
-    improved_mementos_validate_all_compiled_ribbons
-    titles = []
-    GameData::Ribbon.each do |memento|
-      memento.prev_ranks.each do |previous_id|
-        next if GameData::Ribbon.exists?(previous_id)
-        raise _INTL("'{1}' is not a defined memento ({2}, PreviousRanks).",
-                    previous_id.to_s, memento.id)
-      end
-      titles.push(memento.real_title)
-    end
-    MessageTypes.setMessagesAsHash(MessageTypes::MEMENTO_TITLES, titles)
-  end
-end
