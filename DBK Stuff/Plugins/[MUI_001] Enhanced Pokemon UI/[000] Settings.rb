@@ -29,7 +29,6 @@ module Settings
   # Enables the display of a Pokemon's collected Shiny Leaves in the Summary/Storage screens.
   #-----------------------------------------------------------------------------
   SUMMARY_SHINY_LEAF = true
-  STORAGE_SHINY_LEAF = true
   
   #-----------------------------------------------------------------------------
   # Legacy Data
@@ -44,7 +43,6 @@ module Settings
   # Enables the display of ratings for a Pokemon's IV's in the Summary/Storage screens.
   #-----------------------------------------------------------------------------
   SUMMARY_IV_RATINGS = true
-  STORAGE_IV_RATINGS = true
   IV_DISPLAY_STYLE   = 0  # 0 = Stars, 1 = Letters
   
   #-----------------------------------------------------------------------------
@@ -78,5 +76,5 @@ module Settings
   #-----------------------------------------------------------------------------
   # The switch number used to allow the player to access the Enhanced Stats display.
   #-----------------------------------------------------------------------------
-  ENHANCED_STATS_SWITCH = 61
+  ENHANCED_STATS_SWITCH = 65
 end
