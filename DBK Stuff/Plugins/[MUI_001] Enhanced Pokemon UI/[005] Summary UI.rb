@@ -55,8 +55,9 @@ class UI::PokemonSummaryVisuals
     draw_text(_INTL("VALUE"), 352, 72, align: :right, theme: :white)
     draw_text(_INTL("EV"), 420, 72, align: :right, theme: :white)
     draw_text(_INTL("IV"), 490, 72, align: :right, theme: :white)
-    GameData::Stat.each_main.each_with_index do |stat, i|
-      ypos = 98 + (i * 25)
+    stat_index = 0
+    GameData::Stat.each_main do |stat|
+      ypos = 98 + (stat_index * 25)
       stat_theme = :white
       if !@pokemon.shadowPokemon? || @pokemon.heartStage <= 3
         @pokemon.nature_for_stats.stat_changes.each do |change|
@@ -70,6 +71,7 @@ class UI::PokemonSummaryVisuals
       draw_text(@pokemon.iv[stat.id], 490, ypos, align: :right, theme: :black)
       ev_total += @pokemon.ev[stat.id]
       iv_total += @pokemon.iv[stat.id]
+      stat_index += 1
     end
     draw_text(_INTL("EV Total: {1}/{2}", ev_total, Pokemon::EV_LIMIT),
               238, 258, theme: :white)
@@ -165,6 +167,10 @@ class UI::PokemonSummaryVisuals
     legacy_icon.visible = false
   end
 
+  def legacy_data_menu_available?
+    return [:memo, :egg_memo].include?(@page)
+  end
+
   def draw_legacy_data_page(index)
     data = @pokemon.legacy_data
     base = Color.new(64, 64, 64)
@@ -237,6 +243,8 @@ end
 MenuHandlers.add(:summary_screen_interact, :view_legacy_data, {
   "name"      => _INTL("View Legacy"),
   "order"     => 60,
-  "condition" => proc { |screen| next Settings::SUMMARY_LEGACY_DATA },
+  "condition" => proc { |screen|
+    next Settings::SUMMARY_LEGACY_DATA && screen.visuals.legacy_data_menu_available?
+  },
   "action"    => :view_legacy_data
 })
