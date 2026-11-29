@@ -276,7 +276,7 @@ class Battle
     pbPriority.each do |b|
       next unless @choices[b.index][0] == :UseMove && !b.fainted?
       if b.wild?
-        next if @wildBattleMode != :mega || !b.hasMega?
+        next if !pbCanMegaEvolve?(b.index)
         pbMegaEvolve(b.index)
         next
       end
@@ -294,7 +294,13 @@ class Battle
     return false if !battler.hasMega?
     return false if battler.effects[PBEffects::SkyDrop] >= 0
     # Wild Pokémon don't need a Key Stone; the rule is their authorization.
-    return (@wildBattleMode == :mega) if battler.wild?
+    if battler.wild?
+      return false if @wildBattleMode != :mega
+      owner = pbGetOwnerIndexFromBattlerIndex(idxBattler)
+      side = battler.idxOwnSide
+      return false if owner && @megaEvolution[side] && @megaEvolution[side][owner] == -2
+      return true
+    end
     return true if $DEBUG && Input.press?(Input::CTRL)
     return false if !pbHasMegaRing?(idxBattler)
     side  = battler.idxOwnSide
