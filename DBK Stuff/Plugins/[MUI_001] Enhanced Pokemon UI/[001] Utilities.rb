@@ -94,29 +94,29 @@ end
 MenuHandlers.add(:pokemon_debug_menu, :set_shiny_leaf, {
   "name"   => _INTL("Shiny leaf"),
   "parent" => :cosmetic,
-  "effect" => proc { |pkmn, pkmnid, heldpoke, settingUpBattle, screen|
+  "effect" => proc { |pkmn, pkmnid, settingUpBattle, screen|
     cmd = 0
     loop do
       msg = [_INTL("Has shiny crown."), _INTL("Has shiny leaf x#{pkmn.shiny_leaf}.")][pkmn.shiny_crown? ? 0 : 1]
-      cmd = screen.pbShowCommands(msg, [
+      cmd = screen.show_menu(msg, [
            _INTL("Set leaf count"),
            _INTL("Set crown"),
            _INTL("Reset")], cmd)
-      break if cmd < 0
+      break if cmd.nil? || cmd < 0
       case cmd
       when 0   # Set Leaf
         params = ChooseNumberParams.new
         params.setRange(0, 6)
         params.setDefaultValue(pkmn.shiny_leaf)
-        leafcount = pbMessageChooseNumber(
-          _INTL("Set {1}'s leaf count (max. 6).", pkmn.name), params) { screen.pbUpdate }
+        leafcount = screen.choose_number(
+          _INTL("Set {1}'s leaf count (max. 6).", pkmn.name), params)
         pkmn.shiny_leaf = leafcount
       when 1   # Set Crown
         pkmn.shiny_leaf = 6
       when 2   # Reset
         pkmn.shiny_leaf = 0
       end
-      screen.pbRefreshSingle(pkmnid)
+      screen.refresh
     end
     next false
   }
