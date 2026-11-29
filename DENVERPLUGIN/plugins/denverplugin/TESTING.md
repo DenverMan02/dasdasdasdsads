@@ -76,7 +76,7 @@ the game must be run locally to verify RPG Maker behavior.
 - [ ] EVP values appear in the left numeric column and applied EV values in the right numeric column.
 - [ ] The summary tab is labeled **EVS**.
 
-## Ability Page
+## Abilities Summary page
 
 - [ ] The game loads with the Ability Page section enabled and no script errors.
 - [ ] A non-egg Pokémon has an **Ability** page between Skills and the EVS page.
@@ -87,6 +87,23 @@ the game must be run locally to verify RPG Maker behavior.
 - [ ] The Ability and EVS tabs both render correctly with the custom Summary page icon sheet.
 - [ ] Without `Graphics/UI/Summary/bg_ability.png`, the Ability page uses the Skills background.
 - [ ] With a custom `bg_ability.png`, that background is used without affecting the EVS page background.
+
+## Natures
+
+- [ ] The game boots with the Natures scripts enabled and no script errors.
+- [ ] Existing Essentials natures default to Common unless assigned another bracket.
+- [ ] A stat override changes an existing nature's \`stat_changes\` values.
+- [ ] A custom nature registers with its name, percentage modifiers, and rarity.
+- [ ] \`+5\`, \`+20\`, and negative percentage modifiers calculate correctly in Pokémon stats.
+- [ ] The Summary Stats page displays the signed percentage beside each modified stat.
+- [ ] Raised and lowered coloring remains correct for positive and negative modifiers.
+- [ ] A Mint or other \`nature_for_stats\` effect displays the currently calculated nature's modifiers.
+- [ ] Shadow Pokémon whose nature is hidden do not show the modifier labels.
+- [ ] With populated brackets and default weights, a large sample of wild encounters approaches Common 75%, Uncommon 20%, and Rare 5%; Common's configured weight cannot be below 75%.
+- [ ] A bracket with no assigned natures falls back to Common rather than producing a missing nature.
+- [ ] Synchronize still forces the lead Pokémon's nature and takes priority over rarity weighting.
+- [ ] Explicit nature assignments made by other wild-Pokémon creation hooks are preserved.
+- [ ] Eggs, gifts, and trainer-owned Pokémon do not use the wild rarity roll.
 
 ## Moves — Gen1ification
 

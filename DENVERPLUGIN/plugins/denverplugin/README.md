@@ -1,8 +1,9 @@
 # denverplugin
 
 A standalone Pokémon Essentials v22 plugin for the custom **EVS** page, the
-EV/EVP progression system, the expanded **Ability** Summary page, and move
-customizations. It does not depend on Enhanced Pokémon UI.
+EV/EVP progression system, the expanded **Abilities** Summary page, move
+customizations, and a configurable nature system. It does not depend on
+Enhanced Pokémon UI.
 
 ## Installation
 
@@ -21,9 +22,10 @@ staging folder because they use the global Pokémon Summary graphics directory.
 `[000] Settings.rb` stays at the plugin root. The EV-related scripts are grouped
 under `[001] EV Rework/` in load order: the EV/EVP progression system, the EVS
 Summary page, and the Pokémon Debug editor. Move modifications are grouped
-separately under `[002] Moves/`, and the expanded ability Summary page is in
-`[003] Ability Page/`. Essentials loads plugin subfolders depth-first, so the
-numbered folders keep their dependencies in order.
+under `[002] Moves/`, the expanded Summary abilities feature is in
+`[003] Abilities/`, and nature customization is in `[004] Natures/`.
+Essentials loads plugin subfolders depth-first, so the numbered folders and
+scripts keep their dependencies in order.
 
 ## Configuration
 
@@ -83,9 +85,9 @@ Examples:
 - 0 EVP + 2 EV, one berry -> 0 EVP + 0 EV (the unused reduction is discarded).
 - 0 EVP + 0 EV -> the berry is refused and is not consumed.
 
-## Ability Page
+## Abilities Summary page
 
-The `[003] Ability Page/[000] Summary Ability Page.rb` script adds a dedicated
+The `[003] Abilities/[000] Summary Ability Page.rb` script adds a dedicated
 **Ability** page to the native Essentials v22 Pokémon Summary. It appears after
 Skills and before the EVS page.
 
@@ -112,6 +114,67 @@ lists these credits:
 The integration here is adapted to coexist with denverplugin's EVS page and
 preserves the native Essentials v22 location of the ability name.
 
+## Natures
+
+The \`[004] Natures/\` folder provides custom nature data, percentage-based stat
+changes, rarity brackets, and a Summary Stats display for the exact modifier.
+
+### Changing existing natures
+
+Edit \`DENVERPLUGIN_NATURE_STAT_OVERRIDES\` in \`[004] Natures/[000] Settings.rb\`
+to replace the stat changes for an existing nature. Values are integer
+percentage-point offsets from the native 100% stat multiplier. For example:
+
+\`\`\`ruby
+:ADAMANT => [[:ATTACK, 20], [:SPECIAL_ATTACK, -5]]
+\`\`\`
+
+This means 120% Attack and 95% Special Attack. Natures without an override
+retain their Essentials stat changes. The native v22 stat formula already
+supports arbitrary integer modifiers, so the plugin does not replace it.
+
+### Custom natures
+
+Add definitions to \`DEFINITIONS\` in \`[004] Natures/[002] Custom Natures.rb\`.
+Each definition supports \`:id\`, \`:name\`, \`:stat_changes\`, and \`:rarity\`:
+
+\`\`\`ruby
+{
+  :id           => :FOCUSED,
+  :name         => "Focused",
+  :stat_changes => [[:SPECIAL_ATTACK, 20], [:SPEED, -5]],
+  :rarity       => :RARE
+}
+\`\`\`
+
+Stat changes use integer percentage points; HP changes are not supported by the
+native nature stat formula. Each stat may appear only once per nature.
+
+### Rarity brackets and wild encounters
+
+\`DENVERPLUGIN_NATURE_RARITY_BRACKETS\` defines the rarity brackets and their
+percentage weights. The defaults are **Common 75%**, **Uncommon 20%**, and
+**Rare 5%**. The weights must total 100, and Common cannot be configured below
+75%. The system rolls a bracket first, then chooses uniformly among the natures
+assigned to that bracket.
+
+Existing natures are Common by default. Assign an existing nature to another
+bracket with \`DENVERPLUGIN_NATURE_RARITY_OVERRIDES\`; custom natures specify
+\`:rarity\` in their definitions. A bracket with no registered natures falls back
+to Common, so unused rarity weight is never wasted.
+
+Rarity weighting applies to generated wild Pokémon only. The native
+Synchronize effect and explicit nature assignments from other plugins take
+priority. Eggs, gifts, and trainer-owned Pokémon keep Essentials' normal nature
+assignment behavior.
+
+### Summary display
+
+The native raised/lowered stat coloring is retained, and the exact signed nature
+modifier is shown alongside each affected stat (for example, \`+5%\` or \`-20%\`).
+The displayed values use \`nature_for_stats\`, so effects such as Mints are
+represented by the nature currently used for stat calculation.
+
 ## Moves
 
 ### Gen1ification
@@ -131,7 +194,8 @@ Focus Sash, or Endure still requires the normal recharge turn.
 EVPs are stored on each Pokémon and are copied when a Pokémon is cloned. Battle
 EV yields and EV-reducing berry behavior are integrated. Native vitamins and
 feathers continue to raise applied EVs, but their helper methods now respect the
-shared 252-per-stat and 510-applied-EV limits.
+shared 252-per-stat and 510-applied-EV limits. The Natures system supports
+custom natures, configurable stat percentages, and rarity-weighted wild rolls.
 
 The plugin source has not been runtime-tested in RPG Maker as part of these
 repository updates; use the checklist in `TESTING.md` for local verification.
