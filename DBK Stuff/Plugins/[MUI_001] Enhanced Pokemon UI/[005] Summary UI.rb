@@ -12,7 +12,7 @@ class UI::PokemonSummaryVisuals
   # native Skills is 1, and this page uses the seventh icon (1 + 5 = 6).
   #-----------------------------------------------------------------------------
   PAGE_HANDLERS.add(:epui_stats, {
-    :name        => proc { next _INTL("SKILLS") },
+    :name        => proc { next _INTL("STATS") },
     :order       => 25,
     :icon_index  => 6,
     :should_show => proc { |pokemon|
