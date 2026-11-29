@@ -312,3 +312,8 @@ These commits were checked against the exported v22 class paths and method signa
 5. Verify the normal native v22 visuals and ordinary wild battles remain unchanged without the corresponding DBK rules/settings.
 
 These are source implementations, not a declaration of runtime compatibility. Keep the plugin at development-preview status until the tests pass.
+
+
+### Reusable sprite-pattern API details
+
+The v22 pattern layer exposes the legacy DBK Sprite properties `pattern`, `pattern_type`, `pattern_opacity`, `pattern_scroll_x`, and `pattern_scroll_y`. Patterns are rendered by a sibling Sprite, clipped against the host sprite's alpha channel, and synchronized to its transform and source rectangle. A supplied Bitmap remains owned by its caller; DBK disposes only the output layer and its own Shadow texture. Third-party visuals can integrate through `set_plugin_pattern`, `set_plugin_icon_pattern`, and `update_plugin_pattern`, with the optional override argument allowing an intentional Shadow-pattern override. The alpha-mask and scrolling renderer have not yet been performance-tested in RPG Maker.
