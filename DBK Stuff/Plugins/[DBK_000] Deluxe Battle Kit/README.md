@@ -46,6 +46,7 @@ Three ready-to-paste RPG Maker event scripts cover the added battle rules and se
 
 - Feral Tamer's optional conversion hook initializes `@convertscanned` in its own `pbStartBattleFirstMessage` override. When DBK custom intro text is enabled, the DBK wrapper now initializes that variable if `ftConvertCheck` is available, preventing the Feral Tamer `pbSendOut` hook from calling `include?` on nil.
 - DBK databox HP/EXP overlay sprites are positioned immediately during initialization to avoid appearing at the top-left corner before the first frame update.
+- The custom databox setters now call saved native v22 setter implementations whenever no DBK databox style is selected. This preserves Essentials/NPB's normal HP/EXP child-sprite positions and visibility; the native fallback must remain visually unchanged.
 
 ## Runtime testing
 
