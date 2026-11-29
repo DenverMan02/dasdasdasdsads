@@ -36,7 +36,7 @@ module Settings
   # This is relative to the Fight menu; the default Essentials position is 2.
   # Increase to move it right, decrease to move it left.
   #-----------------------------------------------------------------------------
-  MEGA_EVOLUTION_BUTTON_X = 2
+  MEGA_EVOLUTION_BUTTON_X = 360
 
   #-----------------------------------------------------------------------------
   # Sets how the overlay pattern on Shadow Pokémon animates.
