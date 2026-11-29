@@ -3,9 +3,9 @@
 #===============================================================================
 module Settings
   #-----------------------------------------------------------------------------
-  # Summary Stats Page
+  # Summary EVS Page
   #-----------------------------------------------------------------------------
-  # Enables the additional STATS page in the Pokémon Summary screen.
+  # Enables the additional EVS page in the Pokémon Summary screen.
   # Switch 65 is retained from the original EPUI implementation.
   #-----------------------------------------------------------------------------
   DENVERPLUGIN_STATS_SWITCH = 65
