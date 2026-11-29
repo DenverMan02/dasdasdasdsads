@@ -287,6 +287,8 @@ end
 class Battle
   alias dbk_v22_pbStartBattleFirstMessage_with_intro pbStartBattleFirstMessage
   def pbStartBattleFirstMessage
+    return dbk_v22_pbStartBattleFirstMessage_with_intro if !@introText || @introText.to_s.empty?
+
     # Feral Tamer's optional conversion hook initializes this list in its own
     # version of this method, then reads it from Battle#pbSendOut. Our custom
     # intro replaces that method when enabled, so preserve its setup explicitly.
@@ -300,8 +302,6 @@ class Battle
         ftConvertWildGet(pbParty(1))
       end
     end
-
-    return dbk_v22_pbStartBattleFirstMessage_with_intro if !@introText || @introText.to_s.empty?
 
     if wildBattle?
       foe_names = pbParty(1).map { |foe| foe.name }
