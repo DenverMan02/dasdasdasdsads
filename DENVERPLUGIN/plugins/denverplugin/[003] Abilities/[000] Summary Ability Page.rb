@@ -147,7 +147,9 @@ UI::PokemonSummary::ACTIONS.add(:denverplugin_choose_ability_preview, {
       { :name => _INTL("{1} (Innate)", ability.name), :id => ability.id, :kind => :innate }
     end
     current_ability = screen.pokemon.ability
-    if current_ability && !ability_options.any? { |entry| entry[:id] == current_ability.id }
+    if current_ability
+      # Keep this entry even when the same ID is also an Innate. The two
+      # sources are separate layers in the Pokémon's ability loadout.
       ability_options.push({
         :name => _INTL("{1} (Ability)", current_ability.name),
         :id => current_ability.id,

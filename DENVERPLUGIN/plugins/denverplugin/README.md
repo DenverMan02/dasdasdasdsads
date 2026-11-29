@@ -134,7 +134,7 @@ abilities.
 Example only (these are **not** intended to be Eevee's actual Innates):
 
 ```ini
-[ABILITIES]
+[EEVEE]
 Abilities = RUNAWAY,ADAPTABILITY
 HiddenAbilities = ANTICIPATION
 Innates = LEVITATE,NORMALIZE
@@ -143,7 +143,9 @@ Innates = LEVITATE,NORMALIZE
 In that example, a Pokémon with Run Away has Run Away, Levitate, and Normalize
 active. If its normal ability changes to Adaptability or Anticipation, both
 Innates remain active. Replacing or suppressing the normal ability does not
-rewrite the species' Innates.
+rewrite the species' Innates. If the same ability ID is present in both layers,
+the Summary shows both sources separately, while battle handlers avoid firing
+that identical ability effect twice for the same Pokémon.
 
 Innates are read from the Pokémon's species data and are not copied into or
 saved as a mutable per-Pokémon ability list. A form with no `Innates` field

@@ -144,7 +144,8 @@ the game must be run locally to verify RPG Maker behavior.
 - [ ] The list contains every Innate from the Pokémon's species/form, each labeled **(Innate)**.
 - [ ] The list also contains the Pokémon's currently assigned normal ability, labeled **(Ability)**.
 - [ ] The list does not show all possible species/form abilities from `Pokemon#getAbilityList`.
-- [ ] If an Innate is also the current normal ability, it appears only once.
+- [ ] If an Innate is also the current normal ability, the Summary shows both **(Innate)** and **(Ability)** entries.
+- [ ] When the same ability ID is present in both layers, its battle handler is not run twice for the same Pokémon.
 - [ ] A Pokémon with no Innates still sees its current normal ability and Cancel.
 - [ ] A Pokémon with no normal ability but one or more Innates can still browse its Innates.
 - [ ] Selecting **Cancel** closes the ability list without changing the page, Pokémon, or either ability layer.
