@@ -16,19 +16,28 @@ class UI::PokemonSummaryVisuals
     if Settings::SUMMARY_SHINY_LEAF
       pbDisplayShinyLeaf(@pokemon, @sprites[:overlay].bitmap, 182, 124)
     end
-    # Configurable page and position for the friendship meter.
+    draw_epui_configurable_page_elements
+  end
+
+  # This is called on the standard pages and explicitly from Egg Memo,
+  # whose native page handler does not call draw_common_page_contents.
+  def draw_epui_configurable_page_elements
     if Settings::SUMMARY_HAPPINESS_METER &&
        @page == Settings::EPUI_SUMMARY_HAPPINESS_PAGE
       x, y = Settings::EPUI_SUMMARY_HAPPINESS_POSITION
       pbDisplayHappiness(@pokemon, @sprites[:overlay].bitmap, x, y)
     end
-    # Draw IV ratings here so their page can be selected in Settings.
-    # Enhanced Stats already shows raw IV values, so hide stars in that view.
     if Settings::SUMMARY_IV_RATINGS &&
        @page == Settings::EPUI_SUMMARY_IV_PAGE && !@epui_enhanced_stats
       pbDisplayIVRatings(@pokemon, @sprites[:overlay].bitmap,
                          0, 0, false, Settings::EPUI_SUMMARY_IV_POSITIONS)
     end
+  end
+
+  alias epui_v22_draw_egg_memo draw_egg_memo
+  def draw_egg_memo
+    epui_v22_draw_egg_memo
+    draw_epui_configurable_page_elements
   end
 
   #-----------------------------------------------------------------------------
