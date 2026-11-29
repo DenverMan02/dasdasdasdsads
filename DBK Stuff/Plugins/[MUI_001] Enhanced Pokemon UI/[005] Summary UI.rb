@@ -32,12 +32,7 @@ class UI::PokemonSummaryVisuals
   end
 
   #-----------------------------------------------------------------------------
-  # The friendship meter's page and position are configured in Settings.
-  #-----------------------------------------------------------------------------
-
-
-  #-----------------------------------------------------------------------------
-  # HP number and rating on the Skills page.
+  # HP number position. Its page and offsets are configured in Settings.
   #-----------------------------------------------------------------------------
   alias epui_v22_draw_hp_numbers draw_hp_numbers
   def draw_hp_numbers
