@@ -11,6 +11,10 @@ The original v21.1 DBK Core source is preserved on `main`. This working branch c
 - `[001] Deluxe Utilities/[005] Wild Pokémon Editing.rb` — applies numbered editing rules through v22's native `:on_wild_pokemon_created` event, including DBK-style moves, ribbons, Pokérus, IV, and EV values.
 - `[001] Deluxe Utilities/[006] Deluxe Battle Rules Extras.rb` — the remaining non-native battle-rule adapters for inverse/tower battles, raid-style capture, temporary player data, custom messages/audio, sprite entrances, and Mega restrictions.
 - `[001] Deluxe Utilities/[007] Databox Styles.rb` — DBK's Basic and Long databox styles, using the bundled DBK artwork.
+- `[001] Deluxe Utilities/[008] Animation Utilities.rb` — shared Essentials v22 cinematic helpers adapted to Battle::Visuals::Animation.
+- `[001] Deluxe Utilities/[009] Shadow Pokemon.rb` — alpha-masked, scrolling Shadow pattern overlay hooks for battle Pokémon, Pokémon sprites and icons.
+- `[001] Deluxe Utilities/[010] Mega Evolution.rb` — automatic wild Mega Evolution when the DBK rule is enabled, plus the custom Mega cinematic and v22-native Mega flow.
+- `[001] Deluxe Utilities/[011] Primal Reversion.rb` — custom Primal cinematic fallback while retaining v22's native Primal form changes.
 - `meta.txt` — preview metadata targeting Essentials v22, without the obsolete v21.1 Hotfixes dependency.
 
 Essentials v22's own battle rules are deliberately reused rather than duplicated. In particular, `autobattle`, `certaincapture`, `disablebag`, `disablepokeballs`, `forcecatchintoparty`, `noexp`, `nomoney`, battle sizes, weather, terrain, and the other native rules remain engine-owned.
@@ -28,16 +32,16 @@ WildBattle.start(:RATTATA, 10)
 
 The Long style is designed for a single foe-side battler; unsupported side sizes fall back to Basic.
 
-## Agreed remaining port scope
+## Selected port scope and implementation status
 
-The remaining active DBK work is deliberately limited to:
+The four agreed feature groups now have initial v22 source implementations:
 
-1. The **animated sprite-overlay/pattern extension system** and only the shared animation helpers required by the selected visual features.
-2. The **Shadow Pokémon animated overlay**, including battle sprites, Pokémon sprites/icons, storage/party refreshes, movement settings, and plugin extension hooks.
-3. **Wild Mega Evolution**, completing the existing battle-rule flag through Essentials v22's native Mega Evolution flow.
-4. **DBK's custom Mega Evolution and Primal Reversion animations**, adapted to v22's `Battle::Visuals::Animation` system.
+1. **Animated overlay/pattern foundation:** [008] supplies only the shared cinematic helpers required by the Mega/Primal visuals. [009] provides plugin extension hooks and a separate alpha-masked, scrolling overlay because v22's Sprite classes do not expose DBK's old pattern properties.
+2. **Shadow Pokémon animated overlay:** [009] hooks battle battlers, Pokémon sprites, Pokémon icons, and storage sprites that inherit PokemonSprite. It respects the custom-shadow-sprite setting and configured movement direction.
+3. **Wild Mega Evolution:** [010] completes the wildMegaEvolution mode by automatically Mega Evolving an eligible wild battler during the attack phase. It still uses v22's native Mega form, ability and priority updates, and respects the existing Mega-disable rule.
+4. **Custom Mega/Primal cinematics:** [010] and [011] adapt the DBK scenes to Battle::Visuals::Animation. User-authored common animations take precedence; the DBK cinematics are fallbacks, while Essentials v22 remains responsible for the actual form changes.
 
-The existing partial v22 foundation and previously ported feature slices remain in place; this scope decision does not delete them. Only these four feature groups receive further DBK porting work for now.
+These implementations have passed a source-level compatibility review only. They are not yet confirmed in RPG Maker, and should be treated as development slices pending runtime testing. The previous battle-rule, boss, editing, and databox work remains in place; no parked DBK systems were pulled into this scope.
 
 ## Parked for now
 
@@ -69,4 +73,12 @@ User-reported tests on the current branch:
 - `alwaysCapture` still needs a conclusive test against a difficult-to-catch Pokémon with an ordinary Poké Ball.
 - `tutorialCapture` still needs confirmation that the caught Pokémon is neither stored nor registered as owned.
 
-The new battle-rule extras and Basic/Long databox styles have been source-mapped and committed, but have **not** been validated in the RPG Maker runtime. Raid capture, temporary player/Bag/party changes, music, inverse/tower battles, intro/win/lose text, slide styles, Mega restrictions, and databox appearances all need targeted tests. Treat 0.1.0 as a development preview, not a finished DBK release.
+The new battle-rule extras, Basic/Long databox styles, Shadow overlay, wild Mega behavior, and Mega/Primal cinematics have source implementations, but those newer slices have **not** been validated in the RPG Maker runtime. Raid capture, temporary player/Bag/party changes, music, inverse/tower battles, intro/win/lose text, slide styles, Mega restrictions, databox appearances, and all four selected visual/Mega groups still need targeted tests. Treat 0.1.0 as a development preview, not a finished DBK release.
+
+### New visual/Mega test encounters
+
+- **Shadow overlay:** create a Magikarp, call makeShadow, then start a wild battle with it. Check the scrolling pattern on the battle sprite, party icon and storage sprite.
+- **Wild Mega:** enable wildMegaEvolution, add CHARIZARDITEX to the next generated wild Charizard with editWildPokemon, then start the encounter. It should Mega Evolve automatically before its first move.
+- **Player Mega and Primal:** use the temporary-party test with Charizard holding its Mega Stone, Groudon holding the Red Orb, and Kyogre holding the Blue Orb. The player must also have an item flagged MegaRing in the Bag to register a manual Mega Evolution.
+
+No RPG Maker battle was run as part of this source update.
