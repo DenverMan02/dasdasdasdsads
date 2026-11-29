@@ -59,7 +59,9 @@ class Sprite
     end
     # Fast path: battler sprites call this from update, so avoid file checks and
     # bitmap assignment on every frame when the same Pokémon is still present.
-    if @pattern_type == :shadow && @dbk_shadow_pattern_pokemon.equal?(pokemon)
+    if @pattern_type == :shadow &&
+       @dbk_shadow_pattern_pokemon.equal?(pokemon) &&
+       pokemon && pokemon.respond_to?(:shadowPokemon?) && pokemon.shadowPokemon?
       return
     end
     active = pbCanUseShadowPattern?(pokemon)
