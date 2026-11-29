@@ -16,7 +16,71 @@
 module DenverPlugin
   module CustomNatures
     DEFINITIONS = [
-      # Add custom nature hashes here.
+  {
+    :id           => :DETERMINED,
+    :name         => "Determined",
+    :rarity       => :COMMON
+  },
+  {
+    :id           => :RECKLESS,
+    :name         => "Reckless",
+    :stat_changes => [[:ATTACK, 10], [:HP, -10]],
+    :rarity       => :COMMON
+  },
+  {
+    :id           => :HEADSTRONG,
+    :name         => "Headstrong",
+    :stat_changes => [[:DEFENSE, 10], [:HP, -10]],
+    :rarity       => :COMMON
+  },
+  {
+    :id           => :BRASH,
+    :name         => "Brash",
+    :stat_changes => [[:SPECIAL_ATTACK, 10], [:HP, -10]],
+    :rarity       => :COMMON
+  },
+  {
+    :id           => :STUBBORN,
+    :name         => "Stubborn",
+    :stat_changes => [[:SPECIAL_DEFENSE, 10], [:HP, -10]],
+    :rarity       => :COMMON
+  },
+  {
+    :id           => :IMPULSIVE,
+    :name         => "Impulsive",
+    :stat_changes => [[:SPEED, 10], [:HP, -10]],
+    :rarity       => :COMMON
+  },
+  {
+    :id           => :PEACEFUL,
+    :name         => "Peaceful",
+    :stat_changes => [[:HP, 10], [:ATTACK, -10]],
+    :rarity       => :COMMON
+  },
+  {
+    :id           => :DELICATE,
+    :name         => "Delicate",
+    :stat_changes => [[:HP, 10], [:DEFENSE, -10]],
+    :rarity       => :COMMON
+  },
+  {
+    :id           => :SILLY,
+    :name         => "Silly",
+    :stat_changes => [[:HP, 10], [:SPECIAL_ATTACK, -10]],
+    :rarity       => :COMMON
+  },
+  {
+    :id           => :INNOCENT,
+    :name         => "Innocent",
+    :stat_changes => [[:HP, 10], [:SPECIAL_DEFENSE, -10]],
+    :rarity       => :COMMON
+  },
+  {
+    :id           => :PLACID,
+    :name         => "Placid",
+    :stat_changes => [[:HP, 10], [:SPEED, -10]],
+    :rarity       => :COMMON
+  }
     ]
 
     DEFINITIONS.each do |nature_data|
