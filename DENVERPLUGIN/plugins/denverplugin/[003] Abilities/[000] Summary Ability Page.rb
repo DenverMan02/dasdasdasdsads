@@ -15,11 +15,12 @@ class UI::PokemonSummaryVisuals
   #-------------------------------------------------------------------------
 
   # Enter the temporary ability view using a valid ability ID.
-  def denverplugin_show_ability_subpage(ability_id)
+  def denverplugin_show_ability_subpage(ability_id, ability_kind = :ability)
     ability_data = GameData::Ability.try_get(ability_id)
     return false if !ability_data
     @denverplugin_ability_subpage = true
     @denverplugin_selected_ability = ability_data.id
+    @denverplugin_selected_ability_kind = ability_kind
     return true
   end
 
@@ -27,6 +28,7 @@ class UI::PokemonSummaryVisuals
   def denverplugin_clear_ability_subpage
     @denverplugin_ability_subpage = false
     @denverplugin_selected_ability = nil
+    @denverplugin_selected_ability_kind = nil
   end
 
   # The temporary ability view keeps the Skills page's title and icon, but
@@ -103,7 +105,8 @@ class UI::PokemonSummaryVisuals
   # Draw the selected ability on the temporary Skills-page view. The heading
   # and ability name sit 2 pixels higher; the description keeps its old Y.
   def draw_ability_description
-    draw_text(_INTL("Ability"), 238, 84, theme: :white)
+    heading = (@denverplugin_selected_ability_kind == :innate) ? _INTL("Innate") : _INTL("Ability")
+    draw_text(heading, 238, 84, theme: :white)
     ability = GameData::Ability.try_get(@denverplugin_selected_ability)
     return if !ability
     draw_text(crop_text(ability.name, 152), 344, 84, theme: :black)
@@ -138,20 +141,27 @@ UI::PokemonSummaryVisuals.prepend(DenverPlugin::AbilityPreviewIVRatings)
 
 UI::PokemonSummary::ACTIONS.add(:denverplugin_choose_ability_preview, {
   :effect => proc { |screen|
-    # Essentials has one currently assigned ability per Pokémon. Use that
-    # value, rather than getAbilityList (which lists the species' possibilities).
+    # List this Pokémon's Innates, then its current normal ability. This is
+    # the active loadout, not the full species/form potential ability pool.
+    ability_options = screen.pokemon.innate_abilities.map do |ability|
+      { :name => _INTL("{1} (Innate)", ability.name), :id => ability.id, :kind => :innate }
+    end
     current_ability = screen.pokemon.ability
-    next if !current_ability
-
-    # show_choice displays only the right-side command window, with no
-    # left-hand speech-box prompt. Back returns -1 for an Array of options.
-    ability_options = [current_ability.name, _INTL("Cancel")]
-    selected_index = screen.show_choice(ability_options, 0)
-    # Back and the explicit Cancel option both close the menu without opening
-    # the temporary ability view.
-    next if selected_index != 0
-
-    next if !screen.visuals.denverplugin_show_ability_subpage(current_ability.id)
+    if current_ability && !ability_options.any? { |entry| entry[:id] == current_ability.id }
+      ability_options.push({
+        :name => _INTL("{1} (Ability)", current_ability.name),
+        :id => current_ability.id,
+        :kind => :ability
+      })
+    end
+    next if ability_options.empty?
+    menu_options = ability_options.map { |entry| entry[:name] }
+    menu_options.push(_INTL("Cancel"))
+    selected_index = screen.show_choice(menu_options, 0)
+    next if selected_index.nil? || selected_index < 0 ||
+            selected_index >= menu_options.length - 1
+    selected = ability_options[selected_index]
+    next if !screen.visuals.denverplugin_show_ability_subpage(selected[:id], selected[:kind])
     screen.refresh
   }
 })

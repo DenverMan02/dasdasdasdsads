@@ -131,7 +131,7 @@ class Battle::Move
     user.allAllies.each do |b|
       next if !b.abilityActive?
       Battle::AbilityEffects.triggerAccuracyCalcFromAlly(
-        b.ability, modifiers, user, target, self, @calcType
+        b.ability, modifiers, user, target, self, @calcType, b
       )
     end
     if target.abilityActive? && !target.beingMoldBroken?
@@ -317,20 +317,20 @@ class Battle::Move
         multipliers[:power_multiplier] *= 4 / 3.0
       end
     end
-    if all_abilities.include?(:TABLETSOFRUIN) && user.ability_id != :TABLETSOFRUIN
+    if all_abilities.include?(:TABLETSOFRUIN) && !user.hasActiveAbility?(:TABLETSOFRUIN)
       multipliers[:power_multiplier] *= 3 / 4.0 if physicalMove?
     end
-    if all_abilities.include?(:VESSELOFRUIN) && user.ability_id != :VESSELOFRUIN
+    if all_abilities.include?(:VESSELOFRUIN) && !user.hasActiveAbility?(:VESSELOFRUIN)
       multipliers[:power_multiplier] *= 3 / 4.0 if specialMove?
     end
-    if all_abilities.include?(:SWORDOFRUIN) && target.ability_id != :SWORDOFRUIN
+    if all_abilities.include?(:SWORDOFRUIN) && !target.hasActiveAbility?(:SWORDOFRUIN)
       if @battle.field.effects[PBEffects::WonderRoom] > 0
         multipliers[:defense_multiplier] *= 3 / 4.0 if specialMove?
       else
         multipliers[:defense_multiplier] *= 3 / 4.0 if physicalMove?
       end
     end
-    if all_abilities.include?(:BEADSOFRUIN) && target.ability_id != :BEADSOFRUIN
+    if all_abilities.include?(:BEADSOFRUIN) && !target.hasActiveAbility?(:BEADSOFRUIN)
       if @battle.field.effects[PBEffects::WonderRoom] > 0
         multipliers[:defense_multiplier] *= 3 / 4.0 if physicalMove?
       else
@@ -352,7 +352,7 @@ class Battle::Move
     user.allAllies.each do |b|
       next if !b.abilityActive? || b.beingMoldBroken?
       Battle::AbilityEffects.triggerDamageCalcFromAlly(
-        b.ability, user, target, self, multipliers, baseDmg, type
+        b.ability, user, target, self, multipliers, baseDmg, type, b
       )
     end
     if target.abilityActive?
@@ -368,7 +368,7 @@ class Battle::Move
     target.allAllies.each do |b|
       next if !b.abilityActive? || b.beingMoldBroken?
       Battle::AbilityEffects.triggerDamageCalcFromTargetAlly(
-        b.ability, user, target, self, multipliers, baseDmg, type
+        b.ability, user, target, self, multipliers, baseDmg, type, b
       )
     end
   end

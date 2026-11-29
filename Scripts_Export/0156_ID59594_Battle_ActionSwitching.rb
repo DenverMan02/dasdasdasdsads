@@ -171,7 +171,7 @@ class Battle
              pbCanChooseNonActive?(0) && @battlers[0].effects[PBEffects::Outrage] == 0
             idxPartyForName = idxPartyNew
             enemyParty = pbParty(idxBattler)
-            if enemyParty[idxPartyNew].ability == :ILLUSION && !pbCheckGlobalAbility(:NEUTRALIZINGGAS)
+            if (enemyParty[idxPartyNew].hasAbility?(:ILLUSION) || enemyParty[idxPartyNew].hasInnateAbility?(:ILLUSION)) && !pbCheckGlobalAbility(:NEUTRALIZINGGAS)
               new_index = pbLastInTeam(idxBattler)
               idxPartyForName = new_index if new_index >= 0 && new_index != idxPartyNew
             end
@@ -255,7 +255,7 @@ class Battle
   def pbMessagesOnReplace(idxBattler, idxParty)
     party = pbParty(idxBattler)
     newPkmnName = party[idxParty].name
-    if party[idxParty].ability == :ILLUSION && !pbCheckGlobalAbility(:NEUTRALIZINGGAS)
+    if (party[idxParty].hasAbility?(:ILLUSION) || party[idxParty].hasInnateAbility?(:ILLUSION)) && !pbCheckGlobalAbility(:NEUTRALIZINGGAS)
       new_index = pbLastInTeam(idxBattler)
       newPkmnName = party[new_index].name if new_index >= 0 && new_index != idxParty
     end

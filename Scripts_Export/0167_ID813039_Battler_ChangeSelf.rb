@@ -240,7 +240,7 @@ class Battle::Battler
       end
     end
     # Eiscue - Ice Face
-    if !ability_changed && isSpecies?(:EISCUE) && self.ability == :ICEFACE &&
+    if !ability_changed && isSpecies?(:EISCUE) && hasActiveAbility?(:ICEFACE) &&
        @form == 1 && !@effects[PBEffects::Transform] &&
        [:Hail, :Snowstorm].include?(effectiveWeather)
       @battle.pbShowAbilitySplash(self, true)
@@ -259,7 +259,7 @@ class Battle::Battler
     # Form changes upon entering battle and when the weather changes
     pbCheckFormOnWeatherChange if !endOfRound
     # Darmanitan - Zen Mode
-    if isSpecies?(:DARMANITAN) && self.ability == :ZENMODE
+    if isSpecies?(:DARMANITAN) && hasActiveAbility?(:ZENMODE)
       if @hp <= @totalhp / 2
         if @form.even?
           @battle.pbShowAbilitySplash(self, true)
@@ -273,7 +273,7 @@ class Battle::Battler
       end
     end
     # Minior - Shields Down
-    if isSpecies?(:MINIOR) && self.ability == :SHIELDSDOWN
+    if isSpecies?(:MINIOR) && hasActiveAbility?(:SHIELDSDOWN)
       if @hp > @totalhp / 2   # Turn into Meteor form
         newForm = (@form >= 7) ? @form - 7 : @form
         if @form != newForm
@@ -288,7 +288,7 @@ class Battle::Battler
       end
     end
     # Wishiwashi - Schooling
-    if isSpecies?(:WISHIWASHI) && self.ability == :SCHOOLING
+    if isSpecies?(:WISHIWASHI) && hasActiveAbility?(:SCHOOLING)
       if @level >= 20 && @hp > @totalhp / 4
         if @form != 1
           @battle.pbShowAbilitySplash(self, true)
@@ -302,7 +302,7 @@ class Battle::Battler
       end
     end
     # Zygarde - Power Construct
-    if isSpecies?(:ZYGARDE) && self.ability == :POWERCONSTRUCT && endOfRound &&
+    if isSpecies?(:ZYGARDE) && hasActiveAbility?(:POWERCONSTRUCT) && endOfRound &&
        @hp <= @totalhp / 2 && @form < 2   # Turn into Complete Forme
       newForm = @form + 2
       @battle.pbDisplay(_INTL("You sense the presence of many!"))
@@ -319,7 +319,7 @@ class Battle::Battler
     end
     # Terapagos - Tera Shift
     if isSpecies?(:TERAPAGOS) && !@effects[PBEffects::Transform] &&
-       self.ability == :TERASHIFT && @form == 0
+       hasActiveAbility?(:TERASHIFT) && @form == 0
       @battle.pbShowAbilitySplash(self, true)
       @battle.pbHideAbilitySplash(self)
       pbChangeForm(1, _INTL("{1} transformed!", pbThis))

@@ -418,7 +418,7 @@ class Battle::Battler
 
   def pbUseMove_ChangeUserForm(move)
     # Stance Change
-    if isSpecies?(:AEGISLASH) && self.ability == :STANCECHANGE
+    if isSpecies?(:AEGISLASH) && hasActiveAbility?(:STANCECHANGE)
       if move.damagingMove?
         pbChangeForm(1, _INTL("{1} changed to Blade Forme!", pbThis))
       elsif move.id == :KINGSSHIELD

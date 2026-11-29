@@ -111,7 +111,7 @@ class Battle::Battler
       Battle::AbilityEffects.triggerTrace(self.ability, self, @battle, onSwitchIn)
     end
     # Commander
-    if isSpecies?(:TATSUGIRI) && self.ability == :COMMANDER &&
+    if isSpecies?(:TATSUGIRI) && hasActiveAbility?(:COMMANDER) &&
        @effects[PBEffects::Commanding] < 0 && @effects[PBEffects::SkyDrop] < 0
       ally = nil
       allAllies.each do |b|
@@ -247,13 +247,13 @@ class Battle::Battler
       end
     end
     @battle.abilitiesUsedPerSwitchIn[idxOwnSide][@pokemonIndex].delete(oldAbil)
-    if self.ability != :CUDCHEW
+    if !hasActiveAbility?(:CUDCHEW)
       @effects[PBEffects::CudChewBerry]   = nil
       @effects[PBEffects::CudChewCounter] = 0
     end
     @effects[PBEffects::GastroAcid] = false if unstoppableAbility?
-    @effects[PBEffects::SlowStart]  = 0 if self.ability != :SLOWSTART
-    @effects[PBEffects::Truant]     = false if self.ability != :TRUANT
+    @effects[PBEffects::SlowStart]  = 0 if !hasActiveAbility?(:SLOWSTART)
+    @effects[PBEffects::Truant]     = false if !hasActiveAbility?(:TRUANT)
     # Check for end of primordial weather
     @battle.pbEndPrimordialWeather
     # Revert form if Flower Gift/Forecast was lost

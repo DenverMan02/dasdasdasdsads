@@ -115,7 +115,7 @@ class Battle::Battler
     else
       allAllies.each do |b|
         next if !b.abilityActive? || (!self_inflicted && b.beingMoldBroken?)
-        next if !Battle::AbilityEffects.triggerStatusImmunityFromAlly(b.ability, self, newStatus)
+        next if !Battle::AbilityEffects.triggerStatusImmunityFromAlly(b.ability, self, newStatus, b)
         immuneByAbility = true
         immAlly = b
         break
@@ -204,7 +204,7 @@ class Battle::Battler
     end
     allAllies.each do |b|
       next if !b.abilityActive?
-      next if !Battle::AbilityEffects.triggerStatusImmunityFromAlly(b.ability, self, newStatus)
+      next if !Battle::AbilityEffects.triggerStatusImmunityFromAlly(b.ability, self, newStatus, b)
       return false
     end
     # Safeguard immunity
@@ -309,7 +309,7 @@ class Battle::Battler
     end
     allAllies.each do |b|
       next if !b.abilityActive?
-      next if !Battle::AbilityEffects.triggerStatusImmunityFromAlly(b.ability, self, :SLEEP)
+      next if !Battle::AbilityEffects.triggerStatusImmunityFromAlly(b.ability, self, :SLEEP, b)
       return false
     end
     # NOTE: Bulbapedia claims that Safeguard shouldn't prevent sleep due to
