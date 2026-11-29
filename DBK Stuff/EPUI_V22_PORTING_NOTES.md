@@ -25,7 +25,7 @@
 - EPUI adds the shiny leaf/crown, IV ratings, and ability text.
 
 ### Legacy tracking
-- Existing item, move, battle, capture, trade, Day Care, Hall of Fame, and party-time trackers have been retained where their v22 hooks are available.
+- Existing item, move, battle, capture, trade, Day Care, Hall of Fame, and party-time trackers have been retained where their v22 hooks are available. Move counts only increase when a move is learned, not forgotten; effectiveness-message wrappers preserve the native target count.
 - The v22 Day Care implementation is wrapped rather than replaced.
 - Party-time timestamps include a process ID so a saved uptime value from a previous game process is not counted as a negative or enormous interval.
 
@@ -38,7 +38,7 @@
 5. **Summary — Memo:** check that the friendship meter appears at its configured coordinates.
 6. **Summary — Legacy:** from the Memo page, open the interaction menu and choose View Legacy. Navigate all three pages with Up/Down and close with Back.
 7. **Storage:** select Pokémon with and without shiny leaves, varied IVs, abilities, and no ability. Check that the native name, markings, types, and held-item information remain visible.
-8. **Tracking:** test one move learned and forgotten, one item use, one generated egg, a trade, and a battle result; then check the relevant Legacy Data counters.
+8. **Tracking:** teach a move and verify `Moves learned` increases; forget a move and verify it does not. Also test one item use, one generated egg, a trade, and a battle result; then check the relevant Legacy Data counters.
 
 ## Summary layout configuration
 - `EPUI_SUMMARY_HAPPINESS_PAGE` and `EPUI_SUMMARY_HAPPINESS_POSITION` control the friendship meter.
