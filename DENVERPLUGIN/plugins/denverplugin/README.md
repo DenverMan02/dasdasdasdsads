@@ -1,10 +1,7 @@
 # denverplugin
 
-A standalone Pokémon Essentials v22 plugin for the custom **STATS** page in the
-Pokémon Summary screen.
-
-The STATS page was extracted from Enhanced Pokémon UI (EPUI). It does not depend
-on EPUI and can be installed or removed independently.
+A standalone Pokémon Essentials v22 plugin for the custom **STATS** page and
+the custom EV/EVP progression system. It does not depend on Enhanced Pokémon UI.
 
 ## Installation
 
@@ -16,32 +13,54 @@ on EPUI and can be installed or removed independently.
    `Graphics/UI/Summary/page_icons.png`.
 
 The graphics are kept in the repository's shared `DENVERPLUGIN/Graphics`
-staging folder because they replace/use global Pokémon Summary graphics rather
-than plugin-local runtime assets.
+staging folder because they use the global Pokémon Summary graphics directory.
 
 ## Configuration
 
 The page is enabled by game switch **65**, configured as
 `Settings::DENVERPLUGIN_STATS_SWITCH` in `[000] Settings.rb`.
 
-The stat-label, EV, and IV column positions and row spacing are configurable in
-that same file.
+The stat-label, applied-EV, and available-EVP X positions and row spacing are
+configurable in that same file.
 
-## Current behavior
+## EV / EVP system
 
-The plugin adds a purple **STATS** page immediately after the native **SKILLS**
-page. The existing read-only table displays Attack, Defense, Special Attack,
-Special Defense, Speed, and HP, with EV and IV values. Stat names retain their
-nature-based raised/lowered coloring. The calculated stat-value column and
-column headings are not displayed.
+- Battle EV yields are awarded as stat-specific EVPs instead of applied EVs.
+- Existing held-item EV-yield modifiers and Pokérus multipliers still modify the
+  amount earned.
+- Each stat has a shared cap of 252 across its applied EVs and unspent EVPs:
+  `EV + EVP <= 252`.
+- Applied EVs across all six stats have a separate total cap of 510.
+- EVPs do not count toward the 510 applied-EV limit.
+- Older saves initialize missing EVP values to zero when first accessed.
 
-The custom `page_icons.png` sheet is 196×96 pixels, with seven 28×32 cells per
-row and three rows: inactive tabs, active tabs in the five standard slots, and
-active tabs in overflow slots to the left. The renderer scales each cell to
-56×64 pixels and keeps the rightmost tab anchored in the fifth slot.
+### STATS page controls
 
-## Future direction
+- With no stat selected, Left/Right change summary pages.
+- Up/Down selects one of the six stats. The selected stat is highlighted.
+- Right converts one EVP into one applied EV.
+- Left converts one applied EV back into one EVP.
+- Use clears the current selection.
+- The L/R shoulder buttons switch Pokémon while viewing this page.
+- The seventh row shows total applied EVs and the 510-EV limit.
 
-This extraction is only the architectural first step. The current EV/IV table
-is intentionally preserved while the design of the interactive, EV-only editor
-is planned. No EV modification controls are implemented yet.
+The page displays applied EVs and unspent EVPs in separate columns. The current
+HP/max HP display remains part of the native summary layout.
+
+## EV-reducing berries
+
+Pomeg, Kelpsy, Qualot, Hondew, Grepa, and Tamato Berries remove up to 10 points
+per berry from the matching stat. They remove EVPs first, then remove any
+remaining reduction from applied EVs. They never reduce either value below
+zero. A berry cannot be used when that stat has no EVPs or applied EVs remaining.
+The native friendship increase is retained when a berry is successfully used.
+
+## Current scope
+
+EVPs are stored on each Pokémon and are copied when a Pokémon is cloned. Battle
+EV yields and EV-reducing berry behavior are integrated. Native vitamins and
+feathers continue to raise applied EVs, but their helper methods now respect the
+shared 252-per-stat and 510-applied-EV limits.
+
+This is the first implementation pass. No RPG Maker runtime test has been
+performed as part of the source-level changes.
