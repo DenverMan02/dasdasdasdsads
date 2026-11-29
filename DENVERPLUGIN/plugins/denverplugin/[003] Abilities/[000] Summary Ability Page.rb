@@ -52,19 +52,9 @@ class UI::PokemonSummaryVisuals
     denverplugin_ability_native_draw_page_contents
   end
 
-  # Enhanced Pokémon UI normally draws IV stars on the Skills page. The
-  # ability preview reuses that page but replaces its contents, so suppress
-  # only the IV-rating overlay while the preview is active.
-  if method_defined?(:epui_summary_iv_ratings_enabled?)
-    alias denverplugin_ability_native_epui_summary_iv_ratings_enabled? epui_summary_iv_ratings_enabled?
-    def epui_summary_iv_ratings_enabled?
-      return false if @denverplugin_ability_subpage
-      denverplugin_ability_native_epui_summary_iv_ratings_enabled?
-    end
-  end
-
-  # Using the Skills page opens the custom ability menu. When the temporary
-  # ability view is already open, Use returns to the normal Skills page.
+  # The IV-rating helper is a top-level utility in Enhanced Pokémon UI.
+  # Intercept it on this visual class so suppression works regardless of
+  # whether this plugin or Enhanced Pokémon UI loads first.
   alias denverplugin_ability_native_update_interaction update_interaction
   def update_interaction(input)
     if input == Input::USE && @page == :skills && @mode != :in_battle
@@ -122,6 +112,26 @@ class UI::PokemonSummaryVisuals
 end
 
 #-----------------------------------------------------------------------------
+# IV-rating compatibility.
+#
+# Enhanced Pokémon UI defines pbDisplayIVRatings as a top-level utility. By
+# prepending this small wrapper to the Summary visuals, IV ratings can be
+# suppressed only for the temporary Ability view even when plugin load order
+# means the utility/helper was defined after this plugin.
+#-----------------------------------------------------------------------------
+module DenverPlugin
+  module AbilityPreviewIVRatings
+    def pbDisplayIVRatings(pokemon, overlay, xpos, ypos, horizontal = false, positions = nil)
+      return if instance_variable_get(:@denverplugin_ability_subpage)
+      super
+    end
+    private :pbDisplayIVRatings
+  end
+end
+
+UI::PokemonSummaryVisuals.prepend(DenverPlugin::AbilityPreviewIVRatings)
+
+#-----------------------------------------------------------------------------
 # Summary interaction: display the Pokémon's currently assigned ability,
 # then preview it without changing the Pokémon's actual ability.
 #-----------------------------------------------------------------------------
@@ -135,10 +145,11 @@ UI::PokemonSummary::ACTIONS.add(:denverplugin_choose_ability_preview, {
 
     # show_choice displays only the right-side command window, with no
     # left-hand speech-box prompt. Back returns -1 for an Array of options.
-    ability_options = [current_ability.name]
+    ability_options = [current_ability.name, _INTL("Cancel")]
     selected_index = screen.show_choice(ability_options, 0)
-    next if selected_index.nil? || selected_index < 0
-    next if selected_index >= ability_options.length
+    # Back and the explicit Cancel option both close the menu without opening
+    # the temporary ability view.
+    next if selected_index != 0
 
     next if !screen.visuals.denverplugin_show_ability_subpage(current_ability.id)
     screen.refresh

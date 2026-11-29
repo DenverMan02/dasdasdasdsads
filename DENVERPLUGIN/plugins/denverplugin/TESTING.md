@@ -110,10 +110,11 @@ the game must be run locally to verify RPG Maker behavior.
 
 - [ ] The game loads with the Abilities script enabled and no script errors.
 - [ ] No separate Ability page, title, or icon is added; the normal Skills page title/icon remain unchanged.
-- [ ] Pressing Use on Skills opens only a right-side command list containing the Pokémon's currently assigned ability; no prompt or speech-box text appears on the left.
+- [ ] Pressing Use on Skills opens only a right-side command list containing the Pokémon's currently assigned ability and a **Cancel** option; no prompt or speech-box text appears on the left.
 - [ ] The right-side list contains only the Pokémon's currently assigned ability, not every ability available to its species/form.
 - [ ] A Watchog whose current ability is Run Away shows only Run Away in the list.
-- [ ] Pressing Back from the ability list closes it without changing the page, Pokémon, or ability.
+- [ ] Selecting **Cancel** closes the ability list without changing the page, Pokémon, or ability.
+- [ ] Pressing Back from the ability list also closes it without changing the page, Pokémon, or ability.
 - [ ] Choosing the listed ability immediately displays its name and description on the Skills page.
 - [ ] Previewing an ability does not change `pokemon.ability`, `ability_id`, or `ability_index`.
 - [ ] Pressing Use while viewing an ability restores the normal Skills page.
@@ -125,7 +126,7 @@ the game must be run locally to verify RPG Maker behavior.
 - [ ] The formatted ability description remains at its original Y position and wraps correctly.
 - [ ] A Pokémon with no current ability safely returns without opening the preview or causing an error.
 - [ ] When Enhanced Pokémon UI IV ratings are enabled and configured for `:skills`, the IV stars appear on the normal Skills page.
-- [ ] Opening the ability preview hides the IV stars without hiding the normal Summary header or page icon.
+- [ ] Opening the ability preview hides the IV stars without hiding the normal Summary header or page icon, even when Enhanced Pokémon UI loads after denverplugin.
 - [ ] Leaving the ability preview restores the IV stars on the normal Skills page.
 
 ## Natures

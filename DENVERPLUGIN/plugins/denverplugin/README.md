@@ -119,14 +119,17 @@ The `[003] Abilities/[000] Summary Ability Page.rb` script turns the native
 new Summary page, title, or icon.
 
 Press **Use** on Skills to open a right-side list containing the Pokémon's
-currently assigned ability. It does not use `Pokemon#getAbilityList`, which
-contains every ability the species/form could have. Selecting the listed
-ability immediately displays its name and full description on the Skills page.
+currently assigned ability and a **Cancel** option. It does not use
+`Pokemon#getAbilityList`, which contains every ability the species/form could
+have. Selecting the ability immediately displays its name and full description
+on the Skills page; selecting **Cancel** or pressing Back closes the list.
 
 This is a read-only preview: choosing an ability does not change the Pokémon's
 actual ability or ability index. Press **Use** while viewing an ability, or
 navigate to another Summary page, to restore the normal Skills page. Changing
-Pokémon also clears the temporary view. The ability heading and name are drawn
+Pokémon also clears the temporary view. IV rating stars from Enhanced Pokémon
+UI are hidden only during the ability preview and return on the normal Skills
+page. The ability heading and name are drawn
 2 pixels higher than before; the description remains at its original position.
 
 The preview uses the `bg_ability` Summary background when that graphic exists,
