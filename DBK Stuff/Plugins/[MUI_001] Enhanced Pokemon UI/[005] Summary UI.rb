@@ -31,29 +31,26 @@ class UI::PokemonSummaryVisuals
     epui_v22_page_background_filename
   end
 
-  # Six or more tabs no longer fit at their native 56-pixel width. Scale the
-  # complete tab graphics down slightly only when the extra page is visible,
-  # keeping the whole row inside the summary screen.
+  # Keep native 56x64 tab art. When more than five pages are visible,
+  # shift the whole row left by one icon-width per extra page so the final
+  # tab always occupies the fifth slot. Earlier tabs extend into slots to
+  # the left (and are naturally clipped by the overlay if they leave it).
   alias epui_v22_draw_page_icons draw_page_icons
   def draw_page_icons
     pages = all_pages
-    return epui_v22_draw_page_icons if @new_move || pages.length < 6
+    return epui_v22_draw_page_icons if @new_move
     source_width  = 56
     source_height = 64
-    tab_width     = 48
-    tab_height    = 56
-    start_x       = 214
-    start_y       = 2
-    overlay = @sprites[:overlay].bitmap
+    start_x = 226 - ([pages.length - 5, 0].max * source_width)
+    start_y = 2
     pages.each_with_index do |this_page, i|
       source_index = PAGE_HANDLERS[this_page][:icon_index]
       next if source_index.nil?
       source_y = (@page == this_page) ? source_height : 0
-      destination = Rect.new(start_x + (i * tab_width), start_y,
-                             tab_width, tab_height)
-      source = Rect.new(source_index * source_width, source_y,
-                        source_width, source_height)
-      overlay.stretch_blt(destination, @bitmaps[:page_icons].bitmap, source)
+      draw_image(@bitmaps[:page_icons],
+                 start_x + (i * source_width), start_y,
+                 source_index * source_width, source_y,
+                 source_width, source_height)
     end
   end
 
