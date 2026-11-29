@@ -8,27 +8,45 @@ This repository contains the plugin files and exported Essentials scripts, but n
 
 > **Before testing:** make a save first, make sure you have at least one able Pokémon, and run the events one at a time. The temporary-data rules are meant to restore your real player, Bag, and party after the battle; saving first is still sensible while testing unvalidated code.
 
-## Event 1 — The Rules Court
-
-**Purpose:** test tower mode, inverse type effectiveness, Mega restrictions, sprite entrance style, databox style, and conflicting native battle-outcome rules.
+## Event 1 — The Rules Court**Purpose:** test tower mode, inverse type effectiveness, Mega restrictions, sprite entrance style, databox style, and conflicting native battle-outcome rules.
 
 ~~~ruby
-o=NPCTrainer.new("Judge",:BUGCATCHER)
+c=NPCTrainer
+o=c.new(
+"Judge",
+:BUGCATCHER)
 o.party=[]
-o.party<<Pokemon.new(:GEODUDE,25)
-o.party<<Pokemon.new(:RHYHORN,25)
+m=Pokemon
+a=m.new(
+:GEODUDE,25)
+o.party<<a
+a=m.new(
+:RHYHORN,25)
+o.party<<a
 
-setBattleRule("towerbattle")
-setBattleRule("inversebattle")
-setBattleRule("nomegaevolution","all")
-setBattleRule("cannotlose")
-setBattleRule("canlose")
-s="side_hideBase"
-setBattleRule("setslidesprite",s)
-setBattleRule("databoxstyle",:Basic)
-i="The Rule Court summons {1}!"
-setBattleRule("battleintrotext",i)
-TrainerBattle.start(o)
+setBattleRule(
+"towerbattle")
+setBattleRule(
+"inversebattle")
+setBattleRule(
+"nomegaevolution","all")
+setBattleRule(
+"cannotlose")
+setBattleRule(
+"canlose")
+setBattleRule(
+"setslidesprite",
+"side_hideBase")
+setBattleRule(
+"databoxstyle",
+:Basic)
+i="The Rule Court "
+i+="summons {1}!"
+setBattleRule(
+"battleintrotext",i)
+b=TrainerBattle
+b.start(
+o)
 ~~~
 
 **What to check**
@@ -85,31 +103,55 @@ WildBattle.start(boss)
 
 The Battle low HP track is included under DBK Stuff/Audio/BGM; make sure it is installed in the game's Audio/BGM folder. The battle and capture audio rules above use the project's own default audio settings so the test does not depend on guessed filenames.
 
-## Event 3 — Temporary Identity Theft
-
-**Purpose:** test all three temporary player-data rules, trainer win/lose text, and the victory-music override.
+## Event 3 — Temporary Identity Theft**Purpose:** test all three temporary player-data rules, trainer win/lose text, and the victory-music override.
 
 ~~~ruby
-o=NPCTrainer.new("Agent",:BUGCATCHER)
+c=NPCTrainer
+o=c.new(
+"Agent",
+:BUGCATCHER)
 o.party=[]
-o.party<<Pokemon.new(:RATTATA,12)
+m=Pokemon
+p=m.new(
+:RATTATA,12)
+o.party<<p
 
-bgm=pbStringToAudioFile("Battle victory")
+af=RPG::AudioFile
+bgm=af.new(
+"Battle victory",
+100,100)
 tp=["TEMP TESTER",0]
-tb=[:POTION,5,:POKEBALL,2]
-pt=[:PIKACHU,20,:EEVEE,18]
-i="{1} checks your identity!"
-w="I won! Return the disguise."
-l="I lost. Better luck next time."
+tb=[]
+tb<<:POTION
+tb<<5
+tb<<:POKEBALL
+tb<<2
+pt=[]
+pt<<:PIKACHU
+pt<<20
+pt<<:EEVEE
+pt<<18
+i="{1} identity check!"
+w="I won. Return disguise."
+l="I lost. Try again."
 
-setBattleRule("tempplayer",tp)
-setBattleRule("tempbag",tb)
-setBattleRule("tempparty",pt)
-setBattleRule("battleintrotext",i)
-setBattleRule("opponentwintext",w)
-setBattleRule("opponentlosetext",l)
-setBattleRule("victorybgm",bgm)
-TrainerBattle.start(o)
+setBattleRule(
+"tempplayer",tp)
+setBattleRule(
+"tempbag",tb)
+setBattleRule(
+"tempparty",pt)
+setBattleRule(
+"battleintrotext",i)
+setBattleRule(
+"opponentwintext",w)
+setBattleRule(
+"opponentlosetext",l)
+setBattleRule(
+"victorybgm",bgm)
+b=TrainerBattle
+b.start(
+o)
 ~~~
 
 **What to check**
