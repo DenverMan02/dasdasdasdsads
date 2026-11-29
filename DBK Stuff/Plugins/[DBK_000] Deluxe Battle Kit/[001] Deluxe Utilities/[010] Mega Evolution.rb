@@ -235,10 +235,12 @@ end
 #===============================================================================
 class Battle::Visuals
   def pbShowMegaEvolution(idxBattler)
-    animation = Battle::Visuals::Animation::BattlerMegaEvolve.new(
-      @sprites, @viewport, idxBattler, @battle
-    )
+    hidden_sprites = pbDBKHideBattleSprites
+    animation = nil
     begin
+      animation = Battle::Visuals::Animation::BattlerMegaEvolve.new(
+        @sprites, @viewport, idxBattler, @battle
+      )
       loop do
         if Input.trigger?(Input::ACTION)
           pbSEPlay("GUI sel cancel")
@@ -249,7 +251,11 @@ class Battle::Visuals
         break if animation.animDone?
       end
     ensure
-      animation.dispose
+      begin
+        animation.dispose if animation
+      ensure
+        pbDBKRestoreBattleSprites(hidden_sprites)
+      end
     end
   end
 end
