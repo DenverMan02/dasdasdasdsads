@@ -12,7 +12,7 @@
 - Shiny leaf/crown display on the native summary pages.
 - Happiness meter and IV ratings have configurable page assignments and overlay coordinates in `[000] Settings.rb`.
 - The Skills-page HP number has a configurable horizontal and vertical offset; its default horizontal offset is `-26` to leave room for the HP star.
-- Enhanced Stats toggle on the Skills page, still gated by `Settings::ENHANCED_STATS_SWITCH`.
+- Enhanced Stats toggle on the Skills page, still gated by `Settings::ENHANCED_STATS_SWITCH` (currently switch 65).
 - Legacy Data option on the Trainer Memo page (including Egg Memo), with its three original data pages.
 - Native v22 summary navigation, move selection, and interaction handling are retained.
 
@@ -21,8 +21,7 @@
 - Missing custom artwork falls back to the native selected/unselected icon.
 
 ### Storage
-- Native v22 side-pane information remains in place.
-- EPUI adds the shiny leaf/crown, IV ratings, and ability text.
+- EPUI storage-pane overrides have been removed. The native Essentials v22 storage UI is left untouched.
 
 ### Legacy tracking
 - Existing item, move, battle, capture, trade, Day Care, Hall of Fame, and party-time trackers have been retained where their v22 hooks are available. Move counts only increase when a move is learned, not forgotten; effectiveness-message wrappers preserve the native target count.
@@ -37,8 +36,7 @@
 4. **Summary — Skills:** check the configured IV-star positions, and that the HP number moves left only on its configured page. With switch `Settings::ENHANCED_STATS_SWITCH` enabled, toggle Enhanced Stats with the ACTION key and toggle it back.
 5. **Summary — Memo:** check that the friendship meter appears at its configured coordinates.
 6. **Summary — Legacy:** from the Memo page, open the interaction menu and choose View Legacy. Navigate all three pages with Up/Down and close with Back.
-7. **Storage:** select Pokémon with and without shiny leaves, varied IVs, abilities, and no ability. Check that the native name, markings, types, and held-item information remain visible.
-8. **Tracking:** teach a move and verify `Moves learned` increases; forget a move and verify it does not. Also test one item use, one generated egg, a trade, and a battle result; then check the relevant Legacy Data counters.
+7. **Tracking:** teach a move and verify `Moves learned` increases; forget a move and verify it does not. Also test one item use, one generated egg, a trade, and a battle result; then check the relevant Legacy Data counters.
 
 ## Summary layout configuration
 - `EPUI_SUMMARY_HAPPINESS_PAGE` and `EPUI_SUMMARY_HAPPINESS_POSITION` control the friendship meter.
@@ -48,5 +46,4 @@
 
 ## Layout caveats
 - The v22 summary uses new page backgrounds and a different composition. EPUI's summary decorations have been positioned for the v22 layout, but their final coordinates and visual overlap need an in-game check.
-- The storage ability line is placed below the native held-item line; confirm that it is not clipped by the side-pane viewport.
 - This is a source-level compatibility pass. No RPG Maker runtime test has been performed as part of the port.
