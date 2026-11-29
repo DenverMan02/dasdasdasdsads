@@ -112,34 +112,33 @@ Examples:
 - 0 EVP + 2 EV, one berry -> 0 EVP + 0 EV (the unused reduction is discarded).
 - 0 EVP + 0 EV -> the berry is refused and is not consumed.
 
-## Abilities Summary page
+## Abilities Summary view
 
-The `[003] Abilities/[000] Summary Ability Page.rb` script adds a dedicated
-**Ability** page to the native Essentials v22 Pokémon Summary. It appears after
-Skills and before the EVS page.
+The `[003] Abilities/[000] Summary Ability Page.rb` script turns the native
+**Skills** page into a temporary ability-description view. It does not add a
+new Summary page, title, or icon.
 
-The ability name remains in its original v22 Skills-page panel. Only the full
-ability description is moved to the new page, where it is drawn with the
-formatted-text renderer. Descriptions wrap to the available width, but this is
-not a scrolling text window, so exceptionally long descriptions may extend
-below the visible area.
+Press **Use** on Skills to open a custom menu with **Abilities the Pokémon
+currently has** and **Cancel**. Choosing the first option opens a second menu
+built from `Pokemon#getAbilityList`, including regular and hidden abilities
+available to that Pokémon's current species/form. Selecting one displays its
+name and full description on the Skills page. Hidden abilities are marked
+`(H)` in the selection list.
 
-No extra graphics are required. The page reuses the stock Skills background by
-default; an optional `Graphics/UI/Summary/bg_ability.png` can be supplied for a
-custom background. The page uses icon index 3 from the Summary page icon sheet.
+This is a read-only preview: choosing an ability does not change the Pokémon's
+actual ability or ability index. Press **Use** while viewing an ability, or
+navigate to another Summary page, to restore the normal Skills page. Changing
+Pokémon also clears the temporary view. The ability heading and name are drawn
+2 pixels higher than before; the description remains at its original position.
 
-### Original resource credits
+No extra graphics are required. The normal Skills background, page title, and
+page icon are reused.
 
-This feature is an adaptation of **Bigger Ability Description Page** by
-[Willøw](https://eeveeexpo.com/resources/1752/). The original resource separately
-lists these credits:
+### Original resource inspiration
 
-- **WillowLee**
-- **Skyflyer (La Base de Sky)**
-- **Hedgie** — v22 helper
-
-The integration here is adapted to coexist with denverplugin's EVS page and
-preserves the native Essentials v22 location of the ability name.
+This feature builds on the description layout of **Bigger Ability Description
+Page** by [Willøw](https://eeveeexpo.com/resources/1752/). The original resource
+also credits WillowLee, Skyflyer (La Base de Sky), and Hedgie (v22 helper).
 
 ## Natures
 

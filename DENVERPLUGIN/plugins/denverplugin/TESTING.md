@@ -106,17 +106,22 @@ the game must be run locally to verify RPG Maker behavior.
 - [ ] EVP values appear in the left numeric column and applied EV values in the right numeric column.
 - [ ] The summary tab is labeled **EVS**.
 
-## Abilities Summary page
+## Abilities Summary view
 
-- [ ] The game loads with the Ability Page section enabled and no script errors.
-- [ ] A non-egg Pokémon has an **Ability** page between Skills and the EVS page.
-- [ ] The ability name remains inside the original ability panel on the Skills page.
-- [ ] The full ability description appears on the Ability page and is no longer drawn in the Skills panel.
-- [ ] Long ability descriptions wrap within the description area; confirm they do not cover important UI for the game's longest descriptions.
-- [ ] Pokémon with no ability display the page without an error.
-- [ ] The Ability and EVS tabs both render correctly with the custom Summary page icon sheet.
-- [ ] Without `Graphics/UI/Summary/bg_ability.png`, the Ability page uses the Skills background.
-- [ ] With a custom `bg_ability.png`, that background is used without affecting the EVS page background.
+- [ ] The game loads with the Abilities script enabled and no script errors.
+- [ ] No separate Ability page, title, or icon is added; the normal Skills page title/icon remain unchanged.
+- [ ] Pressing Use on Skills opens a custom menu with **Abilities the Pokémon currently has** and **Cancel**.
+- [ ] Choosing Cancel closes the menu without changing the page or Pokémon.
+- [ ] Choosing **Abilities the Pokémon currently has** opens a list built from `getAbilityList` for the Pokémon's current species/form.
+- [ ] The ability list includes regular and hidden abilities; hidden abilities are marked `(H)`.
+- [ ] Choosing an ability displays that selected ability's name and description on the Skills page.
+- [ ] Previewing a different ability does not change `pokemon.ability`, `ability_id`, or `ability_index`.
+- [ ] Pressing Use while viewing an ability restores the normal Skills page.
+- [ ] Navigating left or right to another Summary page also restores the normal Skills page.
+- [ ] Changing Pokémon clears the ability preview.
+- [ ] The **Ability** label and ability name are 2 pixels higher than their previous position.
+- [ ] The formatted ability description remains at its original Y position and wraps correctly.
+- [ ] A Pokémon with no available abilities displays a message and does not crash.
 
 ## Natures
 
