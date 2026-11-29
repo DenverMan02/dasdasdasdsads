@@ -55,18 +55,7 @@ class Pokemon
   end
 end
 
-# Essentials v22 forgets moves directly on the Pokémon object.
-if Pokemon.method_defined?(:forget_move_at_index)
-  class Pokemon
-    alias legacy_epui_forget_move_at_index forget_move_at_index
-    def forget_move_at_index(index)
-      ret = legacy_epui_forget_move_at_index(index)
-      legacy_data[:move_count] += 1 if ret
-      return ret
-    end
-  end
-end
-
+# Forgetting a move does not increase the "Moves learned" counter.
 #-------------------------------------------------------------------------------
 # Tracks eggs produced.
 #-------------------------------------------------------------------------------
