@@ -6,6 +6,38 @@
 # are intentionally not included.
 #===============================================================================
 
+#-------------------------------------------------------------------------------
+# Temporarily hides the live battle scene while a full-screen DBK cinematic
+# plays. Save each sprite's current visibility so windows/UI and battlers are
+# restored exactly as they were, including sprites that were already hidden.
+#-------------------------------------------------------------------------------
+class Battle::Visuals
+  def pbDBKHideBattleSprites
+    visibility = []
+    seen = {}
+    @sprites.each_value do |sprite|
+      next if !sprite || !sprite.respond_to?(:visible) || !sprite.respond_to?(:visible=)
+      next if seen[sprite.object_id]
+      seen[sprite.object_id] = true
+      visibility.push([sprite, sprite.visible])
+      sprite.visible = false
+      # Pattern overlays are sibling sprites, so synchronize them immediately
+      # instead of leaving a one-frame Shadow texture visible over the fade.
+      sprite.update_plugin_pattern if sprite.respond_to?(:update_plugin_pattern)
+    end
+    return visibility
+  end
+
+  def pbDBKRestoreBattleSprites(visibility)
+    visibility.each do |sprite, was_visible|
+      next if !sprite
+      next if sprite.respond_to?(:disposed?) && sprite.disposed?
+      sprite.visible = was_visible
+      sprite.update_plugin_pattern if sprite.respond_to?(:update_plugin_pattern)
+    end
+  end
+end
+
 class Battle::Visuals::Animation
   #-----------------------------------------------------------------------------
   # Adds a Pokémon sprite to this animation's temporary sprite collection.
