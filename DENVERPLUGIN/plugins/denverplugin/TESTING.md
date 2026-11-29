@@ -1,0 +1,51 @@
+# denverplugin — EV / EVP Test Checklist
+
+Test these in a disposable save first. The repository contains source changes only;
+the game must be run locally to verify RPG Maker behavior.
+
+## Load and save compatibility
+
+- [ ] Game boots with no plugin load errors.
+- [ ] An older save loads; all existing Pokémon report zero EVPs initially.
+- [ ] A Pokémon with EVPs is saved and reloaded; its EVP values persist.
+- [ ] Cloning a Pokémon copies its EVP values without sharing the original hash.
+- [ ] Shadow Pokémon purification does not exceed the shared per-stat cap.
+
+## Battle rewards
+
+- [ ] Defeat a Pokémon with a known one-stat EV yield; the recipient gains that many EVPs and no applied EVs.
+- [ ] Defeat a Pokémon with multiple-stat yields; the matching EVP values increase.
+- [ ] Exp. Share / Exp. All recipients receive the same EVP yield they would previously have received as EVs.
+- [ ] Pokérus doubles the EVP yield.
+- [ ] Held-item EV-yield modifiers still modify EVP gains.
+- [ ] With 250 EV + 1 EVP in a stat, a further yield cannot exceed 252 combined.
+- [ ] EVPs in different stats can each reach 252; the 510 applied-EV cap does not restrict EVP earning.
+
+## STATS page controls
+
+- [ ] With no selection, Left/Right change summary pages.
+- [ ] Down selects Attack; Up selects HP when nothing is selected.
+- [ ] The selected stat row is highlighted.
+- [ ] Right converts one EVP into one EV.
+- [ ] Left converts one EV back into one EVP.
+- [ ] Conversion never changes the combined EV + EVP amount for that stat.
+- [ ] Conversion cannot apply more than 510 total EVs.
+- [ ] Use removes the highlight; Left/Right then navigate summary pages again.
+- [ ] L/R changes the selected Pokémon; the selection highlight resets.
+- [ ] The seventh row displays applied EV total and 510.
+
+## EV-reducing berries
+
+- [ ] 10 EVP + 10 EV, one berry -> 0 EVP + 10 EV.
+- [ ] 5 EVP + 10 EV, one berry -> 0 EVP + 5 EV.
+- [ ] 0 EVP + 2 EV, one berry -> 0 EVP + 0 EV (no negative values).
+- [ ] 0 EVP + 0 EV -> berry is unusable, not consumed, and does not merely raise happiness.
+- [ ] 15 EVP + 10 EV, two berries -> 0 EVP + 5 EV.
+- [ ] When happiness is below 255, a successfully used berry still raises happiness.
+- [ ] When only EVPs are removed, applied stats do not change; when EVs are removed, stats recalculate.
+
+## Other EV items
+
+- [ ] Vitamins and feathers cannot push EV + EVP above 252 for one stat.
+- [ ] Vitamins and feathers cannot push applied EV totals above 510.
+- [ ] Fresh Start Mochi behavior is reviewed: it resets applied EVs, while EVPs remain available.
