@@ -180,11 +180,11 @@ class UI::PokemonSummaryVisuals
       return nil
     end
 
-    # Shoulder buttons continue to let the player change Pokémon while the
-    # directional pad is being used for the stat list and EV conversion.
-    if Input.const_defined?(:L) && Input.trigger?(Input.const_get(:L))
+    # PageUp/PageDown (QUICK_UP/QUICK_DOWN) continue to let the player change
+    # Pokémon while the directional pad is used for the stat list and EV editing.
+    if Input.trigger?(Input::QUICK_UP)
       return :go_to_previous_pokemon
-    elsif Input.const_defined?(:R) && Input.trigger?(Input.const_get(:R))
+    elsif Input.trigger?(Input::QUICK_DOWN)
       return :go_to_next_pokemon
     end
 
