@@ -48,6 +48,32 @@ module Settings
   IV_DISPLAY_STYLE   = 0  # 0 = Stars, 1 = Letters
   
   #-----------------------------------------------------------------------------
+  # Summary UI Layout
+  #-----------------------------------------------------------------------------
+  # Page IDs: :info, :skills, :moves, :ribbons, :memo, :egg_memo
+  # Set a page to nil to disable that element.
+  # Coordinates are [X, Y] on the summary overlay.
+  #-----------------------------------------------------------------------------
+  EPUI_SUMMARY_HAPPINESS_PAGE     = :memo
+  EPUI_SUMMARY_HAPPINESS_POSITION = [40, 320]
+
+  EPUI_SUMMARY_IV_PAGE = :skills
+  EPUI_SUMMARY_IV_POSITIONS = {
+    :HP              => [164, 366],
+    :ATTACK          => [480, 90],
+    :DEFENSE         => [480, 122],
+    :SPECIAL_ATTACK  => [480, 154],
+    :SPECIAL_DEFENSE => [480, 186],
+    :SPEED           => [480, 218]
+  }
+
+  # The native HP number ends at X=182, Y=366. These offsets apply only
+  # on the selected page. Keep the HP star position aligned with the number.
+  EPUI_SUMMARY_HP_NUMBER_PAGE              = :skills
+  EPUI_SUMMARY_HP_NUMBER_HORIZONTAL_OFFSET = -26
+  EPUI_SUMMARY_HP_NUMBER_VERTICAL_OFFSET   = 0
+
+  #-----------------------------------------------------------------------------
   # Enhanced Stats Display
   #-----------------------------------------------------------------------------
   # The switch number used to allow the player to access the Enhanced Stats display.
