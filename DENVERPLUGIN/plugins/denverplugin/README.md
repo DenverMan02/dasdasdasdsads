@@ -15,6 +15,13 @@ the custom EV/EVP progression system. It does not depend on Enhanced Pokémon UI
 The graphics are kept in the repository's shared `DENVERPLUGIN/Graphics`
 staging folder because they use the global Pokémon Summary graphics directory.
 
+## Plugin organization
+
+`[000] Settings.rb` stays at the plugin root. The EV-related scripts are grouped
+under `[001] EV Rework/` in load order: the EV/EVP progression system, the EVS
+Summary page, and the Pokémon Debug editor. Essentials loads plugin subfolders
+depth-first, so the numbered filenames keep their dependencies in order.
+
 ## Configuration
 
 The page is enabled by game switch **65**, configured as
@@ -51,6 +58,14 @@ The EVP column is displayed on the left and the applied EV column on the right.
 The page displays applied EVs and unspent EVPs in separate columns. The current
 HP/max HP display remains part of the native summary layout.
 
+## Debug editor
+
+Open **Debug → Pokémon → Level/stats... → EV / EVP editor...** from the party
+or Pokémon storage Debug menu. Select a stat to set its applied EVs or available
+EVPs independently, clear that stat, or clear all EVs and EVPs for the Pokémon.
+The editor limits each stat to 252 combined EVs and EVPs and limits applied EVs
+to 510 total. Changing applied EVs recalculates the Pokémon's stats.
+
 ## EV-reducing berries
 
 Pomeg, Kelpsy, Qualot, Hondew, Grepa, and Tamato Berries remove up to 10 points
@@ -72,5 +87,5 @@ EV yields and EV-reducing berry behavior are integrated. Native vitamins and
 feathers continue to raise applied EVs, but their helper methods now respect the
 shared 252-per-stat and 510-applied-EV limits.
 
-This is the first implementation pass. No RPG Maker runtime test has been
-performed as part of the source-level changes.
+The plugin source has not been runtime-tested in RPG Maker as part of these
+repository updates; use the checklist in `TESTING.md` for local verification.
