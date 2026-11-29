@@ -300,8 +300,13 @@ class Battle::Visuals::PokemonDataBox
       @hpBar.bitmap = @hpBarBitmap.bitmap
       @hpBar.src_rect.height = @hpBarBitmap.height / 3
       @expBar.bitmap = @expBarBitmap.bitmap
-      @hpBarOffset = nil
-      @expBarOffset = nil
+      # Restore the native v22 databox layout and its normal HP/EXP options.
+      @show_hp_numbers = (@sideSize == 1 && @battler.index.even?)
+      @show_exp_bar = (@sideSize == 1 && @battler.index.even?)
+      @hpOffsetXY = nil
+      @expOffsetXY = nil
+      calculateDataBoxPosition
+      update_positions
     end
     refresh
   end
@@ -374,8 +379,8 @@ class Battle::Visuals::PokemonDataBox
       filename = Settings::DYNAMAX_GRAPHICS_PATH + "icon_dynamax"
       image_pos.push([filename, *special_pos]) if pbResolveBitmap(filename)
     elsif @battler.respond_to?(:tera?) && @battler.tera? &&
-          Settings.const_defined?(:TERASTALL_GRAPHICS_PATH)
-      filename = Settings::TERASTALL_GRAPHICS_PATH + "tera_types"
+          Settings.const_defined?(:TERASTAL_GRAPHICS_PATH)
+      filename = Settings::TERASTAL_GRAPHICS_PATH + "tera_types"
       if pbResolveBitmap(filename)
         type_number = GameData::Type.get(@battler.tera_type).icon_position
         image_pos.push([filename, special_pos[0], special_pos[1] + 2,
