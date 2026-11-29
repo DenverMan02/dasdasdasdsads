@@ -246,11 +246,13 @@ class Sprite
   def sync_pattern_overlay_sprite
     return if !@dbk_shadow_pattern_sprite || !@dbk_shadow_pattern_bitmap
     overlay = @dbk_shadow_pattern_sprite
-    overlay.x          = self.x
-    overlay.y          = self.y
-    overlay.ox         = self.ox
-    overlay.oy         = self.oy
-    overlay.z          = self.z + 1
+    # RGSS/MKXP Sprite position setters require integer coordinates. Some
+    # UI icon layouts calculate fractional positions, so normalize them here.
+    overlay.x          = self.x.to_i
+    overlay.y          = self.y.to_i
+    overlay.ox         = self.ox.to_i
+    overlay.oy         = self.oy.to_i
+    overlay.z          = self.z.to_i + 1
     overlay.opacity    = self.opacity
     overlay.visible    = self.visible
     overlay.mirror     = self.mirror
