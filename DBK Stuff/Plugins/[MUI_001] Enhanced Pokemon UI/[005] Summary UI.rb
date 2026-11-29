@@ -109,9 +109,9 @@ class UI::PokemonSummaryVisuals
     epui_v22_draw_input_helpers
     return if @page != :skills || @mode == :in_battle
     return if !$game_switches[Settings::ENHANCED_STATS_SWITCH]
-    draw_input_icon(Graphics.width - 8, Graphics.height - 106,
+    draw_input_icon(22, Graphics.height - 74,
                     Input::ACTION, _INTL("Enhanced Stats"),
-                    align: :right, theme: :white)
+                    theme: :white)
   end
 
   #-----------------------------------------------------------------------------
