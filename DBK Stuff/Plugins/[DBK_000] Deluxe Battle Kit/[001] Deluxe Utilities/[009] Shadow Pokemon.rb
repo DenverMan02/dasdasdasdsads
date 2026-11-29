@@ -246,10 +246,20 @@ class Sprite
   def sync_pattern_overlay_sprite
     return if !@dbk_shadow_pattern_sprite || !@dbk_shadow_pattern_bitmap
     overlay = @dbk_shadow_pattern_sprite
-    # RGSS/MKXP Sprite position setters require integer coordinates. Some
-    # UI icon layouts calculate fractional positions, so normalize them here.
-    overlay.x          = self.x.to_i
-    overlay.y          = self.y.to_i
+    # PokémonIconSprite uses logical coordinates and adds animation offsets
+    # when assigning its actual Sprite position. Read both parts so the overlay
+    # follows the rendered icon, not just its unadjusted logical position.
+    host_x = @logical_x
+    host_x = self.x if host_x.nil?
+    host_x = 0 if host_x.nil?
+    host_y = @logical_y
+    host_y = self.y if host_y.nil?
+    host_y = 0 if host_y.nil?
+    host_x += (@adjusted_x || 0)
+    host_y += (@adjusted_y || 0)
+    # RGSS/MKXP Sprite position setters require integer coordinates.
+    overlay.x          = host_x.to_i
+    overlay.y          = host_y.to_i
     overlay.ox         = self.ox.to_i
     overlay.oy         = self.oy.to_i
     overlay.z          = self.z.to_i + 1
@@ -319,6 +329,20 @@ class PokemonIconSprite < Sprite
   def pokemon=(value)
     dbk_shadow_set_pokemon(value)
     set_plugin_icon_pattern
+  end
+
+  # UI_Load and some other screens position icon sprites after calling
+  # pokemon=. Keep the sibling overlay attached when those coordinates change.
+  alias dbk_shadow_icon_set_x x=
+  def x=(value)
+    dbk_shadow_icon_set_x(value)
+    sync_pattern_overlay_sprite if @dbk_shadow_pattern_sprite
+  end
+
+  alias dbk_shadow_icon_set_y y=
+  def y=(value)
+    dbk_shadow_icon_set_y(value)
+    sync_pattern_overlay_sprite if @dbk_shadow_pattern_sprite
   end
 
   alias dbk_shadow_icon_update update
