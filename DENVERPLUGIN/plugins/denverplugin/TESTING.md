@@ -110,6 +110,7 @@ Nature generation and stat modifiers are applied to all Pokémon that do not hav
 - [ ] An HP nature modifier affects maximum HP by the same percentage without bypassing the native HP formula.
 - [ ] Current HP changes by the maximum-HP difference so stat recalculation does not unexpectedly faint or fully heal the Pokémon.
 - [ ] Shedinja's maximum HP remains 1 regardless of its nature.
+- [ ] HP nature modifiers compose with DBK Wild Boss Attributes without recursive `calcHP` calls; boss HP scaling and the nature multiplier both apply.
 
 ## Moves — Gen1ification
 

@@ -148,8 +148,9 @@ Each definition supports `:id`, `:name`, `:stat_changes`, and `:rarity`:
 ```
 
 Stat changes use integer percentage points. HP is supported by applying its
-modifier to the already-calculated maximum HP, leaving the native HP formula
-and Shedinja's 1 HP rule intact. Each stat may appear only once per nature.
+modifier after the native HP calculation and other HP extensions have run.
+This preserves the native HP formula, Shedinja's 1 HP rule, and compatibility
+with DBK's Wild Boss HP multiplier. Each stat may appear only once per nature.
 
 ### Rarity brackets and nature assignment
 
