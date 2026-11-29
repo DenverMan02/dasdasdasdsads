@@ -20,6 +20,10 @@ module Settings
   DENVERPLUGIN_STATS_FIRST_ROW_Y = 86
   DENVERPLUGIN_STATS_ROW_SPACING = 32
 
+  # Hidden Power label/icon placement below the EV total row.
+  DENVERPLUGIN_STATS_HIDDEN_POWER_Y_OFFSET = 10
+  DENVERPLUGIN_STATS_HIDDEN_POWER_ICON_X = 378
+
   # Selection highlight geometry. The Y offset is relative to the selected row.
   DENVERPLUGIN_STATS_SELECTOR_Y_OFFSET = -6
   DENVERPLUGIN_STATS_SELECTOR_WIDTH    = 272

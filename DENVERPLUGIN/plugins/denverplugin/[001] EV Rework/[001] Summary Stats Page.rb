@@ -130,11 +130,17 @@ class UI::PokemonSummaryVisuals
               align: :right, theme: :black)
 
     # Eighth row: the Pokémon's independently stored Hidden Power type.
-    hidden_power_y = total_y + Settings::DENVERPLUGIN_STATS_ROW_SPACING
-    hidden_power_name = GameData::Type.get(@pokemon.hidden_power_type).name
-    draw_text(_INTL("Hidden Power: {1}", hidden_power_name),
+    # Leave extra vertical room for the full-size type icon.
+    hidden_power_y = total_y + Settings::DENVERPLUGIN_STATS_ROW_SPACING +
+                     Settings::DENVERPLUGIN_STATS_HIDDEN_POWER_Y_OFFSET
+    draw_text(_INTL("Hidden Power"),
               Settings::DENVERPLUGIN_STATS_LABEL_X, hidden_power_y,
               theme: :white)
+    hidden_power_data = GameData::Type.get(@pokemon.hidden_power_type)
+    draw_image(@bitmaps[:types], Settings::DENVERPLUGIN_STATS_HIDDEN_POWER_ICON_X,
+               hidden_power_y, 0,
+               hidden_power_data.icon_position * GameData::Type::ICON_SIZE[1],
+               *GameData::Type::ICON_SIZE)
   end
 
   #-----------------------------------------------------------------------------

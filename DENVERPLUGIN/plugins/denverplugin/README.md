@@ -35,7 +35,9 @@ The page is enabled by game switch **65**, configured as
 
 The stat-label, applied-EV, and available-EVP X positions, row spacing, and
 selector highlight vertical offset/width are configurable in that same file.
-The EVP column is displayed on the left and the applied EV column on the right.
+The Hidden Power row's vertical offset and type-icon X position are configurable
+there as well. The EVP column is displayed on the left and the applied EV column
+on the right.
 
 ## EV / EVP system
 
@@ -73,8 +75,8 @@ matching the native Hidden Power type pool. Existing stored types are preserved
 even when they are pseudo-types, so an intentional Shadow Hidden Power is not
 automatically replaced.
 
-The EVS Summary page displays `Hidden Power: <type>`. Other scripts and items
-can change the type with:
+The EVS Summary page displays the **Hidden Power** label followed by the
+matching type icon. Other scripts and items can change the type with:
 
 ```ruby
 pkmn.set_hidden_power_type(:FIRE)

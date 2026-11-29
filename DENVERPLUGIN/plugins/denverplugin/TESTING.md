@@ -49,7 +49,12 @@ the game must be run locally to verify RPG Maker behavior.
   pseudo-type assignments are also accepted.
 - [ ] Attempting to set an unknown type returns `false` and leaves the current
   type unchanged.
-- [ ] The EVS page displays `Hidden Power: <type>` for the selected Pokémon.
+- [ ] The EVS page displays the **Hidden Power** label followed by the matching
+  type icon for the selected Pokémon.
+- [ ] The Hidden Power icon is positioned after the label without overlapping
+  it or the Total EVs row above.
+- [ ] The Hidden Power row sits slightly below the Total EVs row, leaving room
+  for the full-height type icon.
 - [ ] Changing IVs or randomizing IVs does not change the stored Hidden Power
   type or the type used by the Hidden Power move.
 - [ ] Older saves without a stored Hidden Power type receive one on first use,
@@ -92,6 +97,10 @@ the game must be run locally to verify RPG Maker behavior.
 - [ ] The selector highlight has transparent 2x2 pixel cutouts in all four corners, matching the stat blocks.
 - [ ] Changing `DENVERPLUGIN_STATS_SELECTOR_Y_OFFSET` moves the highlight vertically.
 - [ ] Changing `DENVERPLUGIN_STATS_SELECTOR_WIDTH` changes its width.
+- [ ] Changing `DENVERPLUGIN_STATS_HIDDEN_POWER_Y_OFFSET` moves the Hidden Power
+  row vertically.
+- [ ] Changing `DENVERPLUGIN_STATS_HIDDEN_POWER_ICON_X` moves the type icon
+  horizontally without moving its label.
 - [ ] EVP values appear in the left numeric column and applied EV values in the right numeric column.
 - [ ] The summary tab is labeled **EVS**.
 
