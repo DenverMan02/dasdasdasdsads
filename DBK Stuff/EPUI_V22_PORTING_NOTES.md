@@ -41,10 +41,10 @@
 ## Custom Stats page
 - The new page ID is `:epui_stats`, ordered immediately after native Skills. Switch 65 controls whether it appears.
 - `DENVERPLUGIN/Graphics/UI/Summary/bg_stats.png` must be copied into the game's `Graphics/UI/Summary/bg_stats.png`.
-- `DENVERPLUGIN/Graphics/UI/Summary/page_icons.png` is the updated seven-icon sheet. Copy it into the game's `Graphics/UI/Summary/page_icons.png` so source icon index 6 (the seventh icon, native Skills index 1 plus 5) is available.
+- `DENVERPLUGIN/Graphics/UI/Summary/page_icons.png` is the updated seven-icon, three-row sheet (196×96; each cell is 28×32). Copy it into the game's `Graphics/UI/Summary/page_icons.png` so source icon index 6 (the seventh icon, native Skills index 1 plus 5) is available. EPUI scales each cell 2× to the native 56×64 display size.
 - The page lists Attack, Defense, Sp. Atk, Sp. Def, Speed, then HP one row lower. It displays only the stat name, EV and IV; the calculated stat-value column is omitted. The native current HP/max HP display remains in the lower-left panel.
 - Numeric columns have no headings. The EV and IV X positions, stat-label X position, and row layout are configured with `EPUI_ENHANCED_STATS_LABEL_X`, `EPUI_ENHANCED_STATS_EV_X`, `EPUI_ENHANCED_STATS_IV_X`, `EPUI_ENHANCED_STATS_FIRST_ROW_Y`, and `EPUI_ENHANCED_STATS_ROW_SPACING` in `[000] Settings.rb`.
-- Page icons retain their native 56×64 size. The row is right-anchored so the final icon always occupies the fifth slot; each page beyond five shifts the entire row left by one icon-width, allowing earlier icons to extend into left/negative slots rather than shrinking all tabs.
+- Page icons display at 56×64. The row is right-anchored so the final icon always occupies the fifth slot; each page beyond five shifts the entire row left by one display-width. Inactive tabs use row 1, active tabs in slots 0–4 use row 2, and active tabs shifted into negative slots use row 3.
 - The old ACTION-key Enhanced Stats overlay has been removed.
 
 ## Summary layout configuration
