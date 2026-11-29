@@ -1,247 +1,242 @@
 #===============================================================================
-# Summary UI edits.
+# Enhanced Summary UI - Essentials v22
 #===============================================================================
-class PokemonSummary_Scene
+# Extends the native UI::PokemonSummaryVisuals class instead of the old
+# PokemonSummary_Scene class. The v22 summary layout, navigation and move
+# handling remain native; EPUI only adds its own optional displays.
+#===============================================================================
+
+class UI::PokemonSummaryVisuals
   #-----------------------------------------------------------------------------
-  # Aliased to add shiny leaf display.
+  # Shiny leaf/crown display.
   #-----------------------------------------------------------------------------
-  alias enhanced_drawPage drawPage
-  def drawPage(page)
-    enhanced_drawPage(page)
+  alias epui_v22_draw_common_page_contents draw_common_page_contents
+  def draw_common_page_contents
+    epui_v22_draw_common_page_contents
     return if !Settings::SUMMARY_SHINY_LEAF
-    overlay = @sprites["overlay"].bitmap
-    coords = (PluginManager.installed?("BW Summary Screen")) ? [Graphics.width - 18, 114] : [182, 124]
-    pbDisplayShinyLeaf(@pokemon, overlay, coords[0], coords[1])
+    pbDisplayShinyLeaf(@pokemon, @sprites[:overlay].bitmap, 182, 124)
   end
-  
+
   #-----------------------------------------------------------------------------
-  # Aliased to add happiness meter display.
+  # Happiness meter. The new Info page has room beside the EXP bar.
   #-----------------------------------------------------------------------------
-  alias enhanced_drawPageOne drawPageOne
-  def drawPageOne
-    enhanced_drawPageOne
+  alias epui_v22_draw_exp draw_exp
+  def draw_exp
+    epui_v22_draw_exp
     return if !Settings::SUMMARY_HAPPINESS_METER
-    overlay = @sprites["overlay"].bitmap
-    coords = (PluginManager.installed?("BW Summary Screen")) ? [220, 294] : [242, 340]
-    pbDisplayHappiness(@pokemon, overlay, coords[0], coords[1])
+    pbDisplayHappiness(@pokemon, @sprites[:overlay].bitmap, 236, 366)
   end
-  
+
   #-----------------------------------------------------------------------------
-  # Aliased to add IV rankings display.
+  # IV ratings and enhanced stats display.
   #-----------------------------------------------------------------------------
-  alias enhanced_drawPageThree drawPageThree
-  def drawPageThree
-    (@statToggle) ? drawEnhancedStats : enhanced_drawPageThree
-    return if !Settings::SUMMARY_IV_RATINGS
-    overlay = @sprites["overlay"].bitmap
-    coords = (PluginManager.installed?("BW Summary Screen")) ? [110, 83] : [465, 83]
-    pbDisplayIVRating(@pokemon, overlay, coords[0], coords[1])
+  alias epui_v22_draw_stats draw_stats
+  def draw_stats
+    if @epui_enhanced_stats
+      draw_epui_enhanced_stats
+    else
+      epui_v22_draw_stats
+      if Settings::SUMMARY_IV_RATINGS
+        pbDisplayIVRatings(@pokemon, @sprites[:overlay].bitmap, 480, 74)
+      end
+    end
   end
-	
-  def pbDisplayIVRating(*args)
-    return if args.length == 0
-    pbDisplayIVRatings(*args)
+
+  alias epui_v22_draw_ability draw_ability
+  def draw_ability
+    return if @epui_enhanced_stats
+    epui_v22_draw_ability
   end
-  
-  #-----------------------------------------------------------------------------
-  # Aliased to add a toggle for the Enhanced Stats display.
-  #-----------------------------------------------------------------------------
-  alias enhanced_pbPageCustomUse pbPageCustomUse
-  def pbPageCustomUse(page_id)
-    if page_id == :page_skills && $game_switches[Settings::ENHANCED_STATS_SWITCH]
-      @statToggle = !@statToggle
-      drawPage(:page_skills)
+
+  def draw_epui_enhanced_stats
+    ev_total = 0
+    iv_total = 0
+    draw_text(_INTL("STAT"), 238, 72, theme: :white)
+    draw_text(_INTL("VALUE"), 352, 72, align: :right, theme: :white)
+    draw_text(_INTL("EV"), 420, 72, align: :right, theme: :white)
+    draw_text(_INTL("IV"), 490, 72, align: :right, theme: :white)
+    GameData::Stat.each_main.each_with_index do |stat, i|
+      ypos = 98 + (i * 25)
+      stat_theme = :white
+      if !@pokemon.shadowPokemon? || @pokemon.heartStage <= 3
+        @pokemon.nature_for_stats.stat_changes.each do |change|
+          next if stat.id != change[0]
+          stat_theme = (change[1] > 0) ? :raised_stat : :lowered_stat
+        end
+      end
+      draw_text(stat.name_semi_brief, 238, ypos, theme: stat_theme)
+      draw_text(@pokemon.stat(stat.id), 352, ypos, align: :right, theme: :black)
+      draw_text(@pokemon.ev[stat.id], 420, ypos, align: :right, theme: :black)
+      draw_text(@pokemon.iv[stat.id], 490, ypos, align: :right, theme: :black)
+      ev_total += @pokemon.ev[stat.id]
+      iv_total += @pokemon.iv[stat.id]
+    end
+    draw_text(_INTL("EV Total: {1}/{2}", ev_total, Pokemon::EV_LIMIT),
+              238, 258, theme: :white)
+    draw_text(_INTL("IV Total: {1}", iv_total),
+              490, 258, align: :right, theme: :white)
+    draw_text(_INTL("EVs Remaining:"), 238, 290, theme: :white)
+    draw_text(Pokemon::EV_LIMIT - ev_total, 490, 290,
+              align: :right, theme: :black)
+    hidden_power = pbHiddenPower(@pokemon)
+    draw_text(_INTL("Hidden Power:"), 238, 322, theme: :white)
+    type_number = GameData::Type.get(hidden_power[0]).icon_position
+    draw_image(@bitmaps[:types], 350, 320,
+               0, type_number * GameData::Type::ICON_SIZE[1],
+               *GameData::Type::ICON_SIZE)
+    draw_text(_INTL("Power: {1}", hidden_power[1]), 490, 326,
+              align: :right, theme: :black)
+  end
+
+  # The old summary screen toggled this display from its Skills page action.
+  # v22 uses ACTION for the same shortcut while the Skills page is open.
+  alias epui_v22_update_interaction update_interaction
+  def update_interaction(input)
+    if input == Input::ACTION && @page == :skills && @mode != :in_battle &&
+       $game_switches[Settings::ENHANCED_STATS_SWITCH]
+      @epui_enhanced_stats = !@epui_enhanced_stats
       pbPlayDecisionSE
-      return true
+      refresh
+      return nil
     end
-    return enhanced_pbPageCustomUse(page_id)
+    epui_v22_update_interaction(input)
+  end
+
+  alias epui_v22_draw_input_helpers draw_input_helpers
+  def draw_input_helpers
+    epui_v22_draw_input_helpers
+    return if @page != :skills || @mode == :in_battle
+    return if !$game_switches[Settings::ENHANCED_STATS_SWITCH]
+    draw_input_icon(Graphics.width - 8, Graphics.height - 106,
+                    Input::ACTION, _INTL("Enhanced Stats"),
+                    align: :right, theme: :white)
   end
 
   #-----------------------------------------------------------------------------
-  # Aliased to add Legacy data display.
+  # Legacy Data screen overlay.
   #-----------------------------------------------------------------------------
-  alias enhanced_pbStartScene pbStartScene
-  def pbStartScene(*args)
-    if Settings::SUMMARY_LEGACY_DATA
-      UIHandlers.edit_hash(:summary, :page_memo, "options", 
-        [:item, :nickname, :pokedex, _INTL("View Legacy"), :mark]
-      )
-    end
-    @statToggle = false
-    enhanced_pbStartScene(*args)
-    @sprites["legacy_overlay"] = BitmapSprite.new(Graphics.width, Graphics.height, @viewport)
-    pbSetSystemFont(@sprites["legacy_overlay"].bitmap)
-    @sprites["legacyicon"] = PokemonIconSprite.new(@pokemon, @viewport)
-    @sprites["legacyicon"].setOffset(PictureOrigin::CENTER)
-    @sprites["legacyicon"].visible = false
+  alias epui_v22_initialize_sprites initialize_sprites
+  def initialize_sprites
+    epui_v22_initialize_sprites
+    @sprites[:legacy_overlay] = BitmapSprite.new(Graphics.width, Graphics.height, @viewport)
+    @sprites[:legacy_overlay].z = 1500
+    @sprites[:legacy_overlay].visible = false
+    pbSetSystemFont(@sprites[:legacy_overlay].bitmap)
+    @sprites[:legacy_icon] = PokemonIconSprite.new(@pokemon, @viewport)
+    @sprites[:legacy_icon].setOffset(PictureOrigin::CENTER)
+    @sprites[:legacy_icon].z = 1501
+    @sprites[:legacy_icon].visible = false
   end
 
-  alias enhanced_pbPageCustomOption pbPageCustomOption
-  def pbPageCustomOption(cmd)
-    if cmd == _INTL("View Legacy")
-      pbLegacyMenu
-      return true
-    end
-    return enhanced_pbPageCustomOption(cmd)
-  end
-  
-  #-----------------------------------------------------------------------------
-  # Legacy data menu.
-  #-----------------------------------------------------------------------------
-  TOTAL_LEGACY_PAGES = 3
-  
-  def pbLegacyMenu    
-    base    = Color.new(64, 64, 64)
-    shadow  = Color.new(176, 176, 176)
-    base2   = Color.new(248, 248, 248)
-    shadow2 = Color.new(64, 64, 64)
-    path = Settings::POKEMON_UI_GRAPHICS_PATH
-    legacy_overlay = @sprites["legacy_overlay"].bitmap
-    legacy_overlay.clear
-    ypos = 62
+  def show_legacy_data
+    return if !Settings::SUMMARY_LEGACY_DATA
+    return if !@pokemon
+    legacy_overlay = @sprites[:legacy_overlay]
+    legacy_icon = @sprites[:legacy_icon]
+    legacy_overlay.bitmap.clear
+    legacy_overlay.visible = true
+    legacy_icon.pokemon = @pokemon
+    legacy_icon.x = 64
+    legacy_icon.y = 126
+    legacy_icon.visible = true
     index = 0
-    @sprites["legacyicon"].x = 64
-    @sprites["legacyicon"].y = ypos + 64
-    @sprites["legacyicon"].pokemon = @pokemon
-    @sprites["legacyicon"].visible = true
-    data = @pokemon.legacy_data
-    dorefresh = true
+    needs_refresh = true
     loop do
       Graphics.update
       Input.update
-      pbUpdate
-      textpos = []
-      imagepos = []
-      if Input.trigger?(Input::BACK)
-        break
-      elsif Input.trigger?(Input::UP) && index > 0
+      update_visuals
+      break if Input.trigger?(Input::BACK)
+      if Input.trigger?(Input::UP) && index > 0
         index -= 1
         pbPlayCursorSE
-        dorefresh = true
-      elsif Input.trigger?(Input::DOWN) && index < TOTAL_LEGACY_PAGES - 1
+        needs_refresh = true
+      elsif Input.trigger?(Input::DOWN) && index < 2
         index += 1
         pbPlayCursorSE
-        dorefresh = true
+        needs_refresh = true
       end
-      if dorefresh
-        case index
-        when 0  # General
-          name = _INTL("General")
-          hour = data[:party_time].to_i / 60 / 60
-          min  = data[:party_time].to_i / 60 % 60
-          addltext = [
-            [_INTL("Total time in party:"),    "#{hour} hrs #{min} min"],
-            [_INTL("Items consumed:"),         data[:item_count]],
-            [_INTL("Moves learned:"),          data[:move_count]],
-            [_INTL("Eggs produced:"),          data[:egg_count]],
-            [_INTL("Number of times traded:"), data[:trade_count]]
-          ]
-        when 1  # Battle History
-          name = _INTL("Battle History")
-          addltext = [
-            [_INTL("Opponents defeated:"),        data[:defeated_count]],
-            [_INTL("Number of times fainted:"),   data[:fainted_count]],
-            [_INTL("Supereffective hits dealt:"), data[:supereff_count]],
-            [_INTL("Critical hits dealt:"),       data[:critical_count]],
-            [_INTL("Total number of retreats:"),  data[:retreat_count]]
-          ]
-        when 2  # Team History
-          name = _INTL("Team History")
-          addltext = [
-            [_INTL("Trainer battle victories:"),        data[:trainer_count]],
-            [_INTL("Gym Leader battle victories:"),     data[:leader_count]],
-            [_INTL("Wild legendary battle victories:"), data[:legend_count]],
-            [_INTL("Total Hall of Fame inductions:"),   data[:champion_count]],
-            [_INTL("Total draws or losses:"),           data[:loss_count]]
-          ]
-        end
-        textpos.push([_INTL("{1}'S LEGACY", @pokemon.name.upcase), 295, ypos + 38, :center, base2, shadow2],
-                     [name, Graphics.width / 2, ypos + 90, :center, base, shadow])
-        addltext.each_with_index do |txt, i|
-          textY = ypos + 134 + (i * 32)
-          textpos.push([txt[0], 38, textY, :left, base, shadow])
-          textpos.push([_INTL("{1}", txt[1]), Graphics.width - 38, textY, :right, base, shadow])
-        end
-        imagepos.push([path + "bg_legacy", 0, ypos])
-        if index > 0
-          imagepos.push([path + "arrows_legacy", 118, ypos + 84, 0, 0, 32, 32])
-        end
-        if index < TOTAL_LEGACY_PAGES - 1
-          imagepos.push([path + "arrows_legacy", 362, ypos + 84, 32, 0, 32, 32])
-        end
-        legacy_overlay.clear
-        pbDrawImagePositions(legacy_overlay, imagepos)
-        pbDrawTextPositions(legacy_overlay, textpos)
-        dorefresh = false
+      if needs_refresh
+        draw_legacy_data_page(index)
+        needs_refresh = false
       end
     end
-    legacy_overlay.clear
-    @sprites["legacyicon"].visible = false
+    legacy_overlay.bitmap.clear
+    legacy_overlay.visible = false
+    legacy_icon.visible = false
   end
-  
-  #-----------------------------------------------------------------------------
-  # Enhanced stats display.
-  #-----------------------------------------------------------------------------
-  def drawEnhancedStats
-    overlay = @sprites["overlay"].bitmap
-    base   = Color.new(248, 248, 248)
-    shadow = Color.new(104, 104, 104)
-    base2 = Color.new(64, 64, 64)
-    shadow2 = Color.new(176, 176, 176)
-    index = 0
-    ev_total = 0
-    iv_total = 0
-    textpos = []
-    GameData::Stat.each_main do |s|
-      case s.id
-      when :HP then xpos, ypos, align = 292, 82, :center
-      else xpos, ypos, align = 248, 94 + (32 * index), :left
-      end
-      name = (s.id == :SPECIAL_ATTACK) ? "Sp. Atk" : (s.id == :SPECIAL_DEFENSE) ? "Sp. Def" : s.name
-      statshadow = shadow
-      if !@pokemon.shadowPokemon? || @pokemon.heartStage <= 3
-        @pokemon.nature_for_stats.stat_changes.each do |change|
-          next if s.id != change[0]
-          if change[1] > 0
-            statshadow = Color.new(136, 96, 72)
-          elsif change[1] < 0
-            statshadow = Color.new(64, 120, 152)
-          end
-        end
-      end
-      textpos.push(
-        [_INTL("{1}", name), xpos, ypos, align, base, statshadow],
-        [_INTL("|"), 424, ypos, :right, base2, shadow2],
-        [@pokemon.ev[s.id].to_s, 408, ypos, :right, base2, shadow2],
-        [@pokemon.iv[s.id].to_s, 456, ypos, :right, base2, shadow2]
-      )
-      ev_total += @pokemon.ev[s.id]
-      iv_total += @pokemon.iv[s.id]
-      index += 1
-    end
-    textpos.push(
-      [_INTL("EV/IV Total"), 224, 290, :left, base, shadow],
-      [sprintf("%d  |  %d", ev_total, iv_total), 434, 290, :center, base2, shadow2],
-      [_INTL("EV's Remaining:"), 224, 322, :left, base2, shadow2],
-      [sprintf("%d/%d", Pokemon::EV_LIMIT - ev_total, Pokemon::EV_LIMIT), 444, 322, :center, base2, shadow2],
-      [_INTL("Hidden Power Type:"), 224, 354, :left, base2, shadow2]
-    )
-    pbDrawTextPositions(overlay, textpos)
-    if @pokemon.hp > 0
-      w = @pokemon.hp * 96 / @pokemon.totalhp.to_f
-      w = 1 if w < 1
-      w = ((w / 2).round) * 2
-      hpzone = 0
-      hpzone = 1 if @pokemon.hp <= (@pokemon.totalhp / 2).floor
-      hpzone = 2 if @pokemon.hp <= (@pokemon.totalhp / 4).floor
-      imagepos = [
-        ["Graphics/UI/Summary/overlay_hp", 360, 110, 0, hpzone * 6, w, 6]
+
+  def draw_legacy_data_page(index)
+    data = @pokemon.legacy_data
+    base = Color.new(64, 64, 64)
+    shadow = Color.new(176, 176, 176)
+    base2 = Color.new(248, 248, 248)
+    shadow2 = Color.new(64, 64, 64)
+    path = Settings::POKEMON_UI_GRAPHICS_PATH
+    ypos = 62
+    case index
+    when 0
+      name = _INTL("General")
+      hours = data[:party_time].to_i / 60 / 60
+      minutes = data[:party_time].to_i / 60 % 60
+      entries = [
+        [_INTL("Total time in party:"), "#{hours} hrs #{minutes} min"],
+        [_INTL("Items consumed:"), data[:item_count]],
+        [_INTL("Moves learned:"), data[:move_count]],
+        [_INTL("Eggs produced:"), data[:egg_count]],
+        [_INTL("Number of times traded:"), data[:trade_count]]
       ]
-      pbDrawImagePositions(overlay, imagepos)
+    when 1
+      name = _INTL("Battle History")
+      entries = [
+        [_INTL("Opponents defeated:"), data[:defeated_count]],
+        [_INTL("Number of times fainted:"), data[:fainted_count]],
+        [_INTL("Supereffective hits dealt:"), data[:supereff_count]],
+        [_INTL("Critical hits dealt:"), data[:critical_count]],
+        [_INTL("Total number of retreats:"), data[:retreat_count]]
+      ]
+    else
+      name = _INTL("Team History")
+      entries = [
+        [_INTL("Trainer battle victories:"), data[:trainer_count]],
+        [_INTL("Gym Leader battle victories:"), data[:leader_count]],
+        [_INTL("Wild legendary battle victories:"), data[:legend_count]],
+        [_INTL("Total Hall of Fame inductions:"), data[:champion_count]],
+        [_INTL("Total draws or losses:"), data[:loss_count]]
+      ]
     end
-    hiddenpower = pbHiddenPower(@pokemon)
-    type_number = GameData::Type.get(hiddenpower[0]).icon_position
-    type_rect = Rect.new(0, type_number * 28, 64, 28)
-    overlay.blt(428, 351, @typebitmap.bitmap, type_rect)
+    textpos = [
+      [_INTL("{1}'S LEGACY", @pokemon.name.upcase),
+       295, ypos + 38, :center, base2, shadow2],
+      [name, Graphics.width / 2, ypos + 90, :center, base, shadow]
+    ]
+    entries.each_with_index do |entry, i|
+      text_y = ypos + 134 + (i * 32)
+      textpos.push([entry[0], 38, text_y, :left, base, shadow])
+      textpos.push([_INTL("{1}", entry[1]), Graphics.width - 38,
+                    text_y, :right, base, shadow])
+    end
+    imagepos = [[path + "bg_legacy", 0, ypos]]
+    imagepos.push([path + "arrows_legacy", 118, ypos + 84, 0, 0, 32, 32]) if index > 0
+    imagepos.push([path + "arrows_legacy", 362, ypos + 84, 32, 0, 32, 32]) if index < 2
+    bitmap = @sprites[:legacy_overlay].bitmap
+    bitmap.clear
+    pbDrawImagePositions(bitmap, imagepos)
+    pbDrawTextPositions(bitmap, textpos)
   end
 end
+
+#===============================================================================
+# Add the Legacy Data option to the native v22 summary interaction menu.
+#===============================================================================
+class UI::PokemonSummary
+  ACTIONS.add(:view_legacy_data, {
+    :effect => proc { |screen| screen.visuals.show_legacy_data }
+  })
+end
+
+MenuHandlers.add(:summary_screen_interact, :view_legacy_data, {
+  "name"      => _INTL("View Legacy"),
+  "order"     => 60,
+  "condition" => proc { |screen| next Settings::SUMMARY_LEGACY_DATA },
+  "action"    => :view_legacy_data
+})
