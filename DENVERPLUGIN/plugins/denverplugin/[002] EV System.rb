@@ -50,6 +50,24 @@ class Pokemon
     ret.evp = evp.clone
     return ret
   end
+
+  # Keep the Shadow Pokémon purification path compatible with the shared cap.
+  # This also safely handles saved EVs carried by older save files.
+  def add_evs(added_evs)
+    total = denverplugin_total_evs
+    GameData::Stat.each_main do |stat|
+      stat_id = stat.id
+      amount = [added_evs[stat_id].to_i, 0].max
+      max_for_stat = Pokemon::EV_STAT_LIMIT - ev[stat_id] - evp[stat_id]
+      max_for_total = Pokemon::EV_LIMIT - total
+      amount = [amount, [max_for_stat, 0].max].min
+      amount = [amount, [max_for_total, 0].max].min
+      next if amount <= 0
+      ev[stat_id] += amount
+      total += amount
+    end
+    calc_stats
+  end
 end
 
 #===============================================================================
@@ -167,10 +185,14 @@ def pbRaiseHappinessAndLowerEV(pkmn, screen, stat, qty, messages)
   pkmn.calc_stats if ev_removed > 0
 
   screen.refresh
-  # Keep the original three message variants: happiness + training reduction,
-  # happiness only, or training reduction only.
-  message_index = 2 - ((h) ? 0 : 2) - 1
-  screen.show_message(messages[message_index])
+  stat_name = GameData::Stat.get(stat).name
+  if h
+    screen.show_message(_INTL("{1} became more friendly. Its {2} training points decreased!",
+                              pkmn.name, stat_name))
+  else
+    screen.show_message(_INTL("{1}'s {2} training points decreased!",
+                              pkmn.name, stat_name))
+  end
   return true
 end
 
