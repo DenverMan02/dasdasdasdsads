@@ -37,6 +37,19 @@ the game must be run locally to verify RPG Maker behavior.
 - [ ] With distribution mode off, PageUp/PageDown (or mapped QUICK_UP/QUICK_DOWN shoulder buttons) changes the selected Pokémon.
 - [ ] Changing Pokémon clears distribution mode and the selected row.
 - [ ] The seventh row displays only the applied EV total, with no second maximum number.
+## Debug editor
+
+- [ ] The EV / EVP editor appears under Debug → Pokémon → Level/stats... in the party and Pokémon storage menus.
+- [ ] Each stat displays its current applied EV and available EVP values.
+- [ ] Setting applied EVs cannot make EV + EVP exceed 252 for that stat.
+- [ ] Setting applied EVs cannot make total applied EVs exceed 510.
+- [ ] The allowed applied-EV maximum accounts for both the stat's current EVP and applied EVs in all other stats.
+- [ ] Setting EVPs cannot make EV + EVP exceed 252 for that stat; EVP values are not restricted by the global 510 applied-EV limit.
+- [ ] Clearing one stat sets both its EV and EVP values to zero.
+- [ ] Clearing all resets all six EV and EVP values to zero.
+- [ ] Applied-EV changes recalculate stats; EVP-only changes leave calculated stats unchanged.
+- [ ] The edited values persist after saving and reloading.
+
 ## EV-reducing berries
 
 - [ ] 10 EVP + 10 EV, one berry -> 0 EVP + 10 EV.
