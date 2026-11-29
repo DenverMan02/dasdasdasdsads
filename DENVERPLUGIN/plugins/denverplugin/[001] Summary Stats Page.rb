@@ -78,10 +78,20 @@ class UI::PokemonSummaryVisuals
         selected_y = Settings::DENVERPLUGIN_STATS_FIRST_ROW_Y +
                      (row_index * Settings::DENVERPLUGIN_STATS_ROW_SPACING)
         highlight = Color.new(112, 56, 160, 112)
+        highlight_x = Settings::DENVERPLUGIN_STATS_LABEL_X - 8
+        highlight_y = selected_y + Settings::DENVERPLUGIN_STATS_SELECTOR_Y_OFFSET
+        highlight_width = Settings::DENVERPLUGIN_STATS_SELECTOR_WIDTH
+        highlight_height = 30
+        # Draw the highlight in two overlapping bars, leaving a transparent
+        # 2x2 pixel cutout at each corner to match the stat-block shape.
         @sprites[:overlay].bitmap.fill_rect(
-          Rect.new(Settings::DENVERPLUGIN_STATS_LABEL_X - 8,
-                   selected_y + Settings::DENVERPLUGIN_STATS_SELECTOR_Y_OFFSET,
-                   Settings::DENVERPLUGIN_STATS_SELECTOR_WIDTH, 30),
+          Rect.new(highlight_x + 2, highlight_y,
+                   highlight_width - 4, highlight_height),
+          highlight
+        )
+        @sprites[:overlay].bitmap.fill_rect(
+          Rect.new(highlight_x, highlight_y + 2,
+                   highlight_width, highlight_height - 4),
           highlight
         )
       end
