@@ -8,8 +8,7 @@
 # Keep the native Ribbons page and replace only its drawing methods.
 UI::PokemonSummaryVisuals::PAGE_HANDLERS[:ribbons][:draw] = [
   :draw_common_page_contents,
-  :draw_memento_summary,
-  :draw_input_helpers
+  :draw_memento_summary
 ]
 
 
@@ -341,7 +340,7 @@ class UI::PokemonSummaryVisuals
     ids.push(:sort, :cancel)
     commands.push(_INTL("Sort mementos"), _INTL("Cancel"))
     pbPlayDecisionSE
-    command = pbShowCommands(commands, 0)
+    command = pbShowCommands(nil, commands, -1, 0)
     return nil if command < 0 || command >= ids.length
 
     case ids[command]
@@ -375,7 +374,7 @@ class UI::PokemonSummaryVisuals
       end
       sort_options.push([:all, _INTL("All mementos")])
       sort_options.push([:cancel, _INTL("Cancel")])
-      sort_command = pbShowCommands(sort_options.map { |option| option[1] }, 0)
+      sort_command = pbShowCommands(nil, sort_options.map { |option| option[1] }, -1, 0)
       if sort_command >= 0 && sort_command < sort_options.length - 1
         @memento_filter = (sort_options[sort_command][0] == :all) ? nil : sort_options[sort_command][0]
         return :refresh
@@ -412,7 +411,7 @@ class UI::PokemonSummaryVisuals
       pbMessage(_INTL("This memento has multiple ranks.\nWhich title should be conferred?"))
       commands = title_choices.map { |choice| GameData::Ribbon.get(choice[0]).title_upcase(@pokemon) }
       commands.push(_INTL("Cancel"))
-      command = pbShowCommands(commands, 0)
+      command = pbShowCommands(nil, commands, -1, 0)
       return false if command < 0 || command >= title_choices.length
       memento_id = title_choices[command][0]
     end
