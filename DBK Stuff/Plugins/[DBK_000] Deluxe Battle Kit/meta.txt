@@ -7,7 +7,7 @@ Credits    = Lucidious89
 # Essentials v22 development preview. The initial settings/effect registry,
 # capture and Bag adapters, wild-Pokémon editing rules, Wild Boss Attributes,
 # non-native battle-rule adapters, and Basic/Long databox styles are ported.
-# Native v22 rules are reused rather than duplicated. Midbattle Scripting is
-# intentionally deferred; Mega/Primal extras, compiler/editor tools, damage,
-# move/AI extensions, Shadow patterns, remaining utilities and debug tools
-# are still incomplete. The v21.1 Hotfixes dependency has been removed.
+# Native v22 rules are reused rather than duplicated. Remaining active scope:
+# animated sprite overlays, Shadow Pokémon overlays, wild Mega Evolution,
+# and custom Mega/Primal animations. Other unported DBK systems are parked.
+# The v21.1 Hotfixes dependency has been removed.
