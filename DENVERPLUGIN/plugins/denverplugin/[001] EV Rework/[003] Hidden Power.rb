@@ -16,8 +16,10 @@ class Pokemon
       return @hidden_power_type
     end
 
-    available_types = GameData::Type.each.select do |type|
-      !type.pseudo_type && ![:NORMAL, :SHADOW].include?(type.id)
+    available_types = []
+    GameData::Type.each do |type|
+      next if type.pseudo_type || [:NORMAL, :SHADOW].include?(type.id)
+      available_types.push(type)
     end
     raise "No valid default Hidden Power types are registered." if available_types.empty?
     @hidden_power_type = available_types.sample.id
