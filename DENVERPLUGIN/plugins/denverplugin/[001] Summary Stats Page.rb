@@ -12,7 +12,7 @@ class UI::PokemonSummaryVisuals
   ]
 
   #-----------------------------------------------------------------------------
-  # Additional Stats page.
+  # Additional EVS page.
   #-----------------------------------------------------------------------------
   PAGE_HANDLERS.add(:denverplugin_stats, {
     :name        => proc { next _INTL("EVS") },
@@ -121,7 +121,7 @@ class UI::PokemonSummaryVisuals
   end
 
   #-----------------------------------------------------------------------------
-  # Stats page controls.
+  # EVS page controls.
   #
   # With no stat selected, Left/Right retain normal page navigation. Up/Down
   # selects a stat. With a stat selected, Left moves one applied EV back into
