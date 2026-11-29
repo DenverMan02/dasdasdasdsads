@@ -23,18 +23,20 @@ the game must be run locally to verify RPG Maker behavior.
 
 ## EVS page controls
 
-- [ ] With no selection, Left/Right change summary pages.
-- [ ] Down selects Attack; Up selects HP when nothing is selected.
-- [ ] The selected stat row is highlighted.
-- [ ] Right converts one EVP into one EV.
-- [ ] Left converts one EV back into one EVP.
+- [ ] With distribution mode off, Up/Down retain their normal Summary-screen behavior.
+- [ ] With distribution mode off, Use enters EVP distribution mode instead of opening the native interaction menu.
+- [ ] Entering distribution mode highlights Attack by default.
+- [ ] In distribution mode, Up/Down moves the highlight between the six stat rows.
+- [ ] Right converts one EVP into one applied EV.
+- [ ] Left converts one applied EV back into one EVP.
+- [ ] The next/right shoulder (QUICK_DOWN) converts up to 10 EVPs into applied EVs for the selected stat.
+- [ ] The previous/left shoulder (QUICK_UP) converts up to 10 applied EVs back into EVPs for the selected stat.
+- [ ] Shoulder adjustments transfer fewer than 10 when that is all that can be transferred, and never exceed the 252-per-stat combined cap or 510 applied-EV total cap.
 - [ ] Conversion never changes the combined EV + EVP amount for that stat.
-- [ ] Conversion cannot apply more than 510 total EVs.
-- [ ] Use removes the highlight; Left/Right then navigate summary pages again.
-- [ ] Back removes the highlight without exiting the summary; Back again exits normally.
-- [ ] PageUp/PageDown (or mapped QUICK_UP/QUICK_DOWN shoulder buttons) changes the selected Pokémon; the selection highlight resets.
+- [ ] Use or Back leaves distribution mode and removes the highlight; Back again exits the summary normally.
+- [ ] With distribution mode off, PageUp/PageDown (or mapped QUICK_UP/QUICK_DOWN shoulder buttons) changes the selected Pokémon.
+- [ ] Changing Pokémon clears distribution mode and the selected row.
 - [ ] The seventh row displays only the applied EV total, with no second maximum number.
-
 ## EV-reducing berries
 
 - [ ] 10 EVP + 10 EV, one berry -> 0 EVP + 10 EV.
