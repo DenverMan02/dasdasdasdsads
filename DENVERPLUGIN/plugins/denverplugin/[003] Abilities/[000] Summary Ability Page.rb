@@ -29,8 +29,18 @@ class UI::PokemonSummaryVisuals
     @denverplugin_selected_ability = nil
   end
 
-  # The temporary ability view reuses the Skills page's common header,
-  # background, title, and icon. It replaces only the Skills-page content.
+  # The temporary ability view keeps the Skills page's title and icon, but
+  # switches to the Ability artwork for its page background.
+  alias denverplugin_ability_native_page_background_filename page_background_filename
+  def page_background_filename
+    if @page == :skills && @denverplugin_ability_subpage
+      return "bg_ability" if pbResolveBitmap(graphics_folder + "bg_ability")
+      return "bg_skills"
+    end
+    denverplugin_ability_native_page_background_filename
+  end
+
+  # The temporary ability view replaces only the Skills-page content.
   alias denverplugin_ability_native_draw_page_contents draw_page_contents
   def draw_page_contents
     if @page == :skills && @denverplugin_ability_subpage
@@ -101,46 +111,25 @@ class UI::PokemonSummaryVisuals
 end
 
 #-----------------------------------------------------------------------------
-# Summary interaction: choose from the abilities this Pokémon's species/form
-# can have, then display the selected ability without changing the Pokémon.
+# Summary interaction: display the Pokémon's currently assigned ability,
+# then preview it without changing the Pokémon's actual ability.
 #-----------------------------------------------------------------------------
 
 UI::PokemonSummary::ACTIONS.add(:denverplugin_choose_ability_preview, {
   :effect => proc { |screen|
-    menu_options = {
-      :available_abilities => _INTL("Abilities the Pokémon currently has"),
-      :cancel              => _INTL("Cancel")
-    }
-    choice = screen.show_menu(_INTL("View abilities"), menu_options, 0)
-    next if choice != :available_abilities
+    # Essentials has one currently assigned ability per Pokémon. Use that
+    # value, rather than getAbilityList (which lists the species' possibilities).
+    current_ability = screen.pokemon.ability
+    next if !current_ability
 
-    ability_list = screen.pokemon.getAbilityList
-    if ability_list.empty?
-      screen.show_message(_INTL("This Pokémon has no available abilities."))
-      next
-    end
+    # show_choice displays only the right-side command window, with no
+    # left-hand speech-box prompt. Back returns -1 for an Array of options.
+    ability_options = [current_ability.name]
+    selected_index = screen.show_choice(ability_options, 0)
+    next if selected_index.nil? || selected_index < 0
+    next if selected_index >= ability_options.length
 
-    ability_commands = {}
-    ability_list.each do |ability_entry|
-      ability_id = ability_entry[0]
-      ability_index = ability_entry[1]
-      ability_name = GameData::Ability.get(ability_id).name
-      ability_name = "(H) " + ability_name if ability_index >= 2
-      ability_commands[ability_index] = ability_name
-    end
-
-    current_index = screen.pokemon.ability_index
-    default_index = ability_commands.keys.index(current_index) || 0
-    selected_index = screen.show_menu(
-      _INTL("Choose an ability."),
-      ability_commands,
-      default_index
-    )
-    next if selected_index.nil?
-
-    selected_entry = ability_list.find { |entry| entry[1] == selected_index }
-    next if !selected_entry
-    next if !screen.visuals.denverplugin_show_ability_subpage(selected_entry[0])
+    next if !screen.visuals.denverplugin_show_ability_subpage(current_ability.id)
     screen.refresh
   }
 })

@@ -112,14 +112,17 @@ the game must be run locally to verify RPG Maker behavior.
 - [ ] No separate Ability page, title, or icon is added; the normal Skills page title/icon remain unchanged.
 - [ ] Pressing Use on Skills opens a custom menu with **Abilities the Pokémon currently has** and **Cancel**.
 - [ ] Choosing Cancel closes the menu without changing the page or Pokémon.
-- [ ] Choosing **Abilities the Pokémon currently has** opens a list built from `getAbilityList` for the Pokémon's current species/form.
-- [ ] The ability list includes regular and hidden abilities; hidden abilities are marked `(H)`.
-- [ ] Choosing an ability displays that selected ability's name and description on the Skills page.
+- [ ] Pressing Use opens only a right-side command list; no prompt or speech-box text appears on the left.
+- [ ] The right-side list contains only the Pokémon's currently assigned ability, not every ability available to its species/form.
+- [ ] A Watchog whose current ability is Run Away shows only Run Away in the list.
+- [ ] Choosing the listed ability immediately displays its name and description on the Skills page.
 - [ ] Previewing a different ability does not change `pokemon.ability`, `ability_id`, or `ability_index`.
 - [ ] Pressing Use while viewing an ability restores the normal Skills page.
 - [ ] Navigating left or right to another Summary page also restores the normal Skills page.
 - [ ] Changing Pokémon clears the ability preview.
 - [ ] The **Ability** label and ability name are 2 pixels higher than their previous position.
+- [ ] While the ability preview is active, the page background uses `bg_ability` when present and falls back to `bg_skills` when absent.
+- [ ] The Skills page title and page icon remain unchanged during the preview.
 - [ ] The formatted ability description remains at its original Y position and wraps correctly.
 - [ ] A Pokémon with no available abilities displays a message and does not crash.
 

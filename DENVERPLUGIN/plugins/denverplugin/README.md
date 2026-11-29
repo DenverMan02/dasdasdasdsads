@@ -118,12 +118,10 @@ The `[003] Abilities/[000] Summary Ability Page.rb` script turns the native
 **Skills** page into a temporary ability-description view. It does not add a
 new Summary page, title, or icon.
 
-Press **Use** on Skills to open a custom menu with **Abilities the Pokémon
-currently has** and **Cancel**. Choosing the first option opens a second menu
-built from `Pokemon#getAbilityList`, including regular and hidden abilities
-available to that Pokémon's current species/form. Selecting one displays its
-name and full description on the Skills page. Hidden abilities are marked
-`(H)` in the selection list.
+Press **Use** on Skills to open a right-side list containing the Pokémon's
+currently assigned ability. It does not use `Pokemon#getAbilityList`, which
+contains every ability the species/form could have. Selecting the listed
+ability immediately displays its name and full description on the Skills page.
 
 This is a read-only preview: choosing an ability does not change the Pokémon's
 actual ability or ability index. Press **Use** while viewing an ability, or
@@ -131,8 +129,9 @@ navigate to another Summary page, to restore the normal Skills page. Changing
 Pokémon also clears the temporary view. The ability heading and name are drawn
 2 pixels higher than before; the description remains at its original position.
 
-No extra graphics are required. The normal Skills background, page title, and
-page icon are reused.
+The preview uses the `bg_ability` Summary background when that graphic exists,
+falling back to `bg_skills`. The Skills page's normal title and page icon are
+kept; no extra Summary tab is added.
 
 ### Original resource inspiration
 
