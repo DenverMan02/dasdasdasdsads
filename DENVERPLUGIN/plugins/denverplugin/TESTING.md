@@ -75,6 +75,18 @@ the game must be run locally to verify RPG Maker behavior.
 - [ ] EVP values appear in the left numeric column and applied EV values in the right numeric column.
 - [ ] The summary tab is labeled **EVS**.
 
+## Ability Page
+
+- [ ] The game loads with the Ability Page section enabled and no script errors.
+- [ ] A non-egg Pokémon has an **Ability** page between Skills and the EVS page.
+- [ ] The ability name remains inside the original ability panel on the Skills page.
+- [ ] The full ability description appears on the Ability page and is no longer drawn in the Skills panel.
+- [ ] Long ability descriptions wrap within the description area; confirm they do not cover important UI for the game's longest descriptions.
+- [ ] Pokémon with no ability display the page without an error.
+- [ ] The Ability and EVS tabs both render correctly with the custom Summary page icon sheet.
+- [ ] Without `Graphics/UI/Summary/bg_ability.png`, the Ability page uses the Skills background.
+- [ ] With a custom `bg_ability.png`, that background is used without affecting the EVS page background.
+
 ## Moves — Gen1ification
 
 - [ ] Using Hyper Beam against a target it knocks out does not apply the recharge effect; the user can select a move on its next turn.
