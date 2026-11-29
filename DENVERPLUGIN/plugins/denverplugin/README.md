@@ -41,7 +41,7 @@ configurable in that same file.
 - Right converts one EVP into one applied EV.
 - Left converts one applied EV back into one EVP.
 - Use clears the current selection.
-- The L/R shoulder buttons switch Pokémon while viewing this page.
+- PageUp/PageDown (or the mapped QUICK_UP/QUICK_DOWN shoulder buttons) switch Pokémon while viewing this page.
 - The seventh row shows total applied EVs and the 510-EV limit.
 
 The page displays applied EVs and unspent EVPs in separate columns. The current
