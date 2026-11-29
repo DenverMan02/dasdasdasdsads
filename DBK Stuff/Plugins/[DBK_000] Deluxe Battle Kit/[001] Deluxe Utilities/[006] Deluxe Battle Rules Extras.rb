@@ -281,15 +281,51 @@ module BattleCreationHelperMethods
   end
 end
 
-# Display custom intro text in place of Essentials' default challenge/appearance
-# line. The native send-out messages and animations remain untouched.
+# Display custom intro and send-out text using the v22 Battle methods.
+# The native Battle::Visuals intro animation is left intact.
 class Battle
-  alias dbk_v22_pbStartBattleFirstMessage pbStartBattleFirstMessage
-  def pbStartBattleFirstMessage
-    return dbk_v22_pbStartBattleFirstMessage if !@introText || @introText.to_s.empty?
+  alias dbk_v22_pbStartBattleSendOut_with_intro pbStartBattleSendOut
+  def pbStartBattleSendOut(sendOuts)
+    if !@introText || @introText.to_s.empty?
+      return dbk_v22_pbStartBattleSendOut_with_intro(sendOuts)
+    end
+
     foes = trainerBattle? ? (@opponent || []) : pbParty(1)
-    names = foes.map { |foe| trainerBattle? ? foe.full_name : foe.name }
-    pbDisplayPaused(_INTL(@introText.to_s, *names))
+    foe_names = foes.map { |foe| trainerBattle? ? foe.full_name : foe.name }
+    pbDisplayPaused(_INTL(@introText.to_s, *foe_names))
+
+    [1, 0].each do |side|
+      next if side == 1 && wildBattle?
+      message = ""
+      to_send_out = []
+      trainers = (side == 0) ? @player.reverse : @opponent
+      trainers.each_with_index do |trainer, i|
+        message += "\\r\\n" if message.length > 0
+        if side == 0 && i == trainers.length - 1
+          message += "Go! "
+          sent = sendOuts[side][0]
+        else
+          message += "#{trainer.full_name} sent out "
+          sent = (side == 0) ? sendOuts[0][1] : sendOuts[1][i]
+        end
+        sent.each_with_index do |idx_battler, j|
+          if j > 0
+            message += (j == sent.length - 1) ? " and " : ", "
+          end
+          battler = @battlers[idx_battler]
+          if battler.respond_to?(:name_title)
+            message += battler.name_title
+          else
+            message += battler.name
+          end
+        end
+        message += "!"
+        to_send_out.concat(sent)
+      end
+      pbDisplayBrief(_INTL("{1}", message)) if message.length > 0
+      animations = to_send_out.map { |idx_battler| [idx_battler, @battlers[idx_battler].pokemon] }
+      pbSendOut(animations, true) if !animations.empty?
+    end
   end
 end
 
@@ -459,9 +495,11 @@ class Battle::Visuals::Animation::Intro
         sprite.setDelta(0, 0, delta_y)
         sprite.moveDelta(0, appearTime - 3, 0, (delta_y * deltaMult).floor)
         frame_height = (height / appearTime).floor
+        visible_height = 0
         appearTime.times do |i|
           if i + 1 < appearTime
-            sprite.setSrcSize(i, bitmap.width, (i + 1) * frame_height)
+            sprite.setSrcSize(i, bitmap.width, visible_height)
+            visible_height += frame_height
           else
             sprite.setSrcSize(i, bitmap.width, height)
           end
