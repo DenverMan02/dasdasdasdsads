@@ -1,7 +1,5 @@
 Name       = [MUI] Improved Mementos
-Version    = 1.0.4
-Essentials = 21.1
-Requires   = Modular UI Scenes,2.0.8
-Requires   = Deluxe Battle Kit,1.2.6
+Version    = 1.0.4-v22.0
+Essentials = 22.0
 Website    = https://eeveeexpo.com/resources/1381/
 Credits    = Lucidious89
