@@ -79,10 +79,9 @@ module Settings
   #-----------------------------------------------------------------------------
   ENHANCED_STATS_SWITCH = 65
 
-  # The stat label starts at this X coordinate. The three value columns are
-  # right-aligned to their respective X coordinates, with no column headings.
+  # The stat names start at LABEL_X. EV and IV are right-aligned to their
+  # configured X coordinates. The calculated stat-value column is not shown.
   EPUI_ENHANCED_STATS_LABEL_X = 238
-  EPUI_ENHANCED_STATS_VALUE_X = 356
   EPUI_ENHANCED_STATS_EV_X    = 426
   EPUI_ENHANCED_STATS_IV_X    = 496
 
