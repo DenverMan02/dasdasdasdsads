@@ -6,6 +6,11 @@
 #===============================================================================
 
 class UI::PokemonSummaryVisuals
+  DENVERPLUGIN_STATS_STAT_IDS = [
+    :ATTACK, :DEFENSE, :SPECIAL_ATTACK,
+    :SPECIAL_DEFENSE, :SPEED, :HP
+  ]
+
   #-----------------------------------------------------------------------------
   # Additional Stats page.
   #-----------------------------------------------------------------------------
@@ -63,31 +68,164 @@ class UI::PokemonSummaryVisuals
   end
 
   #-----------------------------------------------------------------------------
-  # Stats table.
-  # The current layout is preserved during the extraction. The planned EV
-  # editor redesign will replace this read-only EV/IV table separately.
+  # Interactive EV/EVP table.
   #-----------------------------------------------------------------------------
   def draw_denverplugin_stats_table
-    stat_ids = [:ATTACK, :DEFENSE, :SPECIAL_ATTACK,
-                :SPECIAL_DEFENSE, :SPEED, :HP]
-    nature_themes = {}
-    stat_ids.each { |id| nature_themes[id] = :white }
-    if !@pokemon.shadowPokemon? || @pokemon.heartStage <= 3
-      @pokemon.nature_for_stats.stat_changes.each do |change|
-        nature_themes[change[0]] = (change[1] > 0) ? :raised_stat : :lowered_stat
+    selected_stat = @denverplugin_selected_stat
+    if selected_stat
+      row_index = DENVERPLUGIN_STATS_STAT_IDS.index(selected_stat)
+      if row_index
+        selected_y = Settings::DENVERPLUGIN_STATS_FIRST_ROW_Y +
+                     (row_index * Settings::DENVERPLUGIN_STATS_ROW_SPACING)
+        highlight = Color.new(112, 56, 160, 112)
+        @sprites[:overlay].bitmap.fill_rect(
+          Rect.new(Settings::DENVERPLUGIN_STATS_LABEL_X - 8, selected_y - 1, 278, 30),
+          highlight
+        )
       end
     end
-    stat_ids.each_with_index do |stat_id, i|
+
+    DENVERPLUGIN_STATS_STAT_IDS.each_with_index do |stat_id, i|
       stat_data = GameData::Stat.get(stat_id)
       y = Settings::DENVERPLUGIN_STATS_FIRST_ROW_Y +
           (i * Settings::DENVERPLUGIN_STATS_ROW_SPACING)
+      stat_theme = :white
+      if !@pokemon.shadowPokemon? || @pokemon.heartStage <= 3
+        @pokemon.nature_for_stats.stat_changes.each do |change|
+          next if change[0] != stat_id
+          stat_theme = (change[1] > 0) ? :raised_stat : :lowered_stat
+        end
+      end
       draw_text(stat_data.name_semi_brief,
                 Settings::DENVERPLUGIN_STATS_LABEL_X, y,
-                theme: nature_themes[stat_id])
-      draw_text(@pokemon.ev[stat_id], Settings::DENVERPLUGIN_STATS_EV_X, y,
+                theme: stat_theme)
+      draw_text(@pokemon.ev[stat_id],
+                Settings::DENVERPLUGIN_STATS_EV_X, y,
                 align: :right, theme: :black)
-      draw_text(@pokemon.iv[stat_id], Settings::DENVERPLUGIN_STATS_IV_X, y,
+      draw_text(@pokemon.evp[stat_id],
+                Settings::DENVERPLUGIN_STATS_EVP_X, y,
                 align: :right, theme: :black)
     end
+
+    # Seventh row: applied EV total and the global 510-EV limit.
+    total_y = Settings::DENVERPLUGIN_STATS_FIRST_ROW_Y +
+              (DENVERPLUGIN_STATS_STAT_IDS.length * Settings::DENVERPLUGIN_STATS_ROW_SPACING)
+    draw_text(_INTL("Total EVs"),
+              Settings::DENVERPLUGIN_STATS_LABEL_X, total_y,
+              theme: :white)
+    draw_text(@pokemon.denverplugin_total_evs,
+              Settings::DENVERPLUGIN_STATS_EV_X, total_y,
+              align: :right, theme: :black)
+    draw_text(Pokemon::EV_LIMIT,
+              Settings::DENVERPLUGIN_STATS_EVP_X, total_y,
+              align: :right, theme: :black)
+  end
+
+  #-----------------------------------------------------------------------------
+  # Stats page controls.
+  #
+  # With no stat selected, Left/Right retain normal page navigation. Up/Down
+  # selects a stat. With a stat selected, Left moves one applied EV back into
+  # that stat's EVP pool and Right converts one EVP into an applied EV.
+  # Use clears the selection. L/R switch Pokémon while on this page.
+  #-----------------------------------------------------------------------------
+  alias denverplugin_native_update_input update_input
+  def update_input
+    return denverplugin_native_update_input if @page != :denverplugin_stats || @mode == :in_battle
+    if Input.repeat?(Input::UP)
+      if @denverplugin_selected_stat.nil?
+        @denverplugin_selected_stat = Input.trigger?(Input::UP) ? :HP : :ATTACK
+      else
+        index = DENVERPLUGIN_STATS_STAT_IDS.index(@denverplugin_selected_stat) || 0
+        @denverplugin_selected_stat = DENVERPLUGIN_STATS_STAT_IDS[
+          (index - 1) % DENVERPLUGIN_STATS_STAT_IDS.length
+        ]
+      end
+      pbPlayCursorSE
+      refresh
+      return nil
+    elsif Input.repeat?(Input::DOWN)
+      if @denverplugin_selected_stat.nil?
+        @denverplugin_selected_stat = :ATTACK
+      else
+        index = DENVERPLUGIN_STATS_STAT_IDS.index(@denverplugin_selected_stat) || 0
+        @denverplugin_selected_stat = DENVERPLUGIN_STATS_STAT_IDS[
+          (index + 1) % DENVERPLUGIN_STATS_STAT_IDS.length
+        ]
+      end
+      pbPlayCursorSE
+      refresh
+      return nil
+    end
+
+    if Input.repeat?(Input::LEFT)
+      if @denverplugin_selected_stat
+        if denverplugin_adjust_stat_evs(@denverplugin_selected_stat, -1)
+          pbPlayCursorSE
+          refresh
+        end
+      else
+        go_to_previous_page
+      end
+      return nil
+    elsif Input.repeat?(Input::RIGHT)
+      if @denverplugin_selected_stat
+        if denverplugin_adjust_stat_evs(@denverplugin_selected_stat, 1)
+          pbPlayCursorSE
+          refresh
+        end
+      else
+        go_to_next_page
+      end
+      return nil
+    end
+
+    # Shoulder buttons continue to let the player change Pokémon while the
+    # directional pad is being used for the stat list and EV conversion.
+    if Input.const_defined?(:L) && Input.trigger?(Input.const_get(:L))
+      return :go_to_previous_pokemon
+    elsif Input.const_defined?(:R) && Input.trigger?(Input.const_get(:R))
+      return :go_to_next_pokemon
+    end
+
+    if Input.trigger?(Input::USE)
+      if @denverplugin_selected_stat
+        @denverplugin_selected_stat = nil
+        pbPlayCancelSE
+        refresh
+        return nil
+      end
+      return update_interaction(Input::USE)
+    elsif Input.trigger?(Input::BACK)
+      return update_interaction(Input::BACK)
+    elsif Input.trigger?(Input::ACTION)
+      return update_interaction(Input::ACTION)
+    end
+    return nil
+  end
+
+  def denverplugin_adjust_stat_evs(stat_id, direction)
+    if direction > 0
+      # Convert one unspent EVP into an applied EV.
+      return false if @pokemon.evp[stat_id] <= 0
+      return false if @pokemon.ev[stat_id] >= Pokemon::EV_STAT_LIMIT
+      return false if @pokemon.denverplugin_total_evs >= Pokemon::EV_LIMIT
+      @pokemon.evp[stat_id] -= 1
+      @pokemon.ev[stat_id] += 1
+    else
+      # Convert one applied EV back into an unspent EVP.
+      return false if @pokemon.ev[stat_id] <= 0
+      @pokemon.ev[stat_id] -= 1
+      @pokemon.evp[stat_id] += 1
+    end
+    @pokemon.calc_stats
+    return true
+  end
+
+  # Reset the selection when the player changes Pokémon.
+  alias denverplugin_native_set_party_index set_party_index
+  def set_party_index(new_index)
+    @denverplugin_selected_stat = nil
+    denverplugin_native_set_party_index(new_index)
   end
 end
