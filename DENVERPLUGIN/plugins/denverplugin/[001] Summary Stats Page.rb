@@ -134,7 +134,7 @@ class UI::PokemonSummaryVisuals
     return denverplugin_native_update_input if @page != :denverplugin_stats || @mode == :in_battle
     if Input.repeat?(Input::UP)
       if @denverplugin_selected_stat.nil?
-        @denverplugin_selected_stat = Input.trigger?(Input::UP) ? :HP : :ATTACK
+        @denverplugin_selected_stat = :HP
       else
         index = DENVERPLUGIN_STATS_STAT_IDS.index(@denverplugin_selected_stat) || 0
         @denverplugin_selected_stat = DENVERPLUGIN_STATS_STAT_IDS[
