@@ -19,6 +19,12 @@ class UI::PokemonSummaryVisuals
     draw_epui_configurable_page_elements
   end
 
+  # Other Summary extensions can suppress IV ratings temporarily without
+  # disabling the setting or disturbing the rest of the configurable UI.
+  def epui_summary_iv_ratings_enabled?
+    true
+  end
+
   # This is called on the standard pages and explicitly from Egg Memo,
   # whose native page handler does not call draw_common_page_contents.
   def draw_epui_configurable_page_elements
@@ -28,7 +34,8 @@ class UI::PokemonSummaryVisuals
       pbDisplayHappiness(@pokemon, @sprites[:overlay].bitmap, x, y)
     end
     if Settings::SUMMARY_IV_RATINGS &&
-       @page == Settings::EPUI_SUMMARY_IV_PAGE
+       @page == Settings::EPUI_SUMMARY_IV_PAGE &&
+       epui_summary_iv_ratings_enabled?
       pbDisplayIVRatings(@pokemon, @sprites[:overlay].bitmap,
                          0, 0, false, Settings::EPUI_SUMMARY_IV_POSITIONS)
     end

@@ -131,7 +131,9 @@ Pokémon also clears the temporary view. The ability heading and name are drawn
 
 The preview uses the `bg_ability` Summary background when that graphic exists,
 falling back to `bg_skills`. The Skills page's normal title and page icon are
-kept; no extra Summary tab is added.
+kept; no extra Summary tab is added. When Enhanced Pokémon UI's IV ratings are
+configured for the Skills page, those stars are hidden during the ability
+preview and return when the normal Skills page is restored.
 
 ### Original resource inspiration
 

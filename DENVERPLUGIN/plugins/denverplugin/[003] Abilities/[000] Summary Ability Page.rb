@@ -52,6 +52,17 @@ class UI::PokemonSummaryVisuals
     denverplugin_ability_native_draw_page_contents
   end
 
+  # Enhanced Pokémon UI normally draws IV stars on the Skills page. The
+  # ability preview reuses that page but replaces its contents, so suppress
+  # only the IV-rating overlay while the preview is active.
+  if method_defined?(:epui_summary_iv_ratings_enabled?)
+    alias denverplugin_ability_native_epui_summary_iv_ratings_enabled? epui_summary_iv_ratings_enabled?
+    def epui_summary_iv_ratings_enabled?
+      return false if @denverplugin_ability_subpage
+      denverplugin_ability_native_epui_summary_iv_ratings_enabled?
+    end
+  end
+
   # Using the Skills page opens the custom ability menu. When the temporary
   # ability view is already open, Use returns to the normal Skills page.
   alias denverplugin_ability_native_update_interaction update_interaction
