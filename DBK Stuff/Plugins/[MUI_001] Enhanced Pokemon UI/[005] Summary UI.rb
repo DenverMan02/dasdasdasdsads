@@ -8,6 +8,60 @@
 
 class UI::PokemonSummaryVisuals
   #-----------------------------------------------------------------------------
+  # Additional purple Stats page. The source icon index is zero-based:
+  # native Skills is 1, and this page uses the seventh icon (1 + 5 = 6).
+  #-----------------------------------------------------------------------------
+  PAGE_HANDLERS.add(:epui_stats, {
+    :name        => proc { next _INTL("SKILLS") },
+    :order       => 25,
+    :icon_index  => 6,
+    :should_show => proc { |pokemon|
+      next $game_switches[Settings::ENHANCED_STATS_SWITCH]
+    },
+    :draw        => [
+      :draw_common_page_contents,
+      :draw_epui_stats_table,
+      :draw_input_helpers
+    ]
+  })
+
+  alias epui_v22_page_background_filename page_background_filename
+  def page_background_filename
+    return "bg_stats" if @page == :epui_stats
+    epui_v22_page_background_filename
+  end
+
+  def draw_epui_stats_table
+    # Follow the native Skills order, then append HP as the sixth row.
+    stat_ids = [:ATTACK, :DEFENSE, :SPECIAL_ATTACK,
+                :SPECIAL_DEFENSE, :SPEED, :HP]
+    nature_themes = {}
+    stat_ids.each { |id| nature_themes[id] = :white }
+    if !@pokemon.shadowPokemon? || @pokemon.heartStage <= 3
+      @pokemon.nature_for_stats.stat_changes.each do |change|
+        nature_themes[change[0]] = (change[1] > 0) ? :raised_stat : :lowered_stat
+      end
+    end
+    stat_ids.each_with_index do |stat_id, i|
+      stat_data = GameData::Stat.get(stat_id)
+      y = Settings::EPUI_ENHANCED_STATS_FIRST_ROW_Y +
+          (i * Settings::EPUI_ENHANCED_STATS_ROW_SPACING)
+      # HP's stat value is its maximum HP. The current HP/max HP display
+      # remains in the lower-left panel, drawn by draw_common_page_contents.
+      stat_value = (stat_id == :HP) ? @pokemon.totalhp : @pokemon.stat(stat_id)
+      draw_text(stat_data.name_semi_brief,
+                Settings::EPUI_ENHANCED_STATS_LABEL_X, y,
+                theme: nature_themes[stat_id])
+      draw_text(stat_value, Settings::EPUI_ENHANCED_STATS_VALUE_X, y,
+                align: :right, theme: :black)
+      draw_text(@pokemon.ev[stat_id], Settings::EPUI_ENHANCED_STATS_EV_X, y,
+                align: :right, theme: :black)
+      draw_text(@pokemon.iv[stat_id], Settings::EPUI_ENHANCED_STATS_IV_X, y,
+                align: :right, theme: :black)
+    end
+  end
+
+  #-----------------------------------------------------------------------------
   # Shiny leaf/crown display.
   #-----------------------------------------------------------------------------
   alias epui_v22_draw_common_page_contents draw_common_page_contents
@@ -28,7 +82,7 @@ class UI::PokemonSummaryVisuals
       pbDisplayHappiness(@pokemon, @sprites[:overlay].bitmap, x, y)
     end
     if Settings::SUMMARY_IV_RATINGS &&
-       @page == Settings::EPUI_SUMMARY_IV_PAGE && !@epui_enhanced_stats
+       @page == Settings::EPUI_SUMMARY_IV_PAGE
       pbDisplayIVRatings(@pokemon, @sprites[:overlay].bitmap,
                          0, 0, false, Settings::EPUI_SUMMARY_IV_POSITIONS)
     end
@@ -55,90 +109,6 @@ class UI::PokemonSummaryVisuals
     else
       epui_v22_draw_hp_numbers
     end
-  end
-
-  #-----------------------------------------------------------------------------
-  # IV ratings and enhanced stats display.
-  #-----------------------------------------------------------------------------
-  alias epui_v22_draw_stats draw_stats
-  def draw_stats
-    if @epui_enhanced_stats
-      draw_epui_enhanced_stats
-    else
-      epui_v22_draw_stats
-    end
-  end
-
-  alias epui_v22_draw_ability draw_ability
-  def draw_ability
-    return if @epui_enhanced_stats
-    epui_v22_draw_ability
-  end
-
-  def draw_epui_enhanced_stats
-    ev_total = 0
-    iv_total = 0
-    draw_text(_INTL("STAT"), 238, 72, theme: :white)
-    draw_text(_INTL("VALUE"), 352, 72, align: :right, theme: :white)
-    draw_text(_INTL("EV"), 420, 72, align: :right, theme: :white)
-    draw_text(_INTL("IV"), 490, 72, align: :right, theme: :white)
-    stat_index = 0
-    GameData::Stat.each_main do |stat|
-      ypos = 98 + (stat_index * 25)
-      stat_theme = :white
-      if !@pokemon.shadowPokemon? || @pokemon.heartStage <= 3
-        @pokemon.nature_for_stats.stat_changes.each do |change|
-          next if stat.id != change[0]
-          stat_theme = (change[1] > 0) ? :raised_stat : :lowered_stat
-        end
-      end
-      draw_text(stat.name_semi_brief, 238, ypos, theme: stat_theme)
-      draw_text(@pokemon.stat(stat.id), 352, ypos, align: :right, theme: :black)
-      draw_text(@pokemon.ev[stat.id], 420, ypos, align: :right, theme: :black)
-      draw_text(@pokemon.iv[stat.id], 490, ypos, align: :right, theme: :black)
-      ev_total += @pokemon.ev[stat.id]
-      iv_total += @pokemon.iv[stat.id]
-      stat_index += 1
-    end
-    draw_text(_INTL("EV Total: {1}/{2}", ev_total, Pokemon::EV_LIMIT),
-              238, 258, theme: :white)
-    draw_text(_INTL("IV Total: {1}", iv_total),
-              490, 258, align: :right, theme: :white)
-    draw_text(_INTL("EVs Remaining:"), 238, 290, theme: :white)
-    draw_text(Pokemon::EV_LIMIT - ev_total, 490, 290,
-              align: :right, theme: :black)
-    hidden_power = pbHiddenPower(@pokemon)
-    draw_text(_INTL("Hidden Power:"), 238, 322, theme: :white)
-    type_number = GameData::Type.get(hidden_power[0]).icon_position
-    draw_image(@bitmaps[:types], 350, 320,
-               0, type_number * GameData::Type::ICON_SIZE[1],
-               *GameData::Type::ICON_SIZE)
-    draw_text(_INTL("Power: {1}", hidden_power[1]), 490, 326,
-              align: :right, theme: :black)
-  end
-
-  # The old summary screen toggled this display from its Skills page action.
-  # v22 uses ACTION for the same shortcut while the Skills page is open.
-  alias epui_v22_update_interaction update_interaction
-  def update_interaction(input)
-    if input == Input::ACTION && @page == :skills && @mode != :in_battle &&
-       $game_switches[Settings::ENHANCED_STATS_SWITCH]
-      @epui_enhanced_stats = !@epui_enhanced_stats
-      pbPlayDecisionSE
-      refresh
-      return nil
-    end
-    epui_v22_update_interaction(input)
-  end
-
-  alias epui_v22_draw_input_helpers draw_input_helpers
-  def draw_input_helpers
-    epui_v22_draw_input_helpers
-    return if @page != :skills || @mode == :in_battle
-    return if !$game_switches[Settings::ENHANCED_STATS_SWITCH]
-    draw_input_icon(22, Graphics.height - 74,
-                    Input::ACTION, _INTL("Enhanced Stats"),
-                    theme: :white)
   end
 
   #-----------------------------------------------------------------------------
