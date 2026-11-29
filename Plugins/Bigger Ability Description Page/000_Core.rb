@@ -3,37 +3,26 @@
 # Essentials v22
 #
 # Adds a dedicated Summary page for the full ability description. The Skills
-# page keeps the ability's name, while this page displays the full description
-# using Essentials' formatted-text renderer.
+# page retains the stock v22 ability-name layout; only the description moves
+# to the new page.
 #
 # Based on the v22 instructions by Willøw, with the modular plugin integration
 # and background fallback added for this project.
 #===============================================================================
 
 module BiggerAbilityDescriptionPage
-  PAGE_ID        = :ability
-  SKILLS_PAGE_ID = :skills
+  PAGE_ID = :ability
 
   #-------------------------------------------------------------------------
-  # Register the extra page and move the compact ability name to the Skills
-  # page. The stock v22 Skills page already draws :draw_ability, so that method
-  # is replaced there rather than drawn a second time.
+  # Register the extra page. The stock :draw_ability method remains in the
+  # Skills page handler and is overridden below to preserve the stock ability
+  # label/name placement while omitting its description.
   #-------------------------------------------------------------------------
   def self.install!
     visuals_class = UI::PokemonSummaryVisuals
     return if !visuals_class.const_defined?(:PAGE_HANDLERS, false)
 
     handlers = visuals_class.const_get(:PAGE_HANDLERS)
-
-    skills_handler = handlers[SKILLS_PAGE_ID]
-    if skills_handler && skills_handler[:draw].is_a?(Array)
-      draw_methods = skills_handler[:draw]
-      draw_methods.delete(:draw_ability)
-      draw_methods.delete(:draw_ability_name)
-      helper_index = draw_methods.index(:draw_input_helpers) || draw_methods.length
-      draw_methods.insert(helper_index, :draw_ability_name)
-    end
-
     return if handlers.keys.include?(PAGE_ID)
 
     handlers.add(PAGE_ID, {
@@ -44,7 +33,7 @@ module BiggerAbilityDescriptionPage
       :icon_index => 3,
       :draw       => [
         :draw_common_page_contents,
-        :draw_ability
+        :draw_ability_description
       ]
     })
   end
@@ -68,17 +57,19 @@ end
 # Summary drawing methods
 #===============================================================================
 class UI::PokemonSummaryVisuals
-  # Compact ability name shown at the bottom of the Skills page.
-  def draw_ability_name
-    draw_text(_INTL("Ability"), 220, 325, theme: :white)
+  # Keep the ability name exactly where Essentials v22 normally draws it,
+  # inside the existing Skills-page ability panel. Only the description has
+  # been moved to the dedicated page.
+  def draw_ability
+    draw_text(_INTL("Ability"), 224, 262, theme: :white)
     ability = @pokemon.ability
     return if !ability
     ability_name = crop_text(ability.name, 182)
-    draw_text(ability_name, 328, 325, theme: :black)
+    draw_text(ability_name, 328, 262, theme: :black)
   end
 
   # Full ability description shown on the new Ability page.
-  def draw_ability
+  def draw_ability_description
     draw_text(_INTL("Ability"), 238, 86, theme: :white)
     ability = @pokemon.ability
     return if !ability
