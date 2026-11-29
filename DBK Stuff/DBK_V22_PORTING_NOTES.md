@@ -205,3 +205,57 @@ WildBattle.start(:RATTATA, 10)
 ```
 
 Expected result: the wild Rattata has 10× calculated HP, blocks sleep, and prevents escape. This new adapter has been source-mapped but still needs in-game validation. A separate double-wild test should verify that `editWildPokemon` applies to the first foe and `editWildPokemon2` applies to the second.
+
+
+## Remaining Deluxe Battle Rules v22 adapter added
+
+Added `[001] Deluxe Utilities/[006] Deluxe Battle Rules Extras.rb`.
+
+The adapter registers and maps the DBK rules that do not have direct Essentials v22 equivalents:
+
+- `towerBattle` — sets v22's `Battle#internalBattle` to false.
+- `inverseBattle` — reverses type effectiveness categories while the battle rule is active.
+- `wildMegaEvolution` — sets the DBK wild-battle mode flag. Its actual wild Mega behavior still depends on the remaining DBK Mega Evolution port.
+- `raidStyleCapture` — catch/decline prompt, optional capture chance/flee text/capture BGM, storage cleanup for boss HP and immunity data, and raid capture mode behavior.
+- `setSlideSprite` — ports the DBK still/side/top/bottom entrance styles to `Battle::Visuals::Animation::Intro`.
+- `databoxStyle` — supplies the style rule consumed by the separate databox style renderer.
+- `battleIntroText`, `opponentWinText`, `opponentLoseText` — per-battle intro and trainer dialogue customization.
+- `tempPlayer`, `tempBag`, `tempParty` — temporary player identity, Bag and party changes, restored after battle.
+- `battleBGM`, `victoryBGM`, `captureME` — reuse Essentials v22's `nextBattleBGM`, `nextBattleVictoryBGM`, and `nextBattleCaptureME` fields and restore their previous values at battle end.
+- `lowHealthBGM` — adds the DBK low-HP music pause/resume behavior using v22's visuals frame update.
+- `noMegaEvolution` — disables the selected trainer side(s) by marking the corresponding native v22 Mega Evolution slots unavailable.
+
+The parser extends the existing native `setBattleRule` argument handling only for DBK's additional value-taking rules and the already-ported wild-Pokémon editing rules. The adapter deliberately does **not** re-register `autoBattle`, `alwaysCapture`, or `noBag`: v22 already supplies `autobattle`, `certaincapture`, and `disablebag`, and the earlier Core adapter only keeps the legacy DBK spellings as aliases.
+
+`midbattleScript` is intentionally not registered. It belongs to the separate five-file Midbattle Scripting subsystem, which has been deferred rather than partially exposed.
+
+### Remaining rule caveats
+
+- `wildMegaEvolution` currently selects the wild Mega battle mode, but the DBK Mega Evolution implementation and its presentation still need to be ported.
+- `raidStyleCapture` and all new rule adapters have only been source-mapped; they need in-game testing.
+- The temporary player data, music and custom text hooks have not been runtime-tested.
+- Optional raid/add-on integrations may need additional guards when those add-ons are ported.
+
+## DBK Basic/Long databox styles v22 adapter added
+
+Added `[001] Deluxe Utilities/[007] Databox Styles.rb`.
+
+The style registry and Basic/Long layout values were ported from the original DBK databox file, with the renderer moved from `Battle::Scene::PokemonDataBox` to v22's `Battle::Visuals::PokemonDataBox`.
+
+- Basic style supports single, double and triple battles.
+- Long style is limited to a single opposing battler; player-side or unsupported layouts fall back to Basic because the bundled Long artwork only supplies the foe-side graphics.
+- HP/EXP bars, names, gender, level, ownership, shiny, status and optional special-mechanic icons are positioned from style data.
+- The `pbRefreshStyle` helper changes style during battle.
+- Long style uses vertical databox entrance/exit animation; other styles retain the native horizontal animation.
+- The original DBK databox graphics are already included in the active branch under `DBK Stuff/Graphics/Plugins/Deluxe Battle Kit/Databoxes/`.
+
+The renderer is intentionally opt-in. With no `databoxStyle` rule, it delegates to native v22 drawing so NPB's Battle UI/custom databox appearance remains the default. The Basic/Long artwork is a placeholder foundation for any custom GUI styles added later.
+
+Example:
+
+```ruby
+setBattleRule("databoxStyle", :Basic)
+WildBattle.start(:RATTATA, 10)
+```
+
+The databox style code is source-mapped but has not been tested in the RPG Maker runtime. Verify that native/default GUI remains unchanged without the rule, then test Basic in single/double/triple battles, Long against a single foe, style refresh, and unsupported Long side-size fallback.
