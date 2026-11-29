@@ -13,38 +13,41 @@ class UI::PokemonSummaryVisuals
   alias epui_v22_draw_common_page_contents draw_common_page_contents
   def draw_common_page_contents
     epui_v22_draw_common_page_contents
-    return if !Settings::SUMMARY_SHINY_LEAF
-    pbDisplayShinyLeaf(@pokemon, @sprites[:overlay].bitmap, 182, 124)
+    if Settings::SUMMARY_SHINY_LEAF
+      pbDisplayShinyLeaf(@pokemon, @sprites[:overlay].bitmap, 182, 124)
+    end
+    # Configurable page and position for the friendship meter.
+    if Settings::SUMMARY_HAPPINESS_METER &&
+       @page == Settings::EPUI_SUMMARY_HAPPINESS_PAGE
+      x, y = Settings::EPUI_SUMMARY_HAPPINESS_POSITION
+      pbDisplayHappiness(@pokemon, @sprites[:overlay].bitmap, x, y)
+    end
+    # Draw IV ratings here so their page can be selected in Settings.
+    # Enhanced Stats already shows raw IV values, so hide stars in that view.
+    if Settings::SUMMARY_IV_RATINGS &&
+       @page == Settings::EPUI_SUMMARY_IV_PAGE && !@epui_enhanced_stats
+      pbDisplayIVRatings(@pokemon, @sprites[:overlay].bitmap,
+                         0, 0, false, Settings::EPUI_SUMMARY_IV_POSITIONS)
+    end
   end
 
   #-----------------------------------------------------------------------------
-  # Happiness meter. Put the friendship hearts on the Memo page, in the
-  # lower-left portrait panel, rather than beside the Info page's EXP bar.
+  # The friendship meter's page and position are configured in Settings.
   #-----------------------------------------------------------------------------
-  alias epui_v22_draw_memo draw_memo
-  def draw_memo
-    epui_v22_draw_memo
-    return if !Settings::SUMMARY_HAPPINESS_METER
-    pbDisplayHappiness(@pokemon, @sprites[:overlay].bitmap, 40, 320)
-  end
+
 
   #-----------------------------------------------------------------------------
   # HP number and rating on the Skills page.
   #-----------------------------------------------------------------------------
   alias epui_v22_draw_hp_numbers draw_hp_numbers
   def draw_hp_numbers
-    if @page == :skills && Settings::SUMMARY_IV_RATINGS
+    if @page == Settings::EPUI_SUMMARY_HP_NUMBER_PAGE &&
+       Settings::SUMMARY_IV_RATINGS
       hp_text = sprintf("%d/%d", @pokemon.hp, @pokemon.totalhp)
-      hp_text_x = 156
-      hp_text_y = 366
+      hp_text_x = 182 + Settings::EPUI_SUMMARY_HP_NUMBER_HORIZONTAL_OFFSET
+      hp_text_y = 366 + Settings::EPUI_SUMMARY_HP_NUMBER_VERTICAL_OFFSET
       draw_number_from_image(@bitmaps[:numbers], hp_text,
                              hp_text_x, hp_text_y, align: :right)
-      # Keep the HP star beside the moved number and vertically center it
-      # against the number graphic. Other pages retain native positioning.
-      star_x = hp_text_x + 8
-      star_y = hp_text_y + [(@bitmaps[:numbers].height - 16) / 2, 0].max
-      pbDisplayIVRatings(@pokemon, @sprites[:overlay].bitmap,
-                         0, 0, false, { :HP => [star_x, star_y] })
     else
       epui_v22_draw_hp_numbers
     end
@@ -59,20 +62,6 @@ class UI::PokemonSummaryVisuals
       draw_epui_enhanced_stats
     else
       epui_v22_draw_stats
-      if Settings::SUMMARY_IV_RATINGS
-        # Place the five non-HP IV stars beside their corresponding v22
-        # Skills-page stat values. The stars sit a little higher to align
-        # with the text rather than the bottom half of each row.
-        iv_positions = {
-          :ATTACK          => [480, 90],
-          :DEFENSE         => [480, 122],
-          :SPECIAL_ATTACK  => [480, 154],
-          :SPECIAL_DEFENSE => [480, 186],
-          :SPEED           => [480, 218]
-        }
-        pbDisplayIVRatings(@pokemon, @sprites[:overlay].bitmap,
-                           0, 0, false, iv_positions)
-      end
     end
   end
 
