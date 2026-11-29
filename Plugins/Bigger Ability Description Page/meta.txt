@@ -1,4 +1,0 @@
-Name       = Bigger Ability Description Page
-Version    = 1.0.0
-Essentials = 22
-Credits    = Willøw, Skyflyer, Hedgie
